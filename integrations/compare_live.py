@@ -30,6 +30,9 @@ def signature(roots):
     if len(roots) >= 8:
         from integrations.targeted.policy import FIELDS
         watched.extend(roots[7] / sid for sid in FIELDS)
+    if len(roots) >= 9:
+        from integrations.targeted.policy import HANDOVER
+        watched.append(roots[8] / HANDOVER)
     for index, root in enumerate(watched):
         for role in ROLES:
             for receipt in (root / role).glob("*/receipt.json"):
@@ -68,7 +71,7 @@ def snapshot(roots, destination):
 
 
 def follow(roots, destination, hours):
-    require(len(roots) in (3, 4, 5, 6, 7, 8) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+    require(len(roots) in (3, 4, 5, 6, 7, 8, 9) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
             "Expected distinct input and output directories")
     paths = [p.resolve() for p in (*roots, destination)]
     require(len(set(paths)) == len(paths) and
@@ -114,6 +117,7 @@ def main():
     parser.add_argument("--video", type=Path)
     parser.add_argument("--rates", type=Path)
     parser.add_argument("--fields", type=Path)
+    parser.add_argument("--handover", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     roots = [args.primary, args.browser, args.retry]
@@ -135,6 +139,10 @@ def main():
         if not args.rates:
             parser.error("--fields requires --rates")
         roots.append(args.fields)
+    if args.handover is not None:
+        if not args.fields:
+            parser.error("--handover requires --fields")
+        roots.append(args.handover)
     return follow(roots, args.destination, args.hours)
 
 

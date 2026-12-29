@@ -115,3 +115,77 @@ class Fields(unittest.TestCase):
         (self.paths[7]/policy.VIDEO).mkdir()
         with self.assertRaises(ValueError):
             report.combine(*self.paths)
+
+    def handover_scope(self):
+        target = self.paths[0].parent/"handover"
+        target.mkdir(mode=0o700)
+        self.paths.append(target)
+        batch, catalogue, cfg = policy.prepare_target(self.run, policy.HANDOVER)
+        root = target/policy.HANDOVER
+        root.mkdir()
+        return batch, catalogue, root, c.manifest(root, cfg, self.run["models"])
+
+    def test_handover_keeps_tasks_and_permissions_independent(self):
+        batch, catalogue, root, run = self.handover_scope()
+        self.assertEqual((run["policy"]["wave"],run["policy"]["target"]), (6,9))
+        self.assertEqual([s for s in catalogue if catalogue[s]!=self.skills[s]], [policy.HANDOVER])
+        self.assertEqual([f["trial"] for f in batch],[2,1,3])
+        for f in batch:
+            self.assertIn(f,self.fixtures)
+            method = catalogue[policy.HANDOVER]
+            self.assertEqual(c.prompt_for(method,f,5),c.prompt_for(method,dict(f,expected=None),5))
+        with patch.object(host.subprocess,"Popen") as popen:
+            proc = popen.return_value.__enter__.return_value
+            proc.stdout.readline.return_value = b""
+            host.sandbox(self.paths[0],root.parent,run["policy"],"venus","unused",policy.HANDOVER)
+            cmd = popen.call_args.args[0]
+            self.assertIn("--network=none",cmd)
+            self.assertEqual(cmd[-1],policy.HANDOVER)
+
+    def test_handover_excludes_old_success_and_preserves_new_failure(self):
+        batch, catalogue, root, run = self.handover_scope()
+        for role in c.ROLES:
+            for f in batch:
+                c.record(self.paths[0],self.run,role,f,self.skills,Synthetic(f["expected"]))
+        for model in report.combine(*self.paths)["models"].values():
+            self.assertEqual((model["verified_records"],model["missing"]), (0,84))
+        for f in batch:
+            output = f["expected"]
+            if f["trial"] == 2:
+                output = dict(output,shareable_fields=sorted(output["shareable_fields"]+["records"]))
+            c.record(root,run,"venus",f,catalogue,Synthetic(output))
+        status = report.combine(*self.paths)["models"]["venus"]
+        self.assertEqual((status["passed"],len(status["failed"]),status["missing"]), (2,1,81))
+        self.assertEqual(len(compare_live.signature(self.paths)),12)
+        self.assertEqual(video.pending(root.parent,"venus",batch),[])
+        name = c.slot(batch[0])
+        self.assertFalse((root/"venus"/name/"artifacts"/name/"handover.json").exists())
+        (self.paths[0]/"qwen"/name/"answers.json").write_text("[]")
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)
+
+    def test_handover_rejects_unapproved_artifact_even_with_valid_decision(self):
+        batch, catalogue, root, run = self.handover_scope()
+        f = batch[0]
+        c.record(root,run,"qwen",f,catalogue,Synthetic(f["expected"]))
+        report._check_handovers(root,batch)
+        name = c.slot(f)
+        path = root/"qwen"/name/"artifacts"/name/"handover.json"
+        data = report.read_json(path)
+        self.assertEqual(sorted(data),sorted(f["input"]["allowed"]))
+        path.write_text(canonical(dict(data,extra=None))+"\n")
+        with self.assertRaises(ValueError):
+            report._check_handovers(root,batch)
+
+    def test_handover_pins_preceding_fields_and_rejects_foreign_directories(self):
+        self.handover_scope()
+        for sid in policy.FIELDS:
+            root = self.paths[7]/sid
+            root.mkdir()
+            cfg = policy.prepare_target(self.run,sid,fields=True)[2]
+            c.manifest(root,dict(cfg,code=report.V8_CODE,method_code=report.FIELDS_METHOD),
+                       self.run["models"])
+        self.assertEqual(report.combine(*self.paths)["models"]["muse"]["missing"],84)
+        (self.paths[8]/policy.VIDEO).mkdir()
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)

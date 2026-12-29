@@ -9,7 +9,7 @@ import time
 
 from integrations.recheck.host import DOCKER, paired, request, role_for
 from integrations.recheck.report import load_primary, SKILL as ANALYTICS
-from integrations.targeted.policy import prepare_target, SKILLS, WAVE, VIDEO, ANALYTICS
+from integrations.targeted.policy import prepare_target, SKILLS, WAVE, VIDEO, ANALYTICS, HANDOVER
 from scripts.business_model import MAX_BYTES
 from scripts.vps_campaign import ROOT, ROLES, compare, manifest, require, slot
 from scripts.vps_isolated import BASE, open_directory
@@ -17,7 +17,7 @@ from scripts.vps_server import _inspect, _unchanged
 
 
 def sandbox(primary, out, policy, role, cid, sid):
-    require(sid in SKILLS + WAVE + (VIDEO, ANALYTICS) and role in ROLES, "Unexpected target")
+    require(sid in SKILLS + WAVE + (VIDEO, ANALYTICS, HANDOVER) and role in ROLES, "Unexpected target")
     cmd = [*DOCKER, *BASE, "-i", "--network=none", "--user=10001:10001", "--cpus=1",
            "--memory=1600m", "--memory-swap=1600m", "--workdir=/work",
            "-v", str(ROOT) + ":/work:ro", "-v", str(primary) + ":/primary:ro",

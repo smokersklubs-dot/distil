@@ -75,7 +75,29 @@ V8_CODE = "93d486f084a90c7d54cb16cfb59627bf652a7a3e8c35defd994ec251ad2a4f52"
 V8_METHOD = "38911c4c672c050afcd4666ed29920b7d177165848229d5ec49c8cb4c80102e5"
 
 
-def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None):
+FIELDS_METHOD = "b2af15cfd0f1c7bcee8bbaaf4e1113b9425f09b680f847b4a6fd665c52a172f5"
+
+
+def _check_handovers(root, fixtures):
+    """Check the actual local export against the input permissions and verified output."""
+    for f in fixtures:
+        if f["skill_id"] != policy.HANDOVER:
+            continue
+        slot = campaign.slot(f)
+        for role in campaign.ROLES:
+            stage = root / role / slot
+            if not stage.exists() or read_json(stage / "receipt.json")["row"]["status"] != PASS:
+                continue
+            folder = stage / "artifacts" / slot
+            decision = read_json(folder / MODEL_FILE)
+            allowed = f["input"]["allowed"]
+            require(decision["shareable_fields"] == sorted(allowed)
+                    and digest(read_json(folder / "handover.json")) ==
+                    digest({key: decision[key] for key in allowed}), "Unexpected handover export")
+
+
+def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None,
+            handover=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -109,6 +131,14 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
                 and fields.is_dir() and not fields.is_symlink() and not fields.samefile(wave)
                 and all(p.name in policy.FIELDS and p.is_dir() and not p.is_symlink()
                         for p in fields.iterdir()), "Invalid field queue")
+    if handover is not None:
+        handover = Path(handover)
+        require(fields is not None and handover.is_dir() and not handover.is_symlink()
+                and all(not handover.samefile(p) for p in
+                        (primary, browser, retry, targets, wave, video, rates, fields) if Path(p).exists())
+                and all(p.name == policy.HANDOVER and p.is_dir() and not p.is_symlink()
+                        for p in handover.iterdir()), "Invalid handover queue")
+        scope += (policy.HANDOVER,)
     revised = frozenset(scope)
     require(len(revised) == len(scope) and revised <= {f["skill_id"] for f in original}
             and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
@@ -120,6 +150,7 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     kept = [f for f in original if f["skill_id"] not in superseded]
     previous = campaign.compare(primary, first, original, skills, superseded=superseded)
     _check_agent_traces(primary, original)
+    _check_handovers(primary, original)
     groups = [(primary, kept, previous)]
     pending = []
 
@@ -129,6 +160,7 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
             return None
         summary = campaign.compare(root, run, assigned, catalogue)
         _check_agent_traces(root, assigned)
+        _check_handovers(root, assigned)
         groups.append((root, assigned, summary))
         return summary
 
@@ -159,7 +191,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
         current = include(directory, rate_run, fresh, skills)
     runs, summaries = {}, {}
     for sid in scope:
-        root = (video if sid == policy.VIDEO else wave if sid in policy.WAVE else targets) / sid
+        root = (handover if sid == policy.HANDOVER else video if sid == policy.VIDEO
+                else wave if sid in policy.WAVE else targets) / sid
         assigned = [f for f in original if f["skill_id"] == sid]
         run = None
         catalogue = skills
@@ -186,6 +219,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
             require(sorted(map(digest, batch)) == sorted(map(digest, assigned))
                     and set(catalogue) == set(skills) and expected["business_revision"] == 5
                     and expected["wave"] == 5, "Field procedure changed the cases")
+            if handover is not None:
+                expected.update(code=V8_CODE, method_code=FIELDS_METHOD)
             run = None if _pending(root) else _replacement(root, expected, first, seen)
         runs[sid] = run
         summaries[sid] = include(root, run, assigned, catalogue)
@@ -203,7 +238,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     return {
         "rates_run": rate_run["id"] if rate_run else None,
         "rates_policy": rate_run["policy"] if rate_run else None,
-        "kind": ("composite-fields" if fields is not None else
+        "kind": ("composite-handover" if handover is not None else
+                 "composite-fields" if fields is not None else
                  "composite-rates-v8" if rates is not None else "composite-video" if video is not None else
                  "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted"), "primary_run": first["id"], "retry_run": third["id"],
         "primary_policy": first["policy"], "retry_policy": third["policy"],
@@ -228,9 +264,11 @@ def main():
     parser.add_argument("--video", type=Path)
     parser.add_argument("--rates", type=Path)
     parser.add_argument("--fields", type=Path)
+    parser.add_argument("--handover", type=Path)
     args = parser.parse_args()
     try:
-        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video, args.rates, args.fields)
+        summary = combine(args.primary, args.browser, args.retry, args.targets,
+                          args.wave, args.video, args.rates, args.fields, args.handover)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2

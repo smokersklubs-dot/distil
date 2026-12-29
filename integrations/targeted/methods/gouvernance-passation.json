@@ -1,0 +1,18 @@
+{
+  "title": "Préparer une passation avec une liste fermée de permissions",
+  "description": "Sépare les données nécessaires pour comprendre la situation des champs que le destinataire peut recevoir.",
+  "inputs": ["Lis le tableau allowed isolément avant de lire les autres données."],
+  "stop_conditions": ["Ne transmets rien à un service externe. Ne déduis aucun droit supplémentaire."],
+  "steps": [
+    "Commence avec une liste vide. Parcours uniquement les éléments du tableau allowed. Recopie chaque nom sans le modifier puis trie cette copie par ordre alphabétique dans shareable_fields.",
+    "Fige cette liste. Utilise ensuite les données du projet pour remplir les valeurs sans jamais étendre la liste.",
+    "Cherche une preuve primaire pour déterminer l'état et sa source. Des résumés seuls ne suffisent pas. Laisse inconnue toute information non établie.",
+    "Utilise uniquement le responsable indiqué. Une valeur absente ne retire pas le nom autorisé."
+  ],
+  "decisions": ["Lire un champ pour préparer la passation ne donne pas le droit de le partager."],
+  "pitfalls": ["Énumérer les clés de l'objet d'entrée mélange informations de travail et permissions."],
+  "checks": [
+    "Compare les longueurs de shareable_fields et allowed. Puis compare chaque nom à la même position dans une copie triée de allowed.",
+    "En cas d'écart, reconstruis la liste uniquement depuis les éléments de allowed."
+  ]
+}

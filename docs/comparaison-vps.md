@@ -203,3 +203,27 @@ historiques des deux méthodes du deuxième lot et exclut leurs scores, même en
 des remplacements. La comparaison retient 171 cas initiaux, 18 Chromium, 9 taux,
 9 agents, 18 sauvegardes, 9 vidéos et 18 cas du nouveau lot. Un cas absent reste manquant.
 Les bilans antérieurs nécessitent leurs sources d’origine. La validation humaine reste distincte.
+
+### Passation et permissions de partage
+
+La procédure de passation sépare les permissions de partage des données de travail.
+Le modèle détermine lui-même la liste triée et les valeurs. Le rapport compare également
+le fichier de passation à la projection des seuls champs autorisés, y compris les valeurs
+nulles. Les contrats, scénarios, budgets et critères de la campagne initiale sont conservés.
+
+Créer deux répertoires privés neufs HANDOVER et SUMMARY6 en mode 0700 pour l’UID 10001.
+Le lanceur attend le verrou commun et conserve tout reçu déjà présent, succès ou échec.
+Le suivi lit les neuf sources sans effectuer d’inférence.
+
+```sh
+python3 -B -m integrations.targeted.video --handover --primary "$PRIMARY" --out "$HANDOVER" --lock "$LOCK" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS" --handover "$HANDOVER"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY6" --targets "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS" --handover "$HANDOVER" --hours 72
+```
+
+Dès l’activation, le rapport à neuf entrées vérifie les anciennes passations et réserve
+les neuf places aux nouveaux reçus. Il conserve 162 situations initiales, 18 Chromium,
+9 taux, 9 agents, 18 sauvegardes, 9 vidéos, 18 classements et transmissions de codes,
+puis 9 passations. Une place vide reste manquante. Les versions antérieures du bilan
+restent associées à leurs sources. La décision humaine est indépendante.
