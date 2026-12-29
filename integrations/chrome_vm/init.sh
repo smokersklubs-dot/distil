@@ -24,5 +24,11 @@ export PYTHONPATH=/work
 "$bb" mkdir -m 0700 "$HOME" "$XDG_RUNTIME_DIR"
 "$bb" chown 10001:10001 "$HOME" "$XDG_RUNTIME_DIR"
 cd /work
-/usr/bin/setpriv --reuid=10001 --regid=10001 --clear-groups --no-new-privs \
-    /usr/bin/python3 -B -u /work/integrations/chrome_vm/guest.py 2>/tmp/guest.log
+if ! /usr/bin/setpriv --reuid=10001 --regid=10001 --clear-groups --no-new-privs \
+    /usr/bin/python3 -B -u /work/integrations/chrome_vm/guest.py 2>/tmp/guest.log; then
+    # Only the static probe may emit diagnostic lines. Real responses stay private.
+    if "$bb" grep -qw 'distil.probe=1' /proc/cmdline; then
+        "$bb" tail -n 16 /tmp/guest.log
+    fi
+    exit 1
+fi

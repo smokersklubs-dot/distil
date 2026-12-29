@@ -6,6 +6,7 @@ export LC_ALL=C
 mkdir -p /vm
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
+chown _apt "$scratch"
 cd "$scratch"
 apt-get download linux-image-cloud-amd64
 image=$(dpkg-deb -f ./*.deb Depends | awk '{ print $1 }')

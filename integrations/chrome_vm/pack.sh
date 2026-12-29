@@ -54,7 +54,10 @@ done < libraries.txt
 for item in /etc/fonts /usr/share/fonts /usr/share/fontconfig /var/cache/fontconfig \
             /usr/share/glib-2.0/schemas /usr/share/mime /usr/share/X11/xkb \
             /usr/lib/x86_64-linux-gnu/gconv /usr/lib/locale/C.utf8 /etc/ld.so.cache; do
-    if test -e "$item"; then cp -a --parents "$item" "$base/"; fi
+    if test -e "$item"; then
+        mkdir -p "$base$(dirname "$item")"
+        cp -a "$item" "$base$item"
+    fi
 done
 printf 'root:x:0:0:root:/root:/bin/sh\nworker:x:10001:10001:worker:/tmp/home:/bin/sh\nnobody:x:65534:65534:nobody:/:/bin/false\n' > "$base/etc/passwd"
 printf 'root:x:0:\nworker:x:10001:\nnogroup:x:65534:\n' > "$base/etc/group"
