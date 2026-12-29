@@ -33,6 +33,9 @@ def signature(roots):
     if len(roots) >= 9:
         from integrations.targeted.policy import HANDOVER
         watched.append(roots[8] / HANDOVER)
+    if len(roots) >= 10:
+        from integrations.targeted.policy import MIGRATION
+        watched.append(roots[9] / MIGRATION)
     for index, root in enumerate(watched):
         for role in ROLES:
             for receipt in (root / role).glob("*/receipt.json"):
@@ -71,7 +74,7 @@ def snapshot(roots, destination):
 
 
 def follow(roots, destination, hours):
-    require(len(roots) in (3, 4, 5, 6, 7, 8, 9) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+    require(len(roots) in range(3, 11) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
             "Expected distinct input and output directories")
     paths = [p.resolve() for p in (*roots, destination)]
     require(len(set(paths)) == len(paths) and
@@ -118,6 +121,7 @@ def main():
     parser.add_argument("--rates", type=Path)
     parser.add_argument("--fields", type=Path)
     parser.add_argument("--handover", type=Path)
+    parser.add_argument("--migration", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     roots = [args.primary, args.browser, args.retry]
@@ -143,6 +147,10 @@ def main():
         if not args.fields:
             parser.error("--handover requires --fields")
         roots.append(args.handover)
+    if args.migration is not None:
+        if not args.handover:
+            parser.error("--migration requires --handover")
+        roots.append(args.migration)
     return follow(roots, args.destination, args.hours)
 
 

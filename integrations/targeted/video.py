@@ -12,7 +12,7 @@ import time
 from integrations.recheck.host import CID, request
 from integrations.recheck.report import load_primary
 from integrations.targeted.host import sandbox
-from integrations.targeted.policy import ANALYTICS, FIELDS, HANDOVER, VIDEO, prepare_rates, prepare_target
+from integrations.targeted.policy import ANALYTICS, FIELDS, HANDOVER, MIGRATION, VIDEO, prepare_rates, prepare_target
 from scripts.vps_campaign import ROLES, manifest, require, slot
 from scripts.vps_isolated import docker, engine_args, memory_limit, open_directory
 from scripts.vps_server import _inspect, _resources, _unchanged, identify
@@ -20,7 +20,7 @@ from scripts.vps_server import _inspect, _resources, _unchanged, identify
 
 def pending(out, role, batch):
     skills = {case["skill_id"] for case in batch}
-    require(len(skills) == 1 and skills <= {VIDEO, ANALYTICS, HANDOVER, *FIELDS}, "Unknown skill")
+    require(len(skills) == 1 and skills <= {VIDEO, ANALYTICS, HANDOVER, MIGRATION, *FIELDS}, "Unknown skill")
     root = out / next(iter(skills)) / role
     require(not root.is_symlink() and not any(root.glob(".work-*")), "Unfinished work")
     absent = []
@@ -83,8 +83,15 @@ def main(args):
         fcntl.flock(shared, fcntl.LOCK_EX)
         require(os.path.samestat(os.fstat(shared.fileno()), args.lock.stat()), "Lock changed")
         run = load_primary(primary)
-        scope = ((HANDOVER,) if args.handover else FIELDS if args.fields else
-                 (ANALYTICS,) if args.rates else (VIDEO,))
+        scope = (VIDEO,)
+        if args.migration:
+            scope = (MIGRATION,)
+        elif args.handover:
+            scope = (HANDOVER,)
+        elif args.fields:
+            scope = FIELDS
+        elif args.rates:
+            scope = (ANALYTICS,)
         require(all(p.name in scope and p.is_dir() and not p.is_symlink()
                     for p in out.iterdir()), "Invalid output")
         plan = {}
@@ -113,6 +120,7 @@ if __name__ == "__main__":
     mode.add_argument("--rates", action="store_true")
     mode.add_argument("--fields", action="store_true")
     mode.add_argument("--handover", action="store_true")
+    mode.add_argument("--migration", action="store_true")
     for name in (*ROLES, "binary", "primary", "out", "lock"):
         parser.add_argument("--" + name, type=Path, required=True)
     try:

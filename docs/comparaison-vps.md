@@ -227,3 +227,28 @@ les neuf places aux nouveaux reçus. Il conserve 162 situations initiales, 18 Ch
 9 taux, 9 agents, 18 sauvegardes, 9 vidéos, 18 classements et transmissions de codes,
 puis 9 passations. Une place vide reste manquante. Les versions antérieures du bilan
 restent associées à leurs sources. La décision humaine est indépendante.
+
+### Copie locale et contrôle des relations
+
+La fiche de migration distingue un plan de copie en environnement isolé d’une bascule
+publique. Le modèle lit les deux prérequis et décide des opérations. Les trois cas,
+les contrats et les critères restent inchangés. Le rapport relit en mode immuable les
+bases SQLite des essais réussis et compare les associations, la sauvegarde et la
+restauration. Il vérifie aussi l’absence de cible si un prérequis manque.
+
+Réserver deux nouveaux dossiers privés MIGRATION et SUMMARY7, mode 0700, UID 10001.
+Le lanceur attend le verrou commun avant de traiter les neuf situations de migration.
+Conserver tous les lots antérieurs en lecture seule et ne lancer la file qu’une fois.
+
+```sh
+python3 -B -m integrations.targeted.video --migration --primary "$PRIMARY" --out "$MIGRATION" --lock "$LOCK" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS" --handover "$HANDOVER" --migration "$MIGRATION"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY7" --targets "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS" --handover "$HANDOVER" --migration "$MIGRATION" --hours 72
+```
+
+Dès l’activation, le rapport à dix entrées exclut les neuf migrations initiales
+du décompte tout en vérifiant leurs preuves. Le total de 252 comprend 153 cas initiaux,
+18 Chromium, 9 taux, 9 agents, 18 sauvegardes, 9 vidéos, 18 classements et transmissions
+de codes, 9 passations et 9 migrations. Une absence reste à vérifier. Les rapports
+historiques utilisent les sources de leur version. La décision humaine reste séparée.

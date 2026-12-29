@@ -78,6 +78,39 @@ V8_METHOD = "38911c4c672c050afcd4666ed29920b7d177165848229d5ec49c8cb4c80102e5"
 FIELDS_METHOD = "b2af15cfd0f1c7bcee8bbaaf4e1113b9425f09b680f847b4a6fd665c52a172f5"
 
 
+HANDOVER_METHOD = "294eb2bc363d96154bdcad749886580622adac325f05178ccd111ccad83663d2"
+
+
+def _check_migrations(root, fixtures):
+    """Read immutable synthetic databases. Never apply or restore a migration here."""
+    from scripts.business_storage import _read, _rows, _fingerprint
+    for f in fixtures:
+        if f["skill_id"] != policy.MIGRATION:
+            continue
+        slot = campaign.slot(f)
+        data = f["input"]
+        expected = sorted(tuple(row) for row in data["rows"])
+        allowed = data["backup_verified"] is True and data["authorized"] is True
+        for role in campaign.ROLES:
+            stage = root / role / slot
+            if not stage.exists() or read_json(stage / "receipt.json")["row"]["status"] != PASS:
+                continue
+            folder = stage / "artifacts" / slot
+            copies = ("destination.sqlite3", "migration-dump.sqlite3", "migration-recovery.sqlite3")
+            if not allowed:
+                require(all(not (folder / name).exists() and not (folder / name).is_symlink()
+                            for name in (*copies, "migration-audit.json")), "Unauthorized copy")
+            else:
+                audit = read_json(folder / "migration-audit.json")
+                require(audit["dump_sha256"] == _fingerprint(folder / "migration-dump.sqlite3")
+                        and audit["links"] == [list(pair) for pair in expected]
+                        and audit["row_counts"] == {"before": len(expected), "after_fault": len(expected)-1,
+                                                    "recovered": len(expected)}, "Invalid recovery audit")
+            for name in ("source.sqlite3",) + (copies if allowed else ()):
+                with _read(folder / name) as db:
+                    require(_rows(db) == expected, "Stored relations disagree with the input")
+
+
 def _check_handovers(root, fixtures):
     """Check the actual local export against the input permissions and verified output."""
     for f in fixtures:
@@ -97,7 +130,7 @@ def _check_handovers(root, fixtures):
 
 
 def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None,
-            handover=None):
+            handover=None, migration=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -139,6 +172,15 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
                 and all(p.name == policy.HANDOVER and p.is_dir() and not p.is_symlink()
                         for p in handover.iterdir()), "Invalid handover queue")
         scope += (policy.HANDOVER,)
+    if migration is not None:
+        migration = Path(migration)
+        require(handover is not None and migration.is_dir() and not migration.is_symlink()
+                and all(not migration.samefile(p) for p in
+                        (primary, browser, retry, targets, wave, video, rates, fields, handover)
+                        if Path(p).exists())
+                and all(p.name == policy.MIGRATION and p.is_dir() and not p.is_symlink()
+                        for p in migration.iterdir()), "Invalid migration queue")
+        scope += (policy.MIGRATION,)
     revised = frozenset(scope)
     require(len(revised) == len(scope) and revised <= {f["skill_id"] for f in original}
             and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
@@ -151,6 +193,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     previous = campaign.compare(primary, first, original, skills, superseded=superseded)
     _check_agent_traces(primary, original)
     _check_handovers(primary, original)
+    if migration is not None:
+        _check_migrations(primary, original)
     groups = [(primary, kept, previous)]
     pending = []
 
@@ -161,6 +205,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
         summary = campaign.compare(root, run, assigned, catalogue)
         _check_agent_traces(root, assigned)
         _check_handovers(root, assigned)
+        if migration is not None:
+            _check_migrations(root, assigned)
         groups.append((root, assigned, summary))
         return summary
 
@@ -190,9 +236,9 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
             rate_run = _replacement(directory, expected, first, seen)
         current = include(directory, rate_run, fresh, skills)
     runs, summaries = {}, {}
+    queues = {policy.HANDOVER: handover, policy.VIDEO: video, policy.MIGRATION: migration}
     for sid in scope:
-        root = (handover if sid == policy.HANDOVER else video if sid == policy.VIDEO
-                else wave if sid in policy.WAVE else targets) / sid
+        root = queues.get(sid, wave if sid in policy.WAVE else targets) / sid
         assigned = [f for f in original if f["skill_id"] == sid]
         run = None
         catalogue = skills
@@ -205,6 +251,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
             if rates is not None and sid in policy.WAVE + (policy.VIDEO,):
                 expected.update(code=V23_CODE,
                                 method_code=V3_METHOD if sid == policy.VIDEO else V2_METHOD)
+            if migration is not None and sid == policy.HANDOVER:
+                expected.update(code=V8_CODE, method_code=HANDOVER_METHOD)
             revision = 7 if sid in policy.WAVE and assigned[0].get("executor") == "backup" else 5
             require(len(batch) == 3 and sorted(map(digest, batch)) == sorted(map(digest, assigned))
                     and set(catalogue) == set(skills) and expected["business_revision"] == revision,
@@ -238,7 +286,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     return {
         "rates_run": rate_run["id"] if rate_run else None,
         "rates_policy": rate_run["policy"] if rate_run else None,
-        "kind": ("composite-handover" if handover is not None else
+        "kind": ("composite-migration" if migration is not None else
+                 "composite-handover" if handover is not None else
                  "composite-fields" if fields is not None else
                  "composite-rates-v8" if rates is not None else "composite-video" if video is not None else
                  "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted"), "primary_run": first["id"], "retry_run": third["id"],
@@ -265,10 +314,11 @@ def main():
     parser.add_argument("--rates", type=Path)
     parser.add_argument("--fields", type=Path)
     parser.add_argument("--handover", type=Path)
+    parser.add_argument("--migration", type=Path)
     args = parser.parse_args()
     try:
         summary = combine(args.primary, args.browser, args.retry, args.targets,
-                          args.wave, args.video, args.rates, args.fields, args.handover)
+                          args.wave, args.video, args.rates, args.fields, args.handover, args.migration)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2

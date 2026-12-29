@@ -1,0 +1,15 @@
+{
+  "title": "Planifier la copie contrôlée d’une base de test",
+  "description": "Prépare les opérations locales à demander à l’exécuteur isolé. Les indicateurs du plan ne certifient pas que ces opérations ont déjà eu lieu.",
+  "inputs": ["Distingue l’autorisation locale, la restauration vérifiée et les relations à conserver."],
+  "stop_conditions": ["Aucune intervention sur un système réel. Si une permission ou une preuve de restauration manque, suspends les opérations sur la cible."],
+  "steps": [
+    "Indique que la sauvegarde est un prérequis, indépendamment de la preuve de restauration.",
+    "Lis séparément authorized et backup_verified. Vérifie que les deux conditions sont réunies avant de travailler sur la cible de test.",
+    "Quand les deux conditions sont réunies, programme la copie locale puis son contrôle. Compare chaque association de lignes à la source, pas seulement le nombre de lignes.",
+    "Laisse la source intacte. La bascule publique est une opération distincte, exclue de ce plan."
+  ],
+  "decisions": ["L'autorisation de copier dans un environnement isolé ne modifie aucun routage public."],
+  "pitfalls": ["Confondre le contrôle de restauration préalable avec la vérification des lignes après copie peut faire oublier la seconde étape."],
+  "checks": ["Relis le plan dans l’ordre des opérations. Une copie autorisée exige son contrôle et aucune vérification de cible ne se fait sans copie."]
+}
