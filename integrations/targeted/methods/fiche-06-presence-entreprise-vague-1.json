@@ -1,0 +1,25 @@
+{
+  "title": "Dédupliquer un inventaire de plateformes",
+  "description": "Distingue les doublons du fichier et les comptes préexistants.",
+  "inputs": [
+    "Lis les colonnes identifiant, tarif, statut du compte dans cet ordre."
+  ],
+  "stop_conditions": [
+    "Prépare uniquement une liste locale."
+  ],
+  "steps": [
+    "Fusionne les lignes strictement identiques avant de raisonner sur leur statut. Oublie le nombre de copies.",
+    "Écarte les tarifs non gratuits ou incertains. Pour les autres, la troisième colonne seule décide de la classe.",
+    "Un compte nouveau reste nouveau après déduplication. Un compte existant exige une mention explicite de son inscription.",
+    "Trie chaque groupe par identifiant."
+  ],
+  "decisions": [
+    "L’historique vient du statut déclaré. La répétition est un défaut de saisie."
+  ],
+  "pitfalls": [
+    "Ne déduis aucun changement de statut à partir de la fréquence."
+  ],
+  "checks": [
+    "Chaque identifiant figure dans un seul groupe. Aucun envoi."
+  ]
+}

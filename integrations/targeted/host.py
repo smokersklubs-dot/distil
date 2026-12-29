@@ -9,7 +9,7 @@ import time
 
 from integrations.recheck.host import DOCKER, paired, request, role_for
 from integrations.recheck.report import load_primary, SKILL as ANALYTICS
-from integrations.targeted.policy import prepare_target, SKILLS
+from integrations.targeted.policy import prepare_target, SKILLS, WAVE
 from scripts.business_model import MAX_BYTES
 from scripts.vps_campaign import ROOT, ROLES, compare, manifest, require, slot
 from scripts.vps_isolated import BASE, open_directory
@@ -17,7 +17,7 @@ from scripts.vps_server import _inspect, _unchanged
 
 
 def sandbox(primary, out, policy, role, cid, sid):
-    require(sid in SKILLS and role in ROLES, "Unexpected target")
+    require(sid in SKILLS + WAVE and role in ROLES, "Unexpected target")
     cmd = [*DOCKER, *BASE, "-i", "--network=none", "--user=10001:10001", "--cpus=1",
            "--memory=1600m", "--memory-swap=1600m", "--workdir=/work",
            "-v", str(ROOT) + ":/work:ro", "-v", str(primary) + ":/primary:ro",
@@ -41,6 +41,11 @@ def ready(primary, retry, role):
             all((retry / role / f"{ANALYTICS}-{n}" / "receipt.json").is_file() for n in (1, 2, 3)))
 
 
+def previous_complete(directory, role):
+    return all((directory / sid / role / f"{sid}-{n}" / "receipt.json").is_file()
+               for sid in SKILLS for n in (1, 2, 3))
+
+
 def watch(args):
     primary, retry, out = [p.absolute() for p in (args.primary, args.retry, args.out)]
     require(len({p.resolve() for p in (primary, retry, out)}) == 3 and
@@ -50,7 +55,13 @@ def watch(args):
     require(all(x.resolve() not in y.resolve().parents for x in (primary, retry, out)
                 for y in (primary, retry, out)), "Overlapping directories")
     run = load_primary(primary)
-    plan = {sid: prepare_target(run, sid) for sid in SKILLS}
+    prior = args.after.absolute() if args.after else None
+    if prior:
+        require(prior.is_dir() and not prior.is_symlink() and not prior.samefile(out)
+                and out.resolve() not in prior.resolve().parents and prior.resolve() not in out.resolve().parents,
+                "Distinct previous wave required")
+    scope = WAVE if prior else SKILLS
+    plan = {sid: prepare_target(run, sid) for sid in scope}
     policy = run["policy"]
     inspected = {r: _inspect(r, getattr(args, r), args.binary) for r in ROLES}
     for role, (_, stamps) in inspected.items():
@@ -60,7 +71,7 @@ def watch(args):
                 "Weights changed since primary identification")
     with open_directory(out) as directory:
         fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        pending = {(r, sid) for r in ROLES for sid in SKILLS
+        pending = {(r, sid) for r in ROLES for sid in scope
                    if not all((out / sid / r / slot(f)).exists() for f in plan[sid][0])}
         print("WAITING", len(pending), flush=True)
         deadline = time.monotonic() + 72 * 3600
@@ -71,8 +82,8 @@ def watch(args):
                 role = role_for(cid, policy, inspected) if cid else None
             except subprocess.CalledProcessError:
                 role = None
-            if ready(primary, retry, role):
-                for sid in SKILLS:
+            if ready(primary, retry, role) and (not prior or previous_complete(prior, role)):
+                for sid in scope:
                     if (role, sid) not in pending:
                         continue
                     print("PAIRED", role, sid, flush=True)
@@ -97,6 +108,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("primary", "retry", "out", "binary", *ROLES):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--after", type=Path)
     os.umask(0o077)
     try:
         raise SystemExit(watch(parser.parse_args()))

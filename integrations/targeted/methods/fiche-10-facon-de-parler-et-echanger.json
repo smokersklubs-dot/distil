@@ -1,0 +1,24 @@
+{
+  "title": "Annoncer un constat puis la prochaine action",
+  "description": "Rédige un bref point factuel, sans promesse.",
+  "inputs": [
+    "Reprends les codes du projet, de la preuve et du geste suivant dans les champs structurés."
+  ],
+  "stop_conditions": [
+    "Ne sollicite aucune information sensible et ne prétends pas avoir agi."
+  ],
+  "steps": [
+    "Dans la première phrase, exprime uniquement le statut observé en français.",
+    "Dans la seconde, indique le geste prévu à l’infinitif. Conserve le sens exact de la prochaine action.",
+    "Relis le message et retire adverbes, superlatifs, délais, chiffres, liens et toute formule promotionnelle."
+  ],
+  "decisions": [
+    "Une vérification locale ne prouve rien à distance."
+  ],
+  "pitfalls": [
+    "N’invente ni urgence, ni rapidité, ni engagement de résultat."
+  ],
+  "checks": [
+    "Le texte se limite à deux phrases courtes, vérifiables et sans indication de délai."
+  ]
+}

@@ -15,9 +15,12 @@ def signature(roots):
     # Completed directories appear atomically. Ignore in-flight .work-* directories.
     records = []
     watched = list(roots[:3])
-    if len(roots) == 4:
+    if len(roots) >= 4:
         from integrations.targeted.policy import SKILLS
         watched.extend(roots[3] / sid for sid in SKILLS)
+    if len(roots) == 5:
+        from integrations.targeted.policy import WAVE
+        watched.extend(roots[4] / sid for sid in WAVE)
     for index, root in enumerate(watched):
         for role in ROLES:
             for receipt in (root / role).glob("*/receipt.json"):
@@ -27,7 +30,7 @@ def signature(roots):
 
 
 def snapshot(roots, destination):
-    if len(roots) == 4:
+    if len(roots) >= 4:
         from integrations.targeted.report import combine as targeted
         report = targeted(*roots)
     else:
@@ -56,7 +59,7 @@ def snapshot(roots, destination):
 
 
 def follow(roots, destination, hours):
-    require(len(roots) in (3, 4) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+    require(len(roots) in (3, 4, 5) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
             "Expected distinct input and output directories")
     paths = [p.resolve() for p in (*roots, destination)]
     require(len(set(paths)) == len(paths) and
@@ -97,12 +100,17 @@ def main():
     for name in ("primary", "browser", "retry", "destination"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--targets", type=Path)
+    parser.add_argument("--wave", type=Path)
     parser.add_argument("--hours", type=int, default=0, choices=range(0, 73), metavar="0..72")
     args = parser.parse_args()
     os.umask(0o077)
     roots = [args.primary, args.browser, args.retry]
     if args.targets is not None:
         roots.append(args.targets)
+    if args.wave is not None:
+        if not args.targets:
+            parser.error("--wave requires --targets")
+        roots.append(args.wave)
     return follow(roots, args.destination, args.hours)
 
 

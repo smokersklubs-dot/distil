@@ -114,3 +114,18 @@ python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY
 ```
 
 Dès l’activation d’une reprise de méthode, utiliser le rapport à quatre entrées. L’ancien rapport à trois entrées ignore ces remplacements. Avec une compétence ciblée, le bilan utilise 216 essais initiaux, 18 essais Chromium, neuf essais d’analyse de données et neuf essais sur la méthode révisée. Les tentatives remplacées restent vérifiables. L’absence de toute nouvelle preuve laisse la situation en attente, même si sa première version avait réussi.
+
+### Deuxième lot de reprises sur les moteurs encore actifs
+
+La deuxième série contient deux procédures de sauvegarde, une de déduplication et une de communication. La révision 7 vérifie la cohérence du plan de sauvegarde avant de demander une seconde génération. Le contrôle utilise uniquement l’inventaire et le stade de l’incident. En cas de réécriture, seule la nouvelle réponse compte. Les autres méthodes conservent leurs contrôles de référence, y compris les restrictions de rédaction.
+
+Le paramètre `--after` désigne le lot agents d’origine. Pour chaque modèle, le lanceur attend ses trois reçus et ceux du lot analytique, puis ne traite que les quatre nouvelles méthodes. Garder les anciennes versions du code et les dossiers de preuves séparés. Les anciens programmes de vérification restent disponibles avec leur version d’origine.
+
+```sh
+python3 -B -m integrations.targeted.host --primary "$PRIMARY" --retry "$RETRY" --after "$TARGETS" --out "$WAVE" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY2" --targets "$TARGETS" --wave "$WAVE" --hours 72
+```
+
+Le bilan à cinq entrées vérifie les empreintes des premiers lots et compte 180 cas initiaux, 18 cas Chromium, 9 reprises analytiques, 9 reprises agents et 36 nouvelles situations. Les quatre compétences entières sortent du décompte initial dès l’activation du deuxième lot. Le compteur peut donc baisser temporairement. Une situation disparue ou échouée ne reçoit aucun crédit de substitution. Une reprise ne démarre que si le moteur concerné est encore actif. Après son arrêt, les cas absents restent à réaliser dans une session dédiée sous verrou.

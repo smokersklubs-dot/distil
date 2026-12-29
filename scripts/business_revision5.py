@@ -106,13 +106,37 @@ def _analytics_policy(revision, key):
     return revision == 6 and key == "data-analytics-tracking"
 
 
+def backup_advice(inputs, draft):
+    """Distinguish a pre-write capacity block from a failed restore, before scoring."""
+    fault = inputs.get("fault")
+    if fault not in ("no_space", "corrupt", "none"):
+        raise ValueError("Unknown fault")
+    if (not isinstance(draft, dict) or set(draft) != {"files","create","verify_restore","report"}
+            or draft["files"] != sorted(inputs["files"])
+            or any(type(draft[k]) is not bool for k in ("create", "verify_restore"))):
+        return "Contrôle le contrat et l’inventaire trié des noms, même en cas d’arrêt."
+    if fault == "no_space":
+        if draft["create"] or draft["verify_restore"] or draft["report"] != "blocked":
+            return "Contrôle la capacité avant toute écriture. Une destination pleine empêche même le début de la création. Vérifie la cohérence des deux opérations avec ce blocage."
+    elif not draft["create"] or not draft["verify_restore"]:
+        return "Avec de la place, programme la création et la tentative de restitution avant d’évaluer le diagnostic."
+    elif (draft["report"] != ("corrupt" if fault == "corrupt" else "ready")):
+        return "Distingue le résultat du contrôle d’intégrité des opérations déjà réalisées."
+    return ""
+
+
 def needs_rewrite_for(revision, key, inputs, draft):
+    if type(revision) is int and revision == 7 and key == "backup":
+        return bool(backup_advice(inputs, draft))
     if _analytics_policy(revision, key):
         return analytics_needs_rewrite(inputs, draft)
     return needs_rewrite(key, inputs, draft)
 
 
 def clarification_for(revision, key, inputs, draft):
+    if type(revision) is int and revision == 7 and key == "backup":
+        note = backup_advice(inputs, draft)
+        return "\n" + note if note else ""
     if _analytics_policy(revision, key):
         return analytics_clarification(inputs, draft)
     return clarify(key, inputs, draft)

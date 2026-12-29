@@ -104,7 +104,8 @@ def manifest(out, policy, models=None):
 def review_revision(run, f):
     revision = run["policy"]["business_revision"]
     require(type(revision) is int and (revision == REVISION or
-            (revision == 6 and f["skill_id"] == "data-analytics-tracking")),
+            (revision == 6 and f["skill_id"] == "data-analytics-tracking") or
+            (revision == 7 and f.get("executor") == "backup")),
             "Révision non autorisée pour ce cas")
     return revision
 

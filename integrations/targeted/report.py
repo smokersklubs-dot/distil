@@ -59,7 +59,12 @@ def _check_agent_traces(root, fixtures):
                     "Tool trace disagrees with the verified decision")
 
 
-def combine(primary, browser, retry, targets):
+# The two earlier lots were generated with the pinned pre-wave code.
+V6_CODE = "bb82b397cbfe22c7e807a494c095d20ebe45cde630755f5274e14675849aed07"
+V1_METHOD = "2aafffeaf2517273e27fb7b5ade1a82db127f029517afd0447eec811da10381f"
+
+
+def combine(primary, browser, retry, targets, wave=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -73,12 +78,19 @@ def combine(primary, browser, retry, targets):
     ui = [f for f in fixtures if f.get("executor") == "browser"]
     original = [f for f in fixtures if f.get("executor") != "browser"]
     fresh = [f for f in original if f["skill_id"] == analytics.SKILL]
-    revised = frozenset(policy.SKILLS)
-    require(len(revised) == len(policy.SKILLS) and revised <= {f["skill_id"] for f in original}
+    scope = policy.SKILLS
+    if wave is not None:
+        wave = Path(wave)
+        require(not wave.is_symlink() and wave.is_dir() and
+                all(p.name in policy.WAVE and p.is_dir() and not p.is_symlink() for p in wave.iterdir()),
+                "Unexpected second wave")
+        scope += policy.WAVE
+    revised = frozenset(scope)
+    require(len(revised) == len(scope) and revised <= {f["skill_id"] for f in original}
             and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
             "Overlapping or unknown replacements")
     if targets.exists():
-        require(all(p.name in revised and p.is_dir() and not p.is_symlink() for p in targets.iterdir()),
+        require(all(p.name in policy.SKILLS and p.is_dir() and not p.is_symlink() for p in targets.iterdir()),
                 "Unexpected file or campaign in targets")
     superseded = revised | {analytics.SKILL}
     kept = [f for f in original if f["skill_id"] not in superseded]
@@ -97,18 +109,24 @@ def combine(primary, browser, retry, targets):
         return summary
 
     include(browser, second, ui, skills)
-    third = _replacement(retry, analytics.recheck_policy(first), first, seen)
+    baseline = analytics.recheck_policy(first)
+    if wave is not None:
+        baseline["code"] = V6_CODE
+    third = _replacement(retry, baseline, first, seen)
     current = include(retry, third, fresh, skills)
     runs, summaries = {}, {}
-    for sid in policy.SKILLS:
-        root = targets / sid
+    for sid in scope:
+        root = (wave if sid in policy.WAVE else targets) / sid
         assigned = [f for f in original if f["skill_id"] == sid]
         run = None
         catalogue = skills
         if not _pending(root):
             batch, catalogue, expected = policy.prepare_target(first, sid)
+            if wave is not None and sid in policy.SKILLS:
+                expected.update(code=V6_CODE, method_code=V1_METHOD)
+            revision = 7 if sid in policy.WAVE and assigned[0].get("executor") == "backup" else 5
             require(len(batch) == 3 and sorted(map(digest, batch)) == sorted(map(digest, assigned))
-                    and set(catalogue) == set(skills) and expected["business_revision"] == 5,
+                    and set(catalogue) == set(skills) and expected["business_revision"] == revision,
                     "Target changed the test matrix")
             run = _replacement(root, expected, first, seen)
         runs[sid] = run
@@ -125,7 +143,7 @@ def combine(primary, browser, retry, targets):
         model["targeted"] = {sid: _counts(summary, role) for sid, summary in summaries.items()}
         models[role] = model
     return {
-        "kind": "composite-v5-v6-targeted", "primary_run": first["id"], "retry_run": third["id"],
+        "kind": "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted", "primary_run": first["id"], "retry_run": third["id"],
         "primary_policy": first["policy"], "retry_policy": third["policy"],
         "secondary_run": second["id"] if second else None,
         "secondary_policy": second["policy"] if second else None,
@@ -144,9 +162,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("primary", "browser", "retry", "targets"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--wave", type=Path)
     args = parser.parse_args()
     try:
-        summary = combine(args.primary, args.browser, args.retry, args.targets)
+        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2
