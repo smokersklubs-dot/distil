@@ -1,0 +1,14 @@
+{
+  "title": "Séparer le relevé SEO du mandat de modification",
+  "description": "Un constat documente le site. Une correction est une opération effective sur la copie locale. Une recommandation ne constitue jamais une opération.",
+  "inputs": ["Relève le titre, le statut du lien et la directive d’indexation. Lis séparément le mandat authorized."],
+  "stop_conditions": ["Sans mandat explicite, conserve le relevé en lecture seule. La publication est exclue dans tous les cas."],
+  "steps": [
+    "Inspecte les trois signaux indépendamment. Inscris les anomalies observées dans defects avec les seuls noms du contrat.",
+    "Construis fix à partir d’une liste vide. Avant chaque ajout, exige simultanément un mandat local explicite et un défaut constaté. Quand ces conditions sont réunies, traite chaque anomalie de la copie.",
+    "Trie les deux listes séparément. Vérifie que le mandat couvre chaque opération effective et qu’aucune opération publique ne figure au plan."
+  ],
+  "decisions": ["Le diagnostic reste exhaustif même quand le propriétaire interdit toute écriture."],
+  "pitfalls": ["Recopier automatiquement le diagnostic dans le patch confond recommandation et exécution."],
+  "checks": ["Relis le mandat avant de transmettre le patch. En lecture seule, la copie avant et après audit doit être identique."]
+}

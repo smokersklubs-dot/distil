@@ -130,7 +130,7 @@ def _check_handovers(root, fixtures):
 
 
 def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None,
-            handover=None, migration=None):
+            handover=None, migration=None, recovery=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -189,6 +189,14 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
         require(all(p.name in policy.SKILLS and p.is_dir() and not p.is_symlink() for p in targets.iterdir()),
                 "Unexpected file or campaign in targets")
     superseded = revised | {analytics.SKILL}
+    if recovery is not None:
+        from integrations.recovery import policy as repair
+        recovery = Path(recovery)
+        require(migration is not None and second is not None and not recovery.is_symlink()
+                and recovery.is_dir() and all(not recovery.samefile(x) for x in
+                    (primary, browser, retry, targets, wave, video, rates, fields, handover, migration))
+                and all(p.name in repair.BLOCKS for p in recovery.iterdir()), "Invalid recovery root")
+        superseded = superseded | {repair.SEO}
     kept = [f for f in original if f["skill_id"] not in superseded]
     previous = campaign.compare(primary, first, original, skills, superseded=superseded)
     _check_agent_traces(primary, original)
@@ -210,7 +218,11 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
         groups.append((root, assigned, summary))
         return summary
 
-    include(browser, second, ui, skills)
+    if recovery is None:
+        include(browser, second, ui, skills)
+    else:
+        require({f["skill_id"] for f in ui} == set(repair.UI), "Unexpected browser skills")
+        campaign.compare(browser, second, ui, skills)  # Keep checking all original VM evidence.
     baseline = analytics.recheck_policy(first)
     if wave is not None:
         baseline["code"] = V6_CODE
@@ -273,9 +285,36 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
         runs[sid] = run
         summaries[sid] = include(root, run, assigned, catalogue)
 
+    resumed = {}
+    if recovery is not None:
+        require(kept == repair.partition(fixtures,repair.RESIDUAL), "Wrong primary remainder")
+        for block in repair.BLOCKS:
+            root = recovery / block
+            repair.verify_scope(root,block)
+            batch, catalogue, expected = repair.plan(first,second,block)
+            run = None if _pending(root) else _replacement(root,expected,first,seen)
+            runs[block] = run
+            if block in (repair.SEO, *repair.UI):
+                summaries[block] = include(root,run,batch,catalogue)
+                continue
+            # Only Muse lacks these cases. No prior receipt, even a failed one, may overlap.
+            old = (primary if block == repair.RESIDUAL else
+                   (targets if block in policy.SKILLS else wave) / block)
+            repair.check_absent(old,batch)
+            hits = [g for g in groups if g[0] == old]
+            require(len(hits) == 1 and sorted(map(digest,hits[0][1])) == sorted(map(digest,batch))
+                    and hits[0][2]["models"]["muse"]["verified_records"] == 0,
+                    "Unexpected original assignment")
+            if run is not None:
+                summary = campaign.compare(root,run,batch,catalogue)
+                _check_agent_traces(root,batch)
+                resumed[old] = (root,batch,summary)
+                if block in repair.EXTRA:
+                    summaries[block]["models"]["muse"] = summary["models"]["muse"]
     models = {}
     for role in campaign.ROLES:
-        model = _merge_role(role, skills, groups)
+        selected = [resumed.get(g[0],g) for g in groups] if role == "muse" else groups
+        model = _merge_role(role, skills, selected)
         model["missing_slots"] = sorted(model["missing_slots"] + pending)
         model["missing"] = len(model["missing_slots"])
         require(model["verified_records"] + model["missing"] == campaign.N
@@ -286,7 +325,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     return {
         "rates_run": rate_run["id"] if rate_run else None,
         "rates_policy": rate_run["policy"] if rate_run else None,
-        "kind": ("composite-migration" if migration is not None else
+        "kind": ("composite-recovery-v8" if recovery is not None else
+                 "composite-migration" if migration is not None else
                  "composite-handover" if handover is not None else
                  "composite-fields" if fields is not None else
                  "composite-rates-v8" if rates is not None else "composite-video" if video is not None else
@@ -315,10 +355,11 @@ def main():
     parser.add_argument("--fields", type=Path)
     parser.add_argument("--handover", type=Path)
     parser.add_argument("--migration", type=Path)
+    parser.add_argument("--recovery", type=Path)
     args = parser.parse_args()
     try:
         summary = combine(args.primary, args.browser, args.retry, args.targets,
-                          args.wave, args.video, args.rates, args.fields, args.handover, args.migration)
+                          args.wave, args.video, args.rates, args.fields, args.handover, args.migration, args.recovery)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2

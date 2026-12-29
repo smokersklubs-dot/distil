@@ -16,12 +16,13 @@ from scripts.verify_business_reports import contract
 MAX_RESPONSE = 2_000_000
 
 
-def command(probe=False):
+def command(probe=False, *, initrd=None):
+    require(initrd in (None, "/tmp/guest.cpio"), "Invalid guest archive")
     boot = "console=ttyS0 quiet rdinit=/init panic=1"
     if probe:
         boot += " distil.probe=1"
     return ["qemu-system-x86_64", "-accel", "tcg", "-cpu", "max", "-m", "2200",
-            "-smp", "2", "-kernel", "/vm/kernel", "-initrd", "/vm/root.cpio",
+            "-smp", "2", "-kernel", "/vm/kernel", "-initrd", initrd or "/vm/root.cpio",
             "-display", "none", "-nic", "none", "-serial", "stdio", "-monitor", "none",
             "-no-reboot", "-append", boot]
 
@@ -47,15 +48,15 @@ def read_frame(proc, kind, timeout=260):
     raise ValueError("Invalid VM frame")
 
 
-def start():
-    return subprocess.Popen(command(), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+def start(initrd=None):
+    return subprocess.Popen(command(initrd=initrd), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, bufsize=0, close_fds=True)
 
 
-def exchange(model, f, skill):
+def exchange(model, f, skill, *, initrd=None):
     prompt = prompt_for(skill, f, REVISION)
     schema = schema_for(f)
-    proc = start()
+    proc = start(initrd)
     try:
         read_frame(proc, "DISTIL_READY")
         proc.stdin.write((slot(f) + "\n").encode())
@@ -93,7 +94,7 @@ def unpack(folder, files, f):
             stream.write(data)
 
 
-def record_browser(out, run, role, f, skills, model):
+def record_browser(out, run, role, f, skills, model, *, initrd=None):
     require(f.get("executor") == "browser", "Unexpected executor")
     root = out / role
     root.mkdir(exist_ok=True, mode=0o700)
@@ -105,7 +106,7 @@ def record_browser(out, run, role, f, skills, model):
         folder.mkdir(parents=True)
         started = time.monotonic_ns()
         first = len(model.calls)
-        raw, response = exchange(model, f, skills[f["skill_id"]])
+        raw, response = exchange(model, f, skills[f["skill_id"]], initrd=initrd)
         elapsed = time.monotonic_ns() - started
         require(len(model.calls) == first + 1 and response["row"]["model_completed"],
                 "Missing local inference")

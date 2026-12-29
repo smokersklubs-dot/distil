@@ -252,3 +252,38 @@ du décompte tout en vérifiant leurs preuves. Le total de 252 comprend 153 cas 
 18 Chromium, 9 taux, 9 agents, 18 sauvegardes, 9 vidéos, 18 classements et transmissions
 de codes, 9 passations et 9 migrations. Une absence reste à vérifier. Les rapports
 historiques utilisent les sources de leur version. La décision humaine reste séparée.
+
+### Reprise V8 après interruption du lot initial
+
+Le contrôleur `integrations.recovery.queue` utilise le verrou commun et le moteur
+hors ligne, avec une seule requête à la fois. Il exige les empreintes des trois
+modèles et des images d’origine. Un incident de transport interrompt le travail.
+Aucun reçu existant, même en échec, ne peut être repris comme une absence.
+
+Le périmètre fixe comprend trois blocs complets de neuf cas chacun. La procédure
+SEO dissocie le constat de l’autorisation d’écriture locale. Les deux méthodes
+Chromium partagent une fermeture explicite du navigateur et un nettoyage borné
+du profil temporaire. La VM utilise une copie en mémoire de l’archive locale,
+sans modifier l’image. Le contrôle préalable du navigateur ne vaut aucun point.
+Les actions, la limite DevTools, les cas et les vérifications restent inchangés.
+
+Le complément de Muse est réservé aux 48 cas initiaux non remplacés et aux
+neuf cas agents et sauvegardes encore absents. Seuls ces emplacements vides
+peuvent être complétés. Les procédures et les révisions attribuées à ces cas
+restent identiques à celles des deux autres modèles.
+
+Depuis le répertoire du code vérifié, avec les chemins privés définis localement,
+utiliser un dossier de sortie distinct et vide de mode 0700 appartenant à l’UID
+10001. La commande suivante est réservée à l’orchestrateur sous verrou.
+
+```sh
+python3 -B -u -m integrations.recovery.queue --primary "$PRIMARY" --browser "$BROWSER" \
+  --agents "$TARGETS" --wave "$WAVE" --out "$RECOVERY" --lock "$LOCK" \
+  --binary "$BINARY" --qwen "$QWEN" --venus "$VENUS" --muse "$MUSE"
+```
+
+Ajouter `--recovery "$RECOVERY"` aux commandes de rapport et de suivi de la
+migration. Monter les onze entrées en lecture seule. La comparaison vérifie
+les anciennes preuves et réserve les neuf places SEO et les dix-huit places
+Chromium aux seuls nouveaux essais. Le complément Muse ne crée aucune place
+supplémentaire. Une preuve absente demeure manquante sur les 252 attendues.

@@ -272,3 +272,121 @@ class Fields(unittest.TestCase):
         (root.parent/policy.HANDOVER).mkdir()
         with self.assertRaisesRegex(ValueError,"Invalid migration queue"):
             report.combine(*self.paths)
+
+    def recovery_scope(self):
+        from integrations.recovery import policy as repair
+        self.migration_scope()
+        recovery = self.paths[0].parent/"recovery"
+        recovery.mkdir(mode=0o700)
+        self.paths.append(recovery)
+        browser = dict(self.run["policy"],tools_image="sha256:"+digest("vm"),
+                       browser_vm="tcg-v1-chromium-180s",primary_run=digest(self.run))
+        second = c.manifest(self.paths[1],browser,self.run["models"])
+        for sid in repair.EXTRA:
+            root = self.paths[3 if sid in policy.SKILLS else 4]/sid
+            root.mkdir()
+            conf = policy.prepare_target(self.run,sid)[2]
+            if sid in policy.SKILLS:
+                conf.update(code=report.V6_CODE,method_code=report.V1_METHOD)
+            else:
+                conf.update(code=report.V23_CODE,method_code=report.V2_METHOD)
+            c.manifest(root,conf,self.run["models"])
+        return recovery,second
+
+    def test_recovery_exact_scope(self):
+        from integrations.recovery import policy as repair
+        root,second = self.recovery_scope()
+        keys = []
+        for block in repair.BLOCKS:
+            batch,skills,conf = repair.plan(self.run,second,block)
+            for f in batch:
+                self.assertIn(f,self.fixtures)
+                rev = conf["business_revision"]
+                proc = skills[f["skill_id"]]
+                self.assertEqual(c.prompt_for(proc,f,rev),c.prompt_for(proc,dict(f,expected=None),rev))
+                keys.extend((role,c.slot(f)) for role in conf["roles"])
+            self.assertEqual(conf["target"],len(batch)*len(conf["roles"]))
+        self.assertEqual((len(keys),len(set(keys))), (84,84))
+        self.assertEqual(sum(r=="muse" for r,_ in keys),66)
+        self.assertEqual(report.combine(*self.paths)["models"]["muse"]["missing"],84)
+
+    def test_recovery_replaces_all_seo_and_checks_archive(self):
+        from integrations.recovery import policy as repair
+        root,second = self.recovery_scope()
+        batch,skills,conf = repair.plan(self.run,second,repair.SEO)
+        path = root/repair.SEO
+        path.mkdir()
+        run = c.manifest(path,conf,self.run["models"])
+        for f in batch:
+            c.record(self.paths[0],self.run,"qwen",f,self.skills,Synthetic(f["expected"]))
+        for f in batch:
+            c.record(path,run,"venus",f,skills,Synthetic(dict(f["expected"],fix=f["expected"]["defects"])))
+        status = report.combine(*self.paths)["models"]
+        self.assertEqual(status["qwen"]["passed"],0)
+        self.assertEqual((status["venus"]["passed"],len(status["venus"]["failed"])),(2,1))
+        self.assertEqual(len(compare_live.signature(self.paths)),6)
+        (self.paths[0]/"qwen"/c.slot(batch[0])/"answers.json").write_text("[]")
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)
+
+    def test_missing_only_no_overlap(self):
+        from integrations.recovery import policy as repair,queue
+        root,second = self.recovery_scope()
+        for block in (repair.EXTRA[0],repair.RESIDUAL):
+            plan = repair.plan(self.run,second,block)
+            batch,skills,conf = plan
+            path = root/block
+            path.mkdir()
+            run = c.manifest(path,conf,self.run["models"])
+            f = batch[0]
+            c.record(path,run,"muse",f,skills,Synthetic(f["expected"]))
+            self.assertEqual(queue.pending(root,block,"muse",plan,self.run["models"]),batch[1:])
+            with self.assertRaises(ValueError):
+                queue.pending(root,block,"venus",plan,self.run["models"])
+        status = report.combine(*self.paths)["models"]
+        self.assertEqual(status["muse"]["verified_records"],2)
+        self.assertEqual(status["muse"]["targeted"][repair.EXTRA[0]]["passed"],1)
+        self.assertEqual(status["venus"]["missing"],84)
+        (self.paths[0]/"muse"/c.slot(f)).mkdir(parents=True)
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)
+
+    def test_no_network_and_readonly_inputs(self):
+        from integrations.recovery import queue
+        for vm in (True,False):
+            cmd = queue.worker_cmd(self.paths[:4],self.paths[5],"image",vm)
+            self.assertIn("--network=none",cmd)
+            self.assertIn("--read-only",cmd)
+            self.assertIn("--cap-drop=ALL",cmd)
+            self.assertEqual([x for x in cmd if x.endswith(":rw")],[str(self.paths[5])+":/recovery:rw"])
+            self.assertEqual(len([x for x in cmd if x.endswith(":ro")]),5)
+
+    def test_profile_cleanup_only_retries_transient_directory_race(self):
+        import errno
+        import shutil
+        from integrations.recovery import profile
+        real = shutil.rmtree
+        with patch.object(profile.shutil,"rmtree",side_effect=[OSError(errno.ENOTEMPTY,"busy"),None]) as rm:
+            with profile.private_profile() as name:
+                pass
+            self.assertEqual(rm.call_count,2)
+        real(name)
+        with patch.object(profile.shutil,"rmtree",side_effect=PermissionError) as rm:
+            with self.assertRaises(PermissionError):
+                with profile.private_profile() as name:
+                    pass
+            self.assertEqual(rm.call_count,1)
+        real(name)
+
+    def test_guest_lifecycle_keeps_all_browser_actions(self):
+        from integrations.recovery import guest
+        from integrations.chrome_vm import transport
+        source = (c.ROOT/"scripts/business_artifacts.py").read_text()
+        patched = guest.lifecycle(source)
+        self.assertEqual(source.split("def exercise(call):")[1].split("return checks")[0],
+                         patched.split("def exercise(call):")[1].split("return checks")[0])
+        self.assertIn('call("Browser.close")',patched)
+        with self.assertRaises(ValueError):
+            guest.lifecycle(patched)
+        with self.assertRaises(ValueError):
+            transport.command(initrd="/unknown")
