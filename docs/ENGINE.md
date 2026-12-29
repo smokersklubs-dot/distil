@@ -153,3 +153,21 @@ Deux modèles sont comparés séparément sur l'intégralité des 28 compétence
 Qwen3 1.7B et Qwen3 8B. Chaque modèle a son propre verdict, sans mélanger les
 meilleurs scores. Il s'agit de préqualification textuelle assistée, non de
 certification des compétences métier, ni d'une preuve d'apprentissage des poids.
+
+### Diagnostic v2 1.7B et pilote V3
+
+Les sept ZIP de Qwen 1.7B de la campagne 52487609492 ont été récupérés :
+28 rapports, 3/28 pré-tests réussis, 173/285 réponses de base et 210/285
+avec compétence, zéro erreur d'appel. Le récapitulatif est préservé dans
+evidence/qwen-preflight-v2-qwen17.json. La position de la bonne option
+a fortement influencé les résultats avec compétence (76/138 quand elle est
+première et 134/147 quand elle est seconde). La V2 ne peut pas être déclarée
+meilleure globalement sur le critère de compétence entièrement réussie.
+
+Un pilote V3 de six compétences (trois réussites et trois échecs V2) mesure
+une analyse du scénario sans liste d'options, puis une sélection structurée
+de deux labels neutres A/B. L'ordre du schéma est alterné indépendamment
+de l'ordre des options. L'analyse n'est ni publiée ni utilisée comme preuve;
+la réponse sélectionnée est comparée à la référence inchangée. Le pilote
+n'est pas un verdict sur les 28 compétences. Ne généraliser que sur preuves,
+puis refaire un benchmark complet et des cas indépendants.
