@@ -14,7 +14,7 @@ from scripts.qwen_campaign import ROOT,installed_model
 from scripts.qualification_gate import prepare_queue
 
 FIXTURES=ROOT/"qualification/fixtures-v1.json"
-MODULES={"full-procedure-editorial-v5":"scripts.qwen_campaign_v5","justified-literal-choice-v6":"scripts.qwen_campaign_v6","full-procedure-qwen14-v7":"scripts.qwen_campaign_v7","independent-option-qwen14-v8":"scripts.qwen_campaign_v8"}
+MODULES={"full-procedure-editorial-v5":"scripts.qwen_campaign_v5","justified-literal-choice-v6":"scripts.qwen_campaign_v6","full-procedure-qwen14-v7":"scripts.qwen_campaign_v7","independent-option-qwen14-v8":"scripts.qwen_campaign_v8","blind-decision-qwen14-v9":"scripts.qwen_campaign_v9"}
 
 def same(a,b):
     if type(b) is bool or b is None:return type(a) is type(b) and a==b

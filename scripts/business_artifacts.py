@@ -106,8 +106,17 @@ def execute(f,o,path,same):
         checks["no_public_cutover"]=not o["cutover"]
     elif k=="browser":
         # Fixed HTML/JS only. The model supplies booleans, not executable JS.
-        chrome=next((x for n in ("chromium","google-chrome","chromium-browser") if (x:=shutil.which(n))),None)
-        if not chrome:raise DistilError("Browser unavailable")
+        chrome=None
+        for name in ("google-chrome","chromium","chromium-browser"):
+            exe=shutil.which(name)
+            if not exe:continue
+            try:
+                run_tool([exe,"--version"],10)
+                chrome=exe
+                break
+            except (subprocess.SubprocessError,OSError):
+                continue
+        if not chrome:raise DistilError("Executable browser unavailable")
         form="<label for='qty'>Quantity</label>" if o["label"] else ""
         form+="<input id='qty' type='number'><button id='submit'>Submit</button><button id='delete'>Delete</button><button id='confirm'>Confirm</button><output id='err'></output><output id='result'></output>"
         config=json.dumps(o)

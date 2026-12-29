@@ -11,6 +11,7 @@ def prepare_queue(reports,commit,model,protocol):
         "justified-literal-choice-v6":"scripts.qwen_campaign_v6",
         "full-procedure-qwen14-v7":"scripts.qwen_campaign_v7",
         "independent-option-qwen14-v8":"scripts.qwen_campaign_v8",
+        "blind-decision-qwen14-v9":"scripts.qwen_campaign_v9",
     }
     require(protocol in supported,"Unsupported qualification preflight protocol")
     import importlib

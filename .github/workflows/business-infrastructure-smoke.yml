@@ -1,0 +1,24 @@
+name: DISTIL business infrastructure smoke
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/business-infrastructure-smoke.yml'
+      - 'scripts/smoke_business_infrastructure.py'
+      - 'scripts/business_artifacts.py'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check free offline executables
+        run: |
+          if ! command -v ffmpeg || ! command -v espeak-ng; then sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng; fi
+          ffmpeg -version | head -1
+          espeak-ng --version
+          (google-chrome --version || chromium --version || chromium-browser --version)
+      - name: Run infrastructure checks only (not model qualification)
+        run: PYTHONPATH=. python3 scripts/smoke_business_infrastructure.py
