@@ -23,6 +23,8 @@ def sandbox(primary, out, policy, role, cid, sid):
            "-v", str(ROOT) + ":/work:ro", "-v", str(primary) + ":/primary:ro",
            "-v", str(out) + ":/targets:rw", policy["tools_image"],
            "python3", "-B", "-u", "-m", "integrations.targeted.worker", role, sid]
+    if policy.get("wave") == 5:
+        cmd.append("--fields")
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
         for i in range(8):
             line = worker.stdout.readline(MAX_BYTES + 2)

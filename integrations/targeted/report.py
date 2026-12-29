@@ -71,7 +71,11 @@ V23_CODE = "8d9e876ee9ee25f1f52c6aeaa9f0221f7ed8ac2eeecda1d9efb6206f25ad8286"
 V3_METHOD = "a2622f4071a3d0da9e6b337a607051f525d5e44e76a65e62258548b5496b4120"
 
 
-def combine(primary, browser, retry, targets, wave=None, video=None, rates=None):
+V8_CODE = "93d486f084a90c7d54cb16cfb59627bf652a7a3e8c35defd994ec251ad2a4f52"
+V8_METHOD = "38911c4c672c050afcd4666ed29920b7d177165848229d5ec49c8cb4c80102e5"
+
+
+def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -98,6 +102,13 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None)
                 all(p.name == policy.VIDEO and p.is_dir() and not p.is_symlink() for p in video.iterdir()),
                 "Unexpected video replacement")
         scope += (policy.VIDEO,)
+    if fields is not None:
+        fields = Path(fields)
+        require(rates is not None and set(policy.FIELDS) < set(policy.WAVE)
+                and len(set(policy.FIELDS)) == len(policy.FIELDS) == 2
+                and fields.is_dir() and not fields.is_symlink() and not fields.samefile(wave)
+                and all(p.name in policy.FIELDS and p.is_dir() and not p.is_symlink()
+                        for p in fields.iterdir()), "Invalid field queue")
     revised = frozenset(scope)
     require(len(revised) == len(scope) and revised <= {f["skill_id"] for f in original}
             and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
@@ -141,6 +152,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None)
         require(sorted(map(digest, batch)) == sorted(map(digest, fresh))
                 and digest(catalogue) == digest(skills) and expected["business_revision"] == 8,
                 "Analytics cases or catalogue changed")
+        if fields is not None:
+            expected.update(code=V8_CODE, method_code=V8_METHOD)
         if not _pending(directory):
             rate_run = _replacement(directory, expected, first, seen)
         current = include(directory, rate_run, fresh, skills)
@@ -164,6 +177,16 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None)
                     and set(catalogue) == set(skills) and expected["business_revision"] == revision,
                     "Target changed the test matrix")
             run = _replacement(root, expected, first, seen)
+        if fields is not None and sid in policy.FIELDS:
+            # Verify superseded evidence even when the new queue has no results yet.
+            if run is not None:
+                campaign.compare(root, run, assigned, catalogue)
+            root = fields / sid
+            batch, catalogue, expected = policy.prepare_target(first, sid, fields=True)
+            require(sorted(map(digest, batch)) == sorted(map(digest, assigned))
+                    and set(catalogue) == set(skills) and expected["business_revision"] == 5
+                    and expected["wave"] == 5, "Field procedure changed the cases")
+            run = None if _pending(root) else _replacement(root, expected, first, seen)
         runs[sid] = run
         summaries[sid] = include(root, run, assigned, catalogue)
 
@@ -180,7 +203,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None)
     return {
         "rates_run": rate_run["id"] if rate_run else None,
         "rates_policy": rate_run["policy"] if rate_run else None,
-        "kind": ("composite-rates-v8" if rates is not None else "composite-video" if video is not None else
+        "kind": ("composite-fields" if fields is not None else
+                 "composite-rates-v8" if rates is not None else "composite-video" if video is not None else
                  "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted"), "primary_run": first["id"], "retry_run": third["id"],
         "primary_policy": first["policy"], "retry_policy": third["policy"],
         "secondary_run": second["id"] if second else None,
@@ -203,9 +227,10 @@ def main():
     parser.add_argument("--wave", type=Path)
     parser.add_argument("--video", type=Path)
     parser.add_argument("--rates", type=Path)
+    parser.add_argument("--fields", type=Path)
     args = parser.parse_args()
     try:
-        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video, args.rates)
+        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video, args.rates, args.fields)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2

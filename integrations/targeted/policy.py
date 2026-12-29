@@ -14,9 +14,13 @@ TEXT = {"title", "description"}
 LISTS = {"inputs", "stop_conditions", "steps", "decisions", "pitfalls", "checks"}
 
 
-def method(skill_id):
+FIELDS = ("fiche-06-presence-entreprise-vague-1", "fiche-10-facon-de-parler-et-echanger")
+
+
+def method(skill_id, *, fields=False):
+    require(not fields or skill_id in FIELDS, "Unexpected field procedure")
     require(skill_id in SKILLS + WAVE + (VIDEO,) and skill_id != ANALYTICS, "Unscheduled skill")
-    path = HERE / "methods" / (skill_id + ".json")
+    path = HERE / ("fields" if fields else "methods") / (skill_id + ".json")
     require(path.is_file() and not path.is_symlink(), "Missing procedure")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
     require(isinstance(data, dict) and set(data) == TEXT | LISTS and
@@ -40,19 +44,19 @@ def prepare_rates(primary_run):
     return batch, skills, settings
 
 
-def prepare_target(primary_run, skill_id):
+def prepare_target(primary_run, skill_id, *, fields=False):
     fixtures, original, base = prepare()
     require(skill_id in original and skill_id in SKILLS + WAVE + (VIDEO,), "Unknown skill")
     chosen = [f for f in fixtures if f["skill_id"] == skill_id]
     require(len(chosen) == 3 and {f["trial"] for f in chosen} == {1, 2, 3} and
             all(f.get("executor") != "browser" for f in chosen), "Invalid skill assignment")
     chosen.sort(key=lambda f: (f["trial"] != 2, f["trial"]))
-    replacement = method(skill_id)
+    replacement = method(skill_id, fields=fields)
     skills = {**original, skill_id: {**original[skill_id], **replacement}}
     source = recheck_policy(primary_run)
     code = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
             for name in ("__init__.py", "policy.py", "host.py", "worker.py")}
-    if skill_id == VIDEO:
+    if skill_id == VIDEO or fields:
         code["video.py"] = hashlib.sha256((HERE / "video.py").read_bytes()).hexdigest()
     policy = dict(base, kind="local-gguf-method-recheck-v1", target=9, skill=skill_id,
                   primary_run=digest(primary_run), skills=digest(skills), method=digest(replacement),
@@ -64,4 +68,6 @@ def prepare_target(primary_run, skill_id):
         policy["wave"] = 2
         if chosen[0].get("executor") == "backup":
             policy["business_revision"] = 7
+    if fields:
+        policy["wave"] = 5
     return chosen, skills, policy

@@ -1,4 +1,4 @@
-"""Dedicated offline queue for video or analytics. Wait for the existing scheduler lock."""
+"""Dedicated offline queue for whole-method revisions. Wait for the existing scheduler lock."""
 import argparse
 import fcntl
 import json
@@ -12,7 +12,7 @@ import time
 from integrations.recheck.host import CID, request
 from integrations.recheck.report import load_primary
 from integrations.targeted.host import sandbox
-from integrations.targeted.policy import ANALYTICS, VIDEO, prepare_rates, prepare_target
+from integrations.targeted.policy import ANALYTICS, FIELDS, VIDEO, prepare_rates, prepare_target
 from scripts.vps_campaign import ROLES, manifest, require, slot
 from scripts.vps_isolated import docker, engine_args, memory_limit, open_directory
 from scripts.vps_server import _inspect, _resources, _unchanged, identify
@@ -20,7 +20,7 @@ from scripts.vps_server import _inspect, _resources, _unchanged, identify
 
 def pending(out, role, batch):
     skills = {case["skill_id"] for case in batch}
-    require(len(skills) == 1 and skills <= {VIDEO, ANALYTICS}, "Unknown skill")
+    require(len(skills) == 1 and skills <= {VIDEO, ANALYTICS, *FIELDS}, "Unknown skill")
     root = out / next(iter(skills)) / role
     require(not root.is_symlink() and not any(root.glob(".work-*")), "Unfinished work")
     absent = []
@@ -83,26 +83,34 @@ def main(args):
         fcntl.flock(shared, fcntl.LOCK_EX)
         require(os.path.samestat(os.fstat(shared.fileno()), args.lock.stat()), "Lock changed")
         run = load_primary(primary)
-        skill = ANALYTICS if args.rates else VIDEO
-        batch, _, expected = prepare_rates(run) if args.rates else prepare_target(run, VIDEO)
-        folder = out / skill
-        require(not folder.is_symlink() and all(p == folder for p in out.iterdir()), "Invalid output")
-        if folder.exists():
-            manifest(folder, expected, run["models"])
+        scope = FIELDS if args.fields else (ANALYTICS,) if args.rates else (VIDEO,)
+        require(all(p.name in scope and p.is_dir() and not p.is_symlink()
+                    for p in out.iterdir()), "Invalid output")
+        plan = {}
+        for skill in scope:
+            batch, _, expected = (prepare_rates(run) if args.rates else
+                                  prepare_target(run, skill, fields=args.fields))
+            folder = out / skill
+            if folder.exists():
+                manifest(folder, expected, run["models"])
+            plan[skill] = batch, expected
         paths = {r: getattr(args, r).absolute() for r in ROLES}
         binary = args.binary.absolute()
         inspected = {r: _inspect(r, paths[r], binary) for r in ROLES}
         require(identify(paths, binary) == run["models"], "Changed model or binary")
         for role in ROLES:
-            if pending(out, role, batch):
-                execute(primary, out, run, role, *inspected[role], skill)
-                require(not pending(out, role, batch), "Incomplete isolated batch")
-        print("RECEIPTS_COMPLETE", skill, flush=True)
+            for skill, (batch, expected) in plan.items():
+                if pending(out, role, batch):
+                    execute(primary, out, dict(run, policy=expected), role, *inspected[role], skill)
+                    require(not pending(out, role, batch), "Incomplete isolated batch")
+        print("RECEIPTS_COMPLETE", *scope, flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rates", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--rates", action="store_true")
+    mode.add_argument("--fields", action="store_true")
     for name in (*ROLES, "binary", "primary", "out", "lock"):
         parser.add_argument("--" + name, type=Path, required=True)
     try:

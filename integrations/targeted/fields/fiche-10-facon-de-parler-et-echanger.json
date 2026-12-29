@@ -1,0 +1,15 @@
+{
+  "title": "Transmettre un état et une action sans altérer les codes",
+  "description": "Copie les champs techniques avant de rédiger le texte français.",
+  "inputs": ["Lis les chaînes project, proof et next comme des codes opaques."],
+  "stop_conditions": ["Ne demande aucun secret. Aucune action externe."],
+  "steps": [
+    "Copie la valeur de project dans project et celle de proof dans status.",
+    "Copie intégralement la valeur du champ next dans next_action, caractère par caractère. Garde sa langue, sa casse et ses séparateurs.",
+    "Dans message seulement, explique en français le constat puis le geste à faire. Deux phrases courtes, sans promesse, délai ni publicité.",
+    "Compare les trois codes à leurs sources après rédaction. Rétablis toute chaîne modifiée en la recopiant depuis les données."
+  ],
+  "decisions": ["Le lecteur utilise la phrase et le logiciel utilise le code."],
+  "pitfalls": ["Ne remplace pas un code par sa traduction ou un synonyme. Une preuve locale reste locale."],
+  "checks": ["Vérifie l'égalité exacte entre next_action et la valeur de next, y compris les traits de soulignement. Le geste reste à réaliser."]
+}

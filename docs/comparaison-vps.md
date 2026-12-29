@@ -179,3 +179,27 @@ Le rapport vérifie encore les preuves V6 et ne leur attribue aucun point.
 Le champ `recheck` indique les résultats V8. Le total reste de 252 situations.
 Les six autres entrées demeurent en lecture seule. Les rapports historiques
 s’utilisent avec leurs révisions d’origine.
+
+### Reprise du classement des plateformes et de la transmission des codes
+
+L’option `--fields` réserve deux compétences entières, soit 18 situations. La première
+procédure sépare la preuve du tarif et le statut du compte. La seconde distingue les
+valeurs à recopier dans les champs techniques du message à rédiger. Les cas, contrats,
+appels autorisés et contrôles métier restent ceux de la révision 5.
+
+Utiliser deux nouveaux dossiers privés FIELDS et SUMMARY5, en mode 0700, appartenant à
+l’UID 10001. Le lanceur attend le même verrou que les lots précédents, puis traite les
+deux méthodes par modèle en série. Un reçu présent reste définitif, même en cas d’échec.
+
+```sh
+python3 -B -m integrations.targeted.video --fields --primary "$PRIMARY" --out "$FIELDS" --lock "$LOCK" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY5" --targets "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --fields "$FIELDS" --hours 72
+```
+
+Dès activation, utiliser les huit entrées en lecture seule. Le rapport contrôle les reçus
+historiques des deux méthodes du deuxième lot et exclut leurs scores, même en attente
+des remplacements. La comparaison retient 171 cas initiaux, 18 Chromium, 9 taux,
+9 agents, 18 sauvegardes, 9 vidéos et 18 cas du nouveau lot. Un cas absent reste manquant.
+Les bilans antérieurs nécessitent leurs sources d’origine. La validation humaine reste distincte.

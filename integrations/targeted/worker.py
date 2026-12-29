@@ -10,14 +10,15 @@ from scripts.vps_campaign import ROLES, compare, manifest, record, require, slot
 from scripts.vps_isolated import transport_failed
 
 
-def main(role, skill_id):
+def main(role, skill_id, mode=None):
+    require(mode is None or (mode == "--fields" and skill_id != ANALYTICS), "Invalid queue")
     os.umask(0o077)
     require(role in ROLES, "Unknown role")
     primary = load_primary(Path("/primary"))
     if skill_id == ANALYTICS:
         selected, skills, policy = prepare_rates(primary)
     else:
-        selected, skills, policy = prepare_target(primary, skill_id)
+        selected, skills, policy = prepare_target(primary, skill_id, fields=mode == "--fields")
     out = Path("/targets") / skill_id
     out.mkdir(mode=0o700, exist_ok=True)
     require(not out.is_symlink(), "Unsafe output")
