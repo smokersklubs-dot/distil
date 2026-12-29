@@ -37,7 +37,7 @@ def prompt_for(skill,fixture,revision=1):
             "\nDONNÉES:\n"+canonical(fixture["input"])+"\nCONTRAT:\n"+fixture["contract"])
 
     if revision==1:return prompt
-    if revision!=2:raise DistilError("Unsupported business revision")
+    if revision not in (2,3):raise DistilError("Unsupported business revision")
     from scripts.business_guidance import NOTES
     note=NOTES.get(fixture["skill_id"],NOTES.get(fixture.get("executor"),""))
     if not note:return prompt
@@ -104,7 +104,7 @@ def deliver(fixture,output,path):
     elif skill=="fiche-01-registre-vivant":
         if not same(output,expected):return checks
         csv_rows(path/"register.csv",output["projects"],["project","status","source","date"])
-    elif skill=="fiche-08-hub-de-prix-dans-crm":
+    elif skill=="fiche-08-hub-de-prix-dans-crm" and checks["reference_match"]:
         checks.update(price_apply(fixture,output,path/"tariffs.sqlite3"))
     elif skill=="agents-ia-llmops":
         # Actual local tool call is bounded by the policy, independent of model output.
@@ -171,6 +171,17 @@ def execute_trial(f,skill,model,p,revision=1):
         result["schema_hash"]=digest(schema)
         stage="inference"
         raw=model(prompt,response_format=schema)
+        if revision==3:
+            from scripts.business_review import REVIEW, review_key, review_prompt
+            key=review_key(f)
+            if key in REVIEW:
+                # The review call is fixed before scoring and applies to the whole domain.
+                # Neither model sees the reference. Never pick the better of two answers.
+                draft=strict_json(check_text(raw,100_000))
+                review=review_prompt(f,draft)
+                result.update(draft_hash=digest(draft),draft_inference=model.receipt,
+                              review_prompt_hash=digest(review),review_policy_hash=digest(REVIEW[key]))
+                raw=model(review,response_format=schema)
         if revision>=2:result["inference"]=model.receipt
         result["model_completed"]=True
         stage="parse"
@@ -243,6 +254,6 @@ if __name__=="__main__":
     p.add_argument("reports",type=Path);p.add_argument("--commit",required=True)
     p.add_argument("--model",required=True);p.add_argument("--protocol",required=True);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
-    p.add_argument("--business-revision",type=int,choices=[1,2],default=1)
+    p.add_argument("--business-revision",type=int,choices=[1,2,3],default=1)
     a=p.parse_args()
     run(a.reports,a.commit,a.model,a.protocol,a.out,a.shard,a.shards,a.business_revision)

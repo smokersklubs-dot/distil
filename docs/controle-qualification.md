@@ -38,3 +38,9 @@ Le premier passage répartissait les 84 essais en sept lots. Le second conserve 
 La V9 échoue sur Agents IA (11/12), Produit QA (7/12) et UI/UX (6/12). En V10, les trois passent séparément à 12/12. Seule la V10 fournit les rapports utilisés pour les campagnes métier. Les fichiers de preuve des deux versions conservent les erreurs.
 
 Les [six contrôles d'infrastructure et les quatorze tests complémentaires](https://github.com/smokersklubs-dot/distil/actions/runs/52507854295) ont tous réussi. Le [premier passage métier](https://github.com/smokersklubs-dot/distil/actions/runs/52510903512) a terminé 61 inférences sur 84 demandes. On compte 42 réussites bornées, 19 autres échecs et 23 délais dépassés. Une erreur de délai est comptée comme échec.
+
+## Troisième campagne métier
+
+À partir des échecs déjà constatés sur les 13 premiers lots de la seconde campagne, certains domaines passent par une relecture systématique. Le premier appel reçoit la procédure et le cas. Le second appel relit le brouillon avec les données et le contrat, sans accéder au résultat attendu, aux contrôles ni au score du brouillon. Il a lieu pour toutes les variantes des domaines concernés, même si le premier résultat semble correct. Seul le résultat de la relecture fait foi. Les deux appels doivent se terminer normalement. Les rapports conservent leurs compteurs et les empreintes des brouillons.
+
+Les 84 cas restent indépendants et sont tous relancés. Un échec du premier ou du second appel bloque le cas concerné. Les contrôles de droits précèdent toute application d'un plan d'import de tarifs. L'installation des outils multimédias est limitée aux lots qui doivent effectivement produire un fichier audio, image ou vidéo.

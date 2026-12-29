@@ -183,6 +183,16 @@ def verify_trial(row, fixture, root, skills, revision=1):
             require(valid_receipt(row.get("inference")), "Missing inference metadata")
         else:
             require("inference" not in row,"Unexpected inference metadata")
+    if revision==3:
+        from scripts.business_review import REVIEW, review_key
+        key=review_key(fixture)
+        if key in REVIEW:
+            extra={"draft_inference","draft_hash","review_prompt_hash","review_policy_hash"}
+            allowed.update(extra)
+            if row.get("model_completed") or extra.intersection(row):
+                require(valid_receipt(row.get("draft_inference")) and valid_hash(row.get("draft_hash"))
+                        and valid_hash(row.get("review_prompt_hash"))
+                        and row.get("review_policy_hash")==digest(REVIEW[key]),"Incomplete independent review receipt")
     require(isinstance(row, dict) and set(row) <= allowed, f"Unexpected receipt fields for {label}")
     require(type(row.get("trial")) is int and (row.get("skill_id"), row["trial"]) == (sid, trial),
             f"Missing, duplicate or misplaced trial, expected {label}")
@@ -235,7 +245,7 @@ def verify_trial(row, fixture, root, skills, revision=1):
 def verify(directory, reference, execution_commit=None):
     directory = Path(directory)
     revision = reference.get("business_revision", 1)
-    require(type(revision) is int and revision in (1,2), "Unknown business revision")
+    require(type(revision) is int and revision in (1,2,3), "Unknown business revision")
     protocol, model = reference["protocol"], reference["model"]
     require(protocol in PROTOCOL_MODELS and model == PROTOCOL_MODELS[protocol], "Wrong model for protocol")
     require(re.fullmatch("[0-9a-f]{40}", reference["commit"]), "Invalid preflight commit")

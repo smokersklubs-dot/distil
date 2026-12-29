@@ -4,5 +4,5 @@
   "model": "qwen3:14b",
   "protocol": "guided-choice-qwen14-v10",
   "pattern": "v10-qwen14-*",
-  "business_revision": 2
+  "business_revision": 3
 }
