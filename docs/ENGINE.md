@@ -80,3 +80,16 @@ Pas d'apprentissage des poids du modèle, pas de collecte automatique des chats,
 pas d'exécution de compétences, pas de runner multi-tenant, pas d'embeddings,
 pas d'arbitrage automatique de contradictions. Le tableau de bord est en lecture
 seule. Aucune mesure réelle de Qwen n'est revendiquée sans rapport enregistré.
+
+## Contributions Gemini (brouillons)
+
+    python -m distil_engine import-candidates candidates/gemini
+    python -m distil_engine benchmark codage-execution-sure evaluations/gemini/codage-execution-sure.json --model qwen3:8b
+
+Les quatre fiches Gemini et les fiches historiques importées exigent une
+qualification externe réelle : leur benchmark textuel est un pré-test,
+pas une autorisation de publication. Le moteur refuse leur approbation
+même avec un pré-test réussi. La qualification d'artefacts est à venir.
+Les champs facultatifs inputs, stop_conditions, decisions, pitfalls et
+examples font partie du prompt de benchmark. Une amélioration ne peut
+pas retirer les conditions d'arrêt existantes.

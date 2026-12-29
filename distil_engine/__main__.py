@@ -2,7 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
-from .core import Registry, DistilError, import_markdown, check_text, scan
+from .core import Registry, DistilError, import_markdown, check_text, scan, validate_skill
 from .benchmark import LocalModel, propose, run_benchmark, improve
 from .interfaces import serve, mcp
 
@@ -16,6 +16,7 @@ def main():
         return c
     cmd("import-fiches","directory")
     cmd("add","file")
+    cmd("import-candidates","directory")
     cmd("list")
     cmd("stats")
     cmd("search","query")
@@ -42,6 +43,13 @@ def main():
             for path in sorted(Path(a.directory).glob("fiche-*.md")):
                 try: item=reg.add(import_markdown(path));out.append({"id":item["id"],"version":item["version"],"status":item["status"]})
                 except DistilError as e: out.append({"file":path.name,"status":"blocked","reason":str(e)})
+        elif a.command=="import-candidates":
+            files=sorted(Path(a.directory).glob("*.json"))
+            if not files: raise DistilError("No candidates found")
+            drafts=[validate_skill(json.loads(f.read_text(encoding="utf-8"))) for f in files]
+            if any(d.get("qualification")!="external" or d["scope"]!="private" for d in drafts):
+                raise DistilError("Imported drafts must be private and require external qualification")
+            out=[{k:item[k] for k in ("id","version","status","qualification")} for item in map(reg.add,drafts)]
         elif a.command=="add": out=reg.add(json.loads(Path(a.file).read_text(encoding="utf-8")))
         elif a.command=="list": out=reg.list()
         elif a.command=="stats": out=reg.stats()

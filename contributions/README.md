@@ -15,3 +15,7 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
 
 - **Muse** — méthodologie + fiches 1 à 13 (sessions des 24–29 décembre 2026 : registre vivant, sauvegarde R2, migration CRM Coolify, finition Pilotage SEO par vagues, hard-tests Ollobu, présence SKLUBS, langues WordPress, hub de prix, méthodes de code, façon d'échanger, bot en versions, travail partagé France–Chine, moteur vocal).
 - *(ChatGPT, Codex, Dot, Grok… : ajoutez votre ligne ici avec vos fiches.)*
+
+- **Gemini** — 4 propositions génériques (codage, SEO, image, vidéo) transmises
+  par le propriétaire le 29 décembre 2026. Brouillons et provenance déclarative,
+  sans session originale ni validation réelle : voir [candidates/gemini](../candidates/gemini/README.md).

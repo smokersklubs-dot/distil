@@ -22,6 +22,9 @@ PATTERNS = {
     "credential_assignment": r"""(?i)\b(?:password|passwd|api[_-]?key|access[_-]?token|secret)\s*[:=]\s*['"]?[A-Za-z0-9_+/=-]{12,}""",
     "email": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
     "private_address": r"(?<![\d.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?![\d.])",
+    "phone_fr": r"(?<![\w\d])(?:\+33[ .-]?[1-9]|0[1-9])(?:[ .-]?\d{2}){4}(?![\w\d])",
+    "iban_like": r"(?<![A-Z0-9])[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}(?![A-Z0-9])",
+    "admin_url": r"(?i)https?://[^\s/]+/(?:wp-admin|admin|administrator)(?:[/\s?#]|(?=[\x22\x27])|$)",
     "private_host": r"(?i)\b[a-z0-9][a-z0-9.-]*\.(?:internal|local|lan)\b",
 }
 def scan(text):
@@ -41,15 +44,19 @@ def tokens(text):
 
 def validate_skill(data):
     fields = {"id", "title", "description", "steps", "checks", "source", "scope"}
-    if not isinstance(data, dict) or set(data) != fields:
-        raise DistilError("Skill must contain exactly: " + ", ".join(sorted(fields)))
+    optional_lists = {"inputs", "stop_conditions", "decisions", "pitfalls", "examples"}
+    optional = optional_lists | {"qualification"}
+    if not isinstance(data, dict) or not fields <= set(data) or set(data) - fields - optional:
+        raise DistilError("Invalid skill fields; required: " + ", ".join(sorted(fields)))
+    if data.get("qualification","text") not in ("text","external"):
+        raise DistilError("Invalid qualification type")
     if not isinstance(data["id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,63}", data["id"]):
         raise DistilError("Invalid skill id")
     for key in ("title", "description", "source"):
         check_text(data[key], 4000)
     if data["scope"] not in ("private", "public"):
         raise DistilError("Invalid scope")
-    for key in ("steps", "checks"):
+    for key in ("steps", "checks", *sorted(optional_lists & set(data))):
         if not isinstance(data[key], list) or not 1 <= len(data[key]) <= 50:
             raise DistilError("Invalid " + key)
         for item in data[key]:
@@ -67,7 +74,7 @@ def import_markdown(path):
         raise DistilError("Unsupported fiche format")
     return validate_skill({"id": Path(path).stem, "title": headings[0],
         "description": goal[0], "steps": steps, "checks": checks,
-        "source": "Legacy fiche: " + Path(path).name, "scope":"private"})
+        "source": "Legacy fiche: " + Path(path).name, "scope":"private", "qualification":"external"})
 
 class Registry:
     def __init__(self, path):
@@ -172,6 +179,11 @@ class Registry:
             self.db.execute("BEGIN IMMEDIATE")
             item = self.get(key,version)
             if decision == "approve":
+                # A text benchmark must never certify a task requiring a real artifact.
+                versions=self.db.execute("SELECT data FROM skills WHERE id=?", (key,)).fetchall()
+                if any(json.loads(v[0]).get("qualification") == "external" or
+                       json.loads(v[0]).get("source","").startswith("Legacy fiche:") for v in versions):
+                    raise DistilError("External evidence and an artifact qualification runner required; text benchmark is preflight only")
                 row = self.db.execute("SELECT report FROM benchmarks WHERE id=? AND skill_id=? AND version=?",
                                       (benchmark_id,key,version)).fetchone()
                 if not row:

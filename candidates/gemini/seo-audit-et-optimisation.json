@@ -1,0 +1,47 @@
+{
+  "id": "seo-audit-et-optimisation",
+  "title": "Auditer et optimiser un site sans casse",
+  "description": "Complément des fiches 6 et 7; technique, architecture, contenu, maillage et multilingue. Ni achat de liens risqués ni pages creuses.",
+  "source": "Gemini — contribution fournie par le propriétaire le 2026-12-29; session originale non vérifiée",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Domaine de test ou autorisé et pages prioritaires",
+    "Langues, pays, objectif de conversion",
+    "Métriques avant modification si disponibles"
+  ],
+  "stop_conditions": [
+    "Modification massive de structure, robots ou URLs sans sauvegarde et plan",
+    "Noindex de production inexpliqué: enquêter puis demander avant changement",
+    "Balisage structuré mensonger"
+  ],
+  "steps": [
+    "Vérifier HTTPS, codes HTTP, redirections, canonicals, robots, sitemap et noindex.",
+    "Contrôler rendu mobile, dimensions et poids images, stabilité visuelle et scripts tiers.",
+    "Cartographier intentions et URLs; différencier pages qui se concurrencent.",
+    "Optimiser title, description, H1 principal clair et hiérarchie; apporter contenu utile et alt factuels, JSON-LD seulement conforme au visible.",
+    "Contrôler maillage, liens cassés, ancres et pages orphelines.",
+    "Pour multilingue, vérifier hreflang réciproque, x-default si utile, traductions relues et identité cohérente.",
+    "Consigner mesures, date et changement; prioriser selon valeur business et données réelles."
+  ],
+  "decisions": [
+    "Technique avant volume de contenu.",
+    "Une intention principale est une heuristique de planification; plusieurs H1 ne sont pas automatiquement une erreur SEO.",
+    "Mesurer conversion et trafic pertinent, pas seulement classement."
+  ],
+  "pitfalls": [
+    "Noindex résiduel: vérifier en-tête et balise.",
+    "Duplications: choisir consolidation, différenciation ou exclusion selon cas.",
+    "URL changée: tester redirections avant mise en ligne.",
+    "Chute: lots réversibles et journal de modifications."
+  ],
+  "checks": [
+    "Pages prioritaires et liens internes vérifiés; exceptions documentées.",
+    "Titles, intent, canonical, redirections et indexabilité vérifiés.",
+    "JSON-LD visible et hreflang valides si utilisés; métriques de référence et journal sauvegardés."
+  ],
+  "examples": [
+    "Bon: redirection directe et ancre descriptive.",
+    "Contre-exemple: pages dupliquées et données structurées d'avis inventés."
+  ]
+}
