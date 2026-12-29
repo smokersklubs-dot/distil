@@ -68,6 +68,9 @@ if __name__=="__main__":
     if a.protocol=="full-procedure-qwen14-v7":
         from scripts.qwen_campaign_v7 import revised_catalogue
         entries=revised_catalogue()
+    if a.protocol=="independent-option-qwen14-v8":
+        from scripts.qwen_campaign_v8 import revised_catalogue
+        entries=revised_catalogue()
     verdict=verify_directory(a.directory,a.commit,a.model,a.protocol,entries)
     print(json.dumps(verdict,ensure_ascii=False,indent=2))
     raise SystemExit(0 if verdict["summary"]["pass"]==28 else 1)
