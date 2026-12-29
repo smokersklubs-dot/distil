@@ -260,9 +260,9 @@ hors ligne, avec une seule requête à la fois. Il exige les empreintes des troi
 modèles et des images d’origine. Un incident de transport interrompt le travail.
 Aucun reçu existant, même en échec, ne peut être repris comme une absence.
 
-Le périmètre fixe comprend trois blocs complets de neuf cas chacun. La procédure
-SEO dissocie le constat de l’autorisation d’écriture locale. Les deux méthodes
-Chromium partagent une fermeture explicite du navigateur et un nettoyage borné
+Le périmètre fixe comprend deux blocs complets de neuf cas chacun. La procédure
+SEO dissocie le constat de l’autorisation d’écriture locale. La fiche 05 sous
+Chromium utilise une fermeture explicite du navigateur et un nettoyage borné
 du profil temporaire. La VM utilise une copie en mémoire de l’archive locale,
 sans modifier l’image. Le contrôle préalable du navigateur ne vaut aucun point.
 Les actions, la limite DevTools, les cas et les vérifications restent inchangés.
@@ -284,6 +284,7 @@ python3 -B -u -m integrations.recovery.queue --primary "$PRIMARY" --browser "$BR
 
 Ajouter `--recovery "$RECOVERY"` aux commandes de rapport et de suivi de la
 migration. Monter les onze entrées en lecture seule. La comparaison vérifie
-les anciennes preuves et réserve les neuf places SEO et les dix-huit places
-Chromium aux seuls nouveaux essais. Le complément Muse ne crée aucune place
+les anciennes preuves et réserve les neuf places SEO et les neuf places
+de la fiche 05 aux seuls nouveaux essais. Les neuf cas UI/UX restent dans le lot
+Chromium initial. Le complément Muse ne crée aucune place
 supplémentaire. Une preuve absente demeure manquante sur les 252 attendues.

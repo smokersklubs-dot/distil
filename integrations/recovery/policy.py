@@ -9,7 +9,7 @@ from scripts import vps_campaign as c
 
 HERE = Path(__file__).parent
 SEO = "seo-audit-et-optimisation"
-UI = ("fiche-05-hard-test", "ui-ux-design-system")
+UI = ("fiche-05-hard-test",)
 EXTRA = prior.SKILLS + tuple(s for s in prior.WAVE if s not in prior.FIELDS)
 RESIDUAL = "primary-missing"
 BLOCKS = (SEO, *UI, RESIDUAL, *EXTRA)
@@ -23,7 +23,7 @@ def roles(block):
 
 def partition(fixtures, block):
     if block == RESIDUAL:
-        rows = [f for f in fixtures if f["skill_id"] not in (*HISTORICAL, SEO, *UI)]
+        rows = [f for f in fixtures if f.get("executor") != "browser" and f["skill_id"] not in (*HISTORICAL, SEO)]
         c.require(len(rows) == 48 and all(f.get("executor") != "browser" for f in rows),
                   "Unexpected residual scope")
     else:

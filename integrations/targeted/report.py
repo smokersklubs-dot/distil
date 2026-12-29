@@ -221,8 +221,10 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     if recovery is None:
         include(browser, second, ui, skills)
     else:
-        require({f["skill_id"] for f in ui} == set(repair.UI), "Unexpected browser skills")
-        campaign.compare(browser, second, ui, skills)  # Keep checking all original VM evidence.
+        require({f["skill_id"] for f in ui} == {*repair.UI, "ui-ux-design-system"},
+                "Unexpected browser skills")
+        original_vm = campaign.compare(browser,second,ui,skills,superseded=set(repair.UI))
+        groups.append((browser,[f for f in ui if f["skill_id"] not in repair.UI],original_vm))
     baseline = analytics.recheck_policy(first)
     if wave is not None:
         baseline["code"] = V6_CODE

@@ -306,8 +306,9 @@ class Fields(unittest.TestCase):
                 self.assertEqual(c.prompt_for(proc,f,rev),c.prompt_for(proc,dict(f,expected=None),rev))
                 keys.extend((role,c.slot(f)) for role in conf["roles"])
             self.assertEqual(conf["target"],len(batch)*len(conf["roles"]))
-        self.assertEqual((len(keys),len(set(keys))), (84,84))
-        self.assertEqual(sum(r=="muse" for r,_ in keys),66)
+        self.assertEqual((len(keys),len(set(keys))), (75,75))
+        self.assertEqual(sum(r=="muse" for r,_ in keys),63)
+        self.assertFalse(any(slot.startswith("ui-ux-design-system-") for _,slot in keys))
         self.assertEqual(report.combine(*self.paths)["models"]["muse"]["missing"],84)
 
     def test_recovery_replaces_all_seo_and_checks_archive(self):
@@ -390,3 +391,18 @@ class Fields(unittest.TestCase):
             guest.lifecycle(patched)
         with self.assertRaises(ValueError):
             transport.command(initrd="/unknown")
+
+    def test_keep_existing_ui_failures_while_replacing_hard_test(self):
+        from integrations.recovery import policy as repair
+        root,second = self.recovery_scope()
+        for f in self.fixtures:
+            if f.get("executor") == "browser":
+                c.record(self.paths[1],second,"venus",f,self.skills,Synthetic(dict(f["expected"],label=False)))
+        part = report.combine(*self.paths)["models"]["venus"]
+        self.assertEqual(part["verified_records"],3)
+        self.assertEqual([x["slot"] for x in part["failed"]],
+                         ["ui-ux-design-system-"+str(i) for i in range(1,4)])
+        self.assertEqual(part["missing"],81)
+        (root/"ui-ux-design-system").mkdir()
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)
