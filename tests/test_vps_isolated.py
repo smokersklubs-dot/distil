@@ -23,6 +23,21 @@ class Isolation(unittest.TestCase):
                           "/weights/b.gguf:/weights/b.gguf:ro"])
         self.assertFalse(any("LLAMA_API_KEY=" in arg for arg in args))
 
+    def test_deferral_never_masks_a_non_browser_error(self):
+        from scripts.vps_precheck import ADVICE
+        checks = dict.fromkeys(ADVICE, True)
+        self.assertEqual(s.scope(checks), set())
+        checks["browser_events"] = False
+        self.assertEqual(s.scope(checks), {"browser"})
+        from scripts.vps_campaign import prepare
+        fixtures, _, _ = prepare()
+        self.assertEqual(sum(f.get("executor") not in s.scope(checks) for f in fixtures), 78)
+        checks["voice_fr"] = False
+        with self.assertRaises(ValueError):
+            s.scope(checks)
+        with self.assertRaises(ValueError):
+            s.scope({})
+
     def test_image_identity(self):
         with patch.object(s, "docker") as cli:
             cli.return_value.stdout = "unknown"

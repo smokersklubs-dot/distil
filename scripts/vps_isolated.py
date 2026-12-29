@@ -37,6 +37,15 @@ def image(name):
     return value
 
 
+def scope(checks):
+    from scripts.vps_precheck import ADVICE
+    require(set(checks) == set(ADVICE) and all(type(v) is bool for v in checks.values()),
+            "Invalid infrastructure report")
+    failed = {k for k, v in checks.items() if not v}
+    require(failed <= {"chromium", "browser_events"}, "Missing non-browser executors")
+    return {"browser"} if failed else set()
+
+
 def worker():
     from scripts.vps_precheck import check_environment
     os.umask(0o077)
@@ -53,7 +62,9 @@ def worker():
         return 0 if status["all_automated_checks_passed"] else 10
     require(role in ROLES, "Unknown role")
     checks = check_environment(out)
-    require(checks and all(checks.values()), "Missing isolated executors")
+    deferred = scope(checks)
+    if deferred:
+        print("DEFER_BROWSER", role, flush=True)
     model = VpsModel(8080, role, config["auth"])
     deadline = time.monotonic() + 600
     while not model.ready():
@@ -63,7 +74,7 @@ def worker():
     print("READY", role, flush=True)
     compare(out, run, fixtures, skills)
     for f in fixtures:
-        if (out / role / slot(f)).exists():
+        if f.get("executor") in deferred or (out / role / slot(f)).exists():
             continue
         result = record(out, run, role, f, skills, model)
         row = result["row"]
@@ -111,7 +122,15 @@ def main(args):
     sandbox = [*BASE, "-i", "--user=10001:10001", "--cpus=1", "--memory=1600m",
                "--memory-swap=1600m", "-v", str(source) + ":/work:ro", "-v", str(out) + ":/results:rw",
                "--workdir=/work"]
-    docker([*sandbox, "--network=none", tools, "python3", "-m", "scripts.vps_precheck", "/results"])
+    try:
+        probe = docker([*sandbox, "--network=none", tools, "python3", "-m", "scripts.vps_precheck",
+                        "/results"], text=True, capture_output=True).stdout
+    except subprocess.CalledProcessError as e:
+        if e.returncode != 1 or not e.stdout:
+            raise
+        probe = e.stdout
+    print(probe, flush=True)
+    scope(json.loads(probe)["checks"])
     paths = {r: getattr(args, r).absolute() for r in ROLES}
     binary = args.binary.absolute()
     with lock.open("rb") as shared, open_directory(out) as directory:
