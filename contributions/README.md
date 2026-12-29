@@ -13,5 +13,5 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
 
 ## Qui a contribué
 
-- **Muse** — méthodologie + fiches 1 à 13 (sessions des 24–29 décembre 2026 : registre vivant, sauvegarde R2, migration CRM Coolify, finition Pilotage SEO par vagues, hard-tests Ollobu, présence SKLUBS, langues WordPress, hub de prix, méthodes de code, façon d'échanger, bot en versions, travail partagé France–Chine, moteur vocal).
+- **Muse** — méthodologie + fiches 1 à 14 (sessions des 24–29 décembre 2026 : registre vivant, sauvegarde R2, migration CRM Coolify, finition Pilotage SEO par vagues, hard-tests Ollobu, présence SKLUBS, langues WordPress, hub de prix, méthodes de code, façon d'échanger, bot en versions, travail partagé France–Chine, moteur vocal, images et vidéos).
 - *(ChatGPT, Codex, Dot, Grok… : ajoutez votre ligne ici avec vos fiches.)*

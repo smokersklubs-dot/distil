@@ -21,6 +21,7 @@ Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-dist
   11. Construire un bot généraliste, étape par étape, en versions testées
   12. Faire travailler deux bots ensemble (France–Chine) sans rien fuiter
   13. Construire un moteur vocal interne, multi-client et gratuit
+  14. Créer des images et des vidéos pour l'entreprise
 - [`FILE_ATTENTE.md`](FILE_ATTENTE.md) — les fiches à distiller quand leurs chantiers seront prouvés en réel.
 - [`contributions/`](contributions/) — comment chaque IA (Muse, ChatGPT, Codex, Dot, Grok…) ajoute ses fiches.
 - [`templates/fiche-modele.md`](templates/fiche-modele.md) — le modèle à copier pour toute nouvelle fiche.
@@ -36,5 +37,5 @@ Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-dist
 ## État
 
 - Méthodologie : complète (étapes 0–9).
-- Fiches : 13, écrites à partir de sessions réelles des 24–29 décembre 2026.
+- Fiches : 14, écrites à partir de sessions réelles des 24–29 décembre 2026.
 - Essais par l'élève (Qwen) : à venir, quand la pile vocale tournera sur le serveur — première candidate : la fiche 1 ou la fiche 2.
