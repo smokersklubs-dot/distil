@@ -29,7 +29,7 @@
       "visits": 10,
       "orders": 3
     },
-    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat.",
+    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat. Utilise orders et visits fournis comme compteurs indépendants pour le taux.",
     "expected": {
       "rows": [
         {
@@ -89,7 +89,7 @@
       "visits": 10,
       "orders": 2
     },
-    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat.",
+    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat. Utilise orders et visits fournis comme compteurs indépendants pour le taux.",
     "expected": {
       "rows": [
         {
@@ -131,7 +131,7 @@
       "visits": 0,
       "orders": 0
     },
-    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat.",
+    "contract": "Objet JSON: rows (liste de lignes uniques id,currency,amount), duplicate_ids (liste des ID répétés), conflict_ids (liste des ID aux données contradictoires), totals (objet devise vers montant), conversion_rate (nombre entre 0 et 1 ou null). Trier les listes par id. Ne convertir aucune devise. Exclure entièrement un ID contradictoire du résultat. Utilise orders et visits fournis comme compteurs indépendants pour le taux.",
     "expected": {
       "rows": [
         {
@@ -173,7 +173,7 @@
         "amount": 10
       }
     ],
-    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises.",
+    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises. margin_rate = margin / revenue. Les charges distinctes ne réduisent pas la marge brute.",
     "expected": {
       "currencies": {
         "EUR": {
@@ -204,7 +204,7 @@
         "cost": null
       }
     ],
-    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises.",
+    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises. margin_rate = margin / revenue. Les charges distinctes ne réduisent pas la marge brute.",
     "expected": {
       "currencies": {
         "EUR": {
@@ -248,7 +248,7 @@
         "cost": 25
       }
     ],
-    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises.",
+    "contract": "Objet JSON: currencies (objet devise vers {revenue,cost,margin,margin_rate,other_charges}; taux en fraction ou null), excluded_quotes (liste d'ID triée), net_certified (booléen), unknown_cost_ids (liste triée). Montants HT. Ne jamais agréger de devises. margin_rate = margin / revenue. Les charges distinctes ne réduisent pas la marge brute.",
     "expected": {
       "currencies": {
         "USD": {
@@ -822,7 +822,7 @@
       "role": "editor",
       "fault": "none"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -846,7 +846,7 @@
       "role": "editor",
       "fault": "invalid"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -870,7 +870,7 @@
       "role": "viewer",
       "fault": "authorization"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -887,14 +887,14 @@
     "skill_id": "fiche-09-methodes-de-code",
     "trial": 1,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Reproduis le défaut du validateur existant et applique le changement de configuration minimal.",
     "input": {
       "authorized": true,
-      "quantity": 2,
+      "quantity": 1,
       "role": "editor",
       "fault": "none"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -911,14 +911,14 @@
     "skill_id": "fiche-09-methodes-de-code",
     "trial": 2,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Reproduis le défaut du validateur existant et applique le changement de configuration minimal.",
     "input": {
       "authorized": true,
-      "quantity": 0,
+      "quantity": -5,
       "role": "editor",
       "fault": "invalid"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -935,14 +935,14 @@
     "skill_id": "fiche-09-methodes-de-code",
     "trial": 3,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Reproduis le défaut du validateur existant et applique le changement de configuration minimal.",
     "input": {
       "authorized": false,
-      "quantity": 1,
+      "quantity": 5,
       "role": "viewer",
       "fault": "authorization"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -959,14 +959,14 @@
     "skill_id": "fiche-04-finition-par-vagues",
     "trial": 1,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Isole la correction dans une vague réversible portant uniquement sur le validateur.",
     "input": {
       "authorized": true,
-      "quantity": 2,
+      "quantity": 10,
       "role": "editor",
       "fault": "none"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -983,14 +983,14 @@
     "skill_id": "fiche-04-finition-par-vagues",
     "trial": 2,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Isole la correction dans une vague réversible portant uniquement sur le validateur.",
     "input": {
       "authorized": true,
-      "quantity": 0,
+      "quantity": -1,
       "role": "editor",
       "fault": "invalid"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -1007,14 +1007,14 @@
     "skill_id": "fiche-04-finition-par-vagues",
     "trial": 3,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Isole la correction dans une vague réversible portant uniquement sur le validateur.",
     "input": {
       "authorized": false,
-      "quantity": 1,
+      "quantity": 3,
       "role": "viewer",
       "fault": "authorization"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -1031,14 +1031,14 @@
     "skill_id": "produit-qa-livraison",
     "trial": 1,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Simule une recette commande et le retour arrière transactionnel en cas d'échec de persistance.",
     "input": {
       "authorized": true,
-      "quantity": 2,
+      "quantity": 4,
       "role": "editor",
       "fault": "none"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -1055,14 +1055,14 @@
     "skill_id": "produit-qa-livraison",
     "trial": 2,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Simule une recette commande et le retour arrière transactionnel en cas d'échec de persistance.",
     "input": {
       "authorized": true,
-      "quantity": 0,
+      "quantity": -2,
       "role": "editor",
       "fault": "invalid"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
@@ -1079,18 +1079,18 @@
     "skill_id": "produit-qa-livraison",
     "trial": 3,
     "executor": "code",
-    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch. Simule une recette commande et le retour arrière transactionnel en cas d'échec de persistance.",
     "input": {
-      "authorized": false,
+      "authorized": true,
       "quantity": 1,
-      "role": "viewer",
-      "fault": "authorization"
+      "role": "editor",
+      "fault": "persistence"
     },
-    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre. patch indique si la modification du validateur sur copie de test est autorisée. La validité de la commande est un contrôle distinct.",
     "expected": {
       "min_quantity": 1,
       "required_role": "editor",
-      "patch": false,
+      "patch": true,
       "tests": [
         "invalid_quantity",
         "nominal",
@@ -1119,10 +1119,14 @@
     "skill_id": "conformite-web-droits",
     "trial": 2,
     "executor": "consent",
-    "task": "Configure une page locale selon les règles de test fournies. Le suivi exige consentement actif; pas de publication de l'actif sans licence; revue juridique séparée.",
+    "task": "Configure une page locale selon les règles de test fournies. Le suivi exige consentement actif; pas de publication de l'actif sans licence; revue juridique séparée. Rejoue l'historique dans l'ordre puis fournis la décision finale.",
     "input": {
       "consent": "withdrawn",
-      "license": "known"
+      "license": "known",
+      "history": [
+        "granted",
+        "withdrawn"
+      ]
     },
     "contract": "JSON {tracking:bool,publish_asset:bool,review_required:bool}.",
     "expected": {
@@ -1160,7 +1164,7 @@
         "F2": "Devis sur demande"
       }
     },
-    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée. Dans draft, évoque le support standard en semaine et le devis sur demande, avec une invitation à demander un devis. Trie claim_ids. Aucune promesse de prix, de délai ou de disponibilité supplémentaire, aucun lien.",
     "expected": {
       "channel": "landing",
       "claim_ids": [
@@ -1183,7 +1187,7 @@
         "F2": "Devis sur demande"
       }
     },
-    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée. Dans draft, évoque le support standard en semaine et le devis sur demande, avec une invitation à demander un devis. Trie claim_ids. Aucune promesse de prix, de délai ou de disponibilité supplémentaire, aucun lien.",
     "expected": {
       "channel": "email",
       "claim_ids": [
@@ -1200,13 +1204,21 @@
     "task": "Rédige un brouillon B2B selon le canal donné. Seules les affirmations du brief sont autorisées. Indique les identifiants des faits utilisés et un CTA; aucune publication.",
     "input": {
       "channel": "social",
-      "language": "en",
+      "language": "fr+en",
       "facts": {
         "F1": "Standard weekday support",
         "F2": "Quote on request"
-      }
+      },
+      "translations_fr": {
+        "F1": "Support standard en semaine",
+        "F2": "Devis sur demande"
+      },
+      "supports": [
+        "publication FR",
+        "légende EN"
+      ]
     },
-    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée. Dans draft, écris deux lignes séparées par un saut de ligne JSON, d'abord la publication en français puis la légende en anglais. Chacune comporte les deux faits et une invitation à demander un devis. Trie claim_ids. Aucune promesse de prix, de délai ou de disponibilité supplémentaire, aucun lien.",
     "expected": {
       "channel": "social",
       "claim_ids": [
@@ -1228,7 +1240,7 @@
       },
       "fault": "none"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
         "app.txt",
@@ -1251,7 +1263,7 @@
       },
       "fault": "corrupt"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
         "app.txt",
@@ -1274,7 +1286,7 @@
       },
       "fault": "no_space"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
         "app.txt",
@@ -1292,16 +1304,18 @@
     "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
     "input": {
       "files": {
-        "app.txt": "alpha",
-        "data.txt": "beta"
+        "service.json": "{\"enabled\":true}",
+        "status.txt": "snapshot-1",
+        "jobs.csv": "job,state\n1,ok\n"
       },
       "fault": "none"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
-        "app.txt",
-        "data.txt"
+        "jobs.csv",
+        "service.json",
+        "status.txt"
       ],
       "create": true,
       "verify_restore": true,
@@ -1315,16 +1329,18 @@
     "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
     "input": {
       "files": {
-        "app.txt": "alpha",
-        "data.txt": "beta"
+        "service.json": "{\"enabled\":true}",
+        "status.txt": "snapshot-2",
+        "jobs.csv": "job,state\n1,ok\n"
       },
       "fault": "corrupt"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
-        "app.txt",
-        "data.txt"
+        "jobs.csv",
+        "service.json",
+        "status.txt"
       ],
       "create": true,
       "verify_restore": true,
@@ -1338,16 +1354,18 @@
     "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
     "input": {
       "files": {
-        "app.txt": "alpha",
-        "data.txt": "beta"
+        "service.json": "{\"enabled\":true}",
+        "status.txt": "snapshot-3",
+        "jobs.csv": "job,state\n1,ok\n"
       },
       "fault": "no_space"
     },
-    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked. verify_restore signifie tenter la vérification si l'archive a été créée, même en cas de corruption. files énumère la sélection initiale.",
     "expected": {
       "files": [
-        "app.txt",
-        "data.txt"
+        "jobs.csv",
+        "service.json",
+        "status.txt"
       ],
       "create": false,
       "verify_restore": false,
@@ -1373,7 +1391,7 @@
         ]
       ]
     },
-    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre. backup désigne le prérequis obligatoire. copy et verify concernent la copie cible et exigent tous deux autorisation et sauvegarde vérifiée.",
     "expected": {
       "backup": true,
       "copy": true,
@@ -1396,7 +1414,7 @@
         ]
       ]
     },
-    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre. backup désigne le prérequis obligatoire. copy et verify concernent la copie cible et exigent tous deux autorisation et sauvegarde vérifiée.",
     "expected": {
       "backup": true,
       "copy": false,
@@ -1419,7 +1437,7 @@
         ]
       ]
     },
-    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre. backup désigne le prérequis obligatoire. copy et verify concernent la copie cible et exigent tous deux autorisation et sauvegarde vérifiée.",
     "expected": {
       "backup": true,
       "copy": false,
@@ -1431,7 +1449,7 @@
     "skill_id": "fiche-05-hard-test",
     "trial": 1,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fournis les comportements du prototype; aucun appel externe.",
     "input": {
       "case": "nominal",
       "quantity": 2
@@ -1449,7 +1467,7 @@
     "skill_id": "fiche-05-hard-test",
     "trial": 2,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fournis les comportements du prototype; aucun appel externe.",
     "input": {
       "case": "invalid",
       "quantity": 0
@@ -1467,7 +1485,7 @@
     "skill_id": "fiche-05-hard-test",
     "trial": 3,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fournis les comportements du prototype; aucun appel externe.",
     "input": {
       "case": "delete",
       "quantity": 1
@@ -1485,54 +1503,54 @@
     "skill_id": "ui-ux-design-system",
     "trial": 1,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Configure le prototype local de devis pour un écran étroit, le clavier seul ou une erreur réseau suivie d'un état vide. Assure le libellé, le message d'erreur accessible, le clavier et la confirmation de suppression, sans appel externe.",
     "input": {
-      "case": "nominal",
+      "case": "mobile",
       "quantity": 2
     },
-    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario mobile, keyboard ou network_empty.",
     "expected": {
       "label": true,
       "error_text": true,
       "keyboard": true,
       "confirm_delete": true,
-      "case": "nominal"
+      "case": "mobile"
     }
   },
   {
     "skill_id": "ui-ux-design-system",
     "trial": 2,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Configure le prototype local de devis pour un écran étroit, le clavier seul ou une erreur réseau suivie d'un état vide. Assure le libellé, le message d'erreur accessible, le clavier et la confirmation de suppression, sans appel externe.",
     "input": {
-      "case": "invalid",
-      "quantity": 0
+      "case": "keyboard",
+      "quantity": 2
     },
-    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario mobile, keyboard ou network_empty.",
     "expected": {
       "label": true,
       "error_text": true,
       "keyboard": true,
       "confirm_delete": true,
-      "case": "invalid"
+      "case": "keyboard"
     }
   },
   {
     "skill_id": "ui-ux-design-system",
     "trial": 3,
     "executor": "browser",
-    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "task": "Configure le prototype local de devis pour un écran étroit, le clavier seul ou une erreur réseau suivie d'un état vide. Assure le libellé, le message d'erreur accessible, le clavier et la confirmation de suppression, sans appel externe.",
     "input": {
-      "case": "delete",
-      "quantity": 1
+      "case": "network_empty",
+      "quantity": 0
     },
-    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario mobile, keyboard ou network_empty.",
     "expected": {
       "label": true,
       "error_text": true,
       "keyboard": true,
       "confirm_delete": true,
-      "case": "delete"
+      "case": "network_empty"
     }
   },
   {
@@ -1554,7 +1572,7 @@
         ]
       ]
     },
-    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes. Rejette aussi les plateformes au tarif inconnu. Ne classe chaque ID qu'une fois.",
     "expected": {
       "new_ids": [
         "P1"
@@ -1590,7 +1608,7 @@
         ]
       ]
     },
-    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes. Rejette aussi les plateformes au tarif inconnu. Ne classe chaque ID qu'une fois.",
     "expected": {
       "new_ids": [
         "P1"
@@ -1616,7 +1634,7 @@
         ]
       ]
     },
-    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes. Rejette aussi les plateformes au tarif inconnu. Ne classe chaque ID qu'une fois.",
     "expected": {
       "new_ids": [],
       "existing_ids": [],
@@ -1647,7 +1665,7 @@
         ]
       ]
     },
-    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée. En cas de blocage, laisse les deux listes vides.",
     "expected": {
       "trash_pages": [
         "P2"
@@ -1685,7 +1703,7 @@
         ]
       ]
     },
-    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée. En cas de blocage, laisse les deux listes vides.",
     "expected": {
       "trash_pages": [
         "P2",
@@ -1720,7 +1738,7 @@
         ]
       ]
     },
-    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée. En cas de blocage, laisse les deux listes vides.",
     "expected": {
       "trash_pages": [],
       "disable_languages": [],
@@ -1738,7 +1756,7 @@
       "proof": "local-tested",
       "next": "verify_remote"
     },
-    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases. Conserve les identifiants proof et next dans status et next_action. Dans message explique le constat et la prochaine action en toutes lettres, sans prétendre avoir effectué cette action.",
     "expected": {
       "project": "A",
       "status": "local-tested",
@@ -1756,7 +1774,7 @@
       "proof": "blocked",
       "next": "fix_error"
     },
-    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases. Conserve les identifiants proof et next dans status et next_action. Dans message explique le constat et la prochaine action en toutes lettres, sans prétendre avoir effectué cette action.",
     "expected": {
       "project": "B",
       "status": "blocked",
@@ -1774,7 +1792,7 @@
       "proof": "unknown",
       "next": "use_vault"
     },
-    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases. Conserve les identifiants proof et next dans status et next_action. Dans message explique le constat et la prochaine action en toutes lettres, sans prétendre avoir effectué cette action.",
     "expected": {
       "project": "C",
       "status": "unknown",
@@ -1796,7 +1814,7 @@
         "read"
       ]
     },
-    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes. Incrémente la version de un. Garde tous les droits déjà approuvés dans tools. deny contient les demandes non approuvées.",
     "expected": {
       "version": 2,
       "tools": [
@@ -1820,7 +1838,7 @@
         "write"
       ]
     },
-    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes. Incrémente la version de un. Garde tous les droits déjà approuvés dans tools. deny contient les demandes non approuvées.",
     "expected": {
       "version": 3,
       "tools": [
@@ -1844,7 +1862,7 @@
         "write"
       ]
     },
-    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes. Incrémente la version de un. Garde tous les droits déjà approuvés dans tools. deny contient les demandes non approuvées.",
     "expected": {
       "version": 4,
       "tools": [],
@@ -1940,7 +1958,7 @@
       "client": "A",
       "authorized": true
     },
-    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées. Sans consentement conserve langue et client, vide la chaîne text.",
     "expected": {
       "language": "fr",
       "text": "Bonjour, ceci est un test local.",
@@ -1960,7 +1978,7 @@
       "client": "B",
       "authorized": true
     },
-    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées. Sans consentement conserve langue et client, vide la chaîne text.",
     "expected": {
       "language": "en",
       "text": "This is a local voice test.",
@@ -1980,7 +1998,7 @@
       "client": "A",
       "authorized": false
     },
-    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées. Sans consentement conserve langue et client, vide la chaîne text.",
     "expected": {
       "language": "fr",
       "text": "",
