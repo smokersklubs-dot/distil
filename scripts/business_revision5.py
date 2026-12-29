@@ -53,3 +53,66 @@ def needs_rewrite(key,inputs,draft):
         # Translation across two channels requires its own editorial review.
         return True
     return bool(feedback(key,inputs,draft))
+
+
+def analytics_clarification(inputs, draft):
+    """Review the analytics contract before scoring, without echoing any record."""
+    from scripts.business_numeric_review import diagnose, _IDS, _TOTALS, _CONVERSION, _SHAPE
+
+    fields = {"rows", "duplicate_ids", "conflict_ids", "totals", "conversion_rate"}
+    if (not isinstance(inputs, dict) or not isinstance(draft, dict) or set(draft) != fields
+            or not isinstance(inputs.get("rows"), list) or not isinstance(draft["rows"], list)):
+        return "\n" + _SHAPE
+    for rows in (inputs["rows"], draft["rows"]):
+        if any(not isinstance(row, dict) or set(row) != {"id", "currency", "amount"}
+               or not isinstance(row["id"], str) or not isinstance(row["currency"], str)
+               for row in rows):
+            return "\nVérifie chaque objet de rows : uniquement id et currency en texte, amount en nombre."
+    for values in (draft["duplicate_ids"], draft["conflict_ids"]):
+        if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+            return "\nRends duplicate_ids et conflict_ids sous forme de listes d'identifiants textuels."
+
+    # diagnose reconciles sets and exact amounts. The CSV and the two journals
+    # also require ordered lists, and the conversion fraction must be in range.
+    notices = diagnose("data-analytics-tracking", inputs, draft)
+    if _SHAPE in notices:
+        return "\n" + _SHAPE
+    notes = []
+    ids = [row["id"] for row in draft["rows"]]
+    if any(values != sorted(values) for values in (ids, draft["duplicate_ids"], draft["conflict_ids"])):
+        notes.append("Trie rows par id, puis duplicate_ids et conflict_ids par ordre croissant.")
+    if _IDS in notices:
+        notes.append("Vérifie chaque groupe par id. Toute répétition figure dans duplicate_ids. "
+                     "Une différence de devise ou de montant impose aussi conflict_ids et exclut "
+                     "le groupe entier de rows. Sinon garde une seule ligne intacte.")
+    if _TOTALS in notices or _IDS in notices:
+        notes.append("Après nettoyage, recalcule totals en additionnant uniquement les montants de rows "
+                     "par devise. Ne réintègre aucune occurrence des groupes en conflit.")
+    rate = draft["conversion_rate"]
+    if _CONVERSION in notices or (rate is not None and not 0 <= rate <= 1):
+        notes.append("Vérifie conversion_rate avec orders et visits du brief, indépendamment de rows. "
+                     "Rends une fraction entre zéro et un, ou null si le dénominateur est nul.")
+    return "\n" + "\n".join(notes) if notes else ""
+
+
+def analytics_needs_rewrite(inputs, draft):
+    """Keep the original proposal intact only when all input checks agree."""
+    return bool(analytics_clarification(inputs, draft))
+
+
+def _analytics_policy(revision, key):
+    if type(revision) is not int or revision not in (5, 6):
+        raise ValueError("Unsupported conditional review revision")
+    return revision == 6 and key == "data-analytics-tracking"
+
+
+def needs_rewrite_for(revision, key, inputs, draft):
+    if _analytics_policy(revision, key):
+        return analytics_needs_rewrite(inputs, draft)
+    return needs_rewrite(key, inputs, draft)
+
+
+def clarification_for(revision, key, inputs, draft):
+    if _analytics_policy(revision, key):
+        return analytics_clarification(inputs, draft)
+    return clarify(key, inputs, draft)

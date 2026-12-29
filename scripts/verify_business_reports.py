@@ -191,24 +191,25 @@ def verify_trial(row, fixture, root, skills, revision=1):
                 and paths==sorted(set(paths)) and set(paths)<=allowed_paths(fixture["expected"]),"Unknown mismatch path")
         if "error" not in row:
             require("mismatched_paths" in row and bool(row.get("mismatched_fields"))==bool(paths),"Wrong discrepancy paths")
-    if revision in (3,4,5):
+    if revision in (3,4,5,6):
         from scripts.business_review import REVIEW, review_key
         key=review_key(fixture)
         if key in REVIEW:
             extra={"draft_inference","draft_hash","review_prompt_hash","review_policy_hash"}
             allowed.update(extra)
-            if revision==5:
+            if revision in (5,6):
                 allowed.add("revision_action")
                 if row.get("model_completed") or extra.intersection(row):
                     require(row.get("revision_action") in ("retain","rewrite"),"Missing revision decision")
-            if revision==5 and row.get("revision_action")=="retain":
-                require(key in ("seo","copy","consent") and not extra.intersection(row),
+            if revision in (5,6) and row.get("revision_action")=="retain":
+                eligible = key in ("seo","copy","consent") or (revision==6 and key=="data-analytics-tracking")
+                require(eligible and not extra.intersection(row),
                         "Unexpected second call or ineligible domain")
                 if key=="copy":
                     require(fixture["input"]["language"]!="fr+en","Bilingual review required")
                 if row.get("status")==PASS and key not in PRIVATE:
-                    from scripts.business_revision5 import needs_rewrite
-                    require(not needs_rewrite(key,fixture["input"],read_json(root/label/MODEL_FILE)),
+                    from scripts.business_revision5 import needs_rewrite_for
+                    require(not needs_rewrite_for(revision,key,fixture["input"],read_json(root/label/MODEL_FILE)),
                             "Unresolved advisory on retained answer")
             elif row.get("model_completed") or extra.intersection(row):
                 require(valid_receipt(row.get("draft_inference")) and valid_hash(row.get("draft_hash"))

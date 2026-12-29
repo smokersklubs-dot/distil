@@ -17,7 +17,7 @@ from distil_engine.core import canonical, check_text, digest
 from scripts.business_feedback import supplement
 from scripts.business_model import valid_receipt
 from scripts.business_review import REVIEW, review_key, review_prompt
-from scripts.business_revision5 import clarify, needs_rewrite
+from scripts.business_revision5 import clarification_for, needs_rewrite_for
 from scripts.business_schema import schema_for
 from scripts.business_text import text_checks
 from scripts.check_business_references import check_references
@@ -101,6 +101,14 @@ def manifest(out, policy, models=None):
     return run
 
 
+def review_revision(run, f):
+    revision = run["policy"]["business_revision"]
+    require(type(revision) is int and (revision == REVISION or
+            (revision == 6 and f["skill_id"] == "data-analytics-tracking")),
+            "Révision non autorisée pour ce cas")
+    return revision
+
+
 def record(out, run, role, f, skills, model):
     # A row, the local replies and the corresponding files are committed together.
     name = slot(f)
@@ -121,7 +129,7 @@ def record(out, run, role, f, skills, model):
         folder = stage / "artifacts" / name
         folder.mkdir(parents=True)
         started = time.monotonic_ns()
-        row = execute_trial(f, skills[f["skill_id"]], invoke, folder, REVISION)
+        row = execute_trial(f, skills[f["skill_id"]], invoke, folder, review_revision(run, f))
         elapsed = time.monotonic_ns() - started
         row.update(qualification=QUALIFICATION, artifact_hashes=hashes(folder))
         evidence = {"run": digest(run), "role": role, "weights": run["models"][role]["sha256"],
@@ -148,20 +156,21 @@ def verify_record(stage, run, role, f, skills):
     folder = artifacts / slot(f)
     require(not artifacts.is_symlink() and list(artifacts.iterdir()) == [folder]
             and hashes(folder) == row["artifact_hashes"], "Fichiers modifiés")
-    passed = verify_trial(row, f, artifacts, skills, REVISION)
+    revision = review_revision(run, f)
+    passed = verify_trial(row, f, artifacts, skills, revision)
     require(type(calls) is list and type(answers) is list and len(calls) == len(answers) <= 2,
             "Nombre de réponses incohérent")
-    expected = prompt_for(skills[f["skill_id"]], f, REVISION)
+    expected = prompt_for(skills[f["skill_id"]], f, revision)
     schema = digest(schema_for(f))
     key = review_key(f)
     for i, (call, raw) in enumerate(zip(calls, answers)):
         if i:
             draft = strict_json(check_text(answers[0], 100_000))
-            require(key in REVIEW and needs_rewrite(key, f["input"], draft)
+            require(key in REVIEW and needs_rewrite_for(revision, key, f["input"], draft)
                     and row.get("revision_action") == "rewrite" and row["draft_hash"] == digest(draft)
                     and row["draft_inference"] == calls[0]["receipt"], "Relecture non justifiée")
             expected = (review_prompt(f, draft) + supplement(key, f["input"], draft)
-                        + clarify(key, f["input"], draft))
+                        + clarification_for(revision, key, f["input"], draft))
             require(digest(expected) == row["review_prompt_hash"], "Relecture différente")
         require(valid_receipt(call["receipt"]) and call == {
             "receipt": call["receipt"], "prompt_hash": digest(expected),
@@ -174,7 +183,7 @@ def verify_record(stage, run, role, f, skills):
         output = strict_json(check_text(answers[-1], 100_000))
         require(digest(output) == row["output_hash"], "Sortie sans rapport avec la réponse")
         if row.get("revision_action") == "retain":
-            require(not needs_rewrite(key, f["input"], output), "Relecture obligatoire")
+            require(not needs_rewrite_for(revision, key, f["input"], output), "Relecture obligatoire")
     if passed and f.get("executor") in PRIVATE:
         field = "draft" if f["executor"] == "copy" else "message"
         text = check_text(output[field], 1800)
@@ -185,7 +194,7 @@ def verify_record(stage, run, role, f, skills):
     return entry, passed
 
 
-def compare(out, run, fixtures, skills):
+def compare(out, run, fixtures, skills, *, superseded=frozenset()):
     results = {}
     for role in ROLES:
         root = out / role
@@ -201,6 +210,9 @@ def compare(out, run, fixtures, skills):
             if not stage.exists() and not stage.is_symlink():
                 continue
             entry, passed = verify_record(stage, run, role, f, skills)
+            if f["skill_id"] in superseded:
+                # Verify the original before excluding the whole revised skill.
+                continue
             row = entry["row"]
             rows.append(row)
             durations.append(entry["wall_ns"])

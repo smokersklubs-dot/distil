@@ -37,7 +37,7 @@ def prompt_for(skill,fixture,revision=1):
             "\nDONNÉES:\n"+canonical(fixture["input"])+"\nCONTRAT:\n"+fixture["contract"])
 
     if revision==1:return prompt
-    if revision not in (2,3,4,5):raise DistilError("Unsupported business revision")
+    if revision not in (2,3,4,5,6):raise DistilError("Unsupported business revision")
     from scripts.business_guidance import NOTES
     note=NOTES.get(fixture["skill_id"],NOTES.get(fixture.get("executor"),""))
     if not note:return prompt
@@ -171,7 +171,7 @@ def execute_trial(f,skill,model,p,revision=1):
         result["schema_hash"]=digest(schema)
         stage="inference"
         raw=model(prompt,response_format=schema)
-        if revision in (3,4,5):
+        if revision in (3,4,5,6):
             from scripts.business_review import REVIEW, review_key, review_prompt
             key=review_key(f)
             if key in REVIEW:
@@ -179,18 +179,18 @@ def execute_trial(f,skill,model,p,revision=1):
                 # Neither model sees the reference. Never pick the better of two answers.
                 draft=strict_json(check_text(raw,100_000))
                 rewrite=True
-                if revision==5:
-                    from scripts.business_revision5 import needs_rewrite
-                    rewrite=needs_rewrite(key,f["input"],draft)
+                if revision in (5,6):
+                    from scripts.business_revision5 import needs_rewrite_for
+                    rewrite=needs_rewrite_for(revision,key,f["input"],draft)
                     result["revision_action"]="rewrite" if rewrite else "retain"
                 if rewrite:
                     review=review_prompt(f,draft)
                     if revision>=4:
                         from scripts.business_feedback import supplement
                         review+=supplement(key, f["input"], draft)
-                    if revision==5:
-                        from scripts.business_revision5 import clarify
-                        review+=clarify(key, f["input"],draft)
+                    if revision in (5,6):
+                        from scripts.business_revision5 import clarification_for
+                        review+=clarification_for(revision,key,f["input"],draft)
                     result.update(draft_hash=digest(draft),draft_inference=model.receipt,
                                   review_prompt_hash=digest(review),review_policy_hash=digest(REVIEW[key]))
                     raw=model(review,response_format=schema)
@@ -269,6 +269,6 @@ if __name__=="__main__":
     p.add_argument("reports",type=Path);p.add_argument("--commit",required=True)
     p.add_argument("--model",required=True);p.add_argument("--protocol",required=True);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
-    p.add_argument("--business-revision",type=int,choices=[1,2,3,4,5],default=1)
+    p.add_argument("--business-revision",type=int,choices=[1,2,3,4,5,6],default=1)
     a=p.parse_args()
     run(a.reports,a.commit,a.model,a.protocol,a.out,a.shard,a.shards,a.business_revision)
