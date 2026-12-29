@@ -5,18 +5,23 @@ from urllib.parse import urlparse
 from .core import DistilError, check_text, digest, validate_skill, canonical
 
 class LocalModel:
-    def __init__(self, model, url="http://127.0.0.1:11434/api/generate"):
+    def __init__(self, model, url="http://127.0.0.1:11434/api/generate", generation_options=None, think=None):
         parsed=urlparse(url)
         if parsed.scheme != "http" or parsed.hostname not in ("127.0.0.1","::1","localhost") or parsed.username or parsed.password or parsed.path != "/api/generate" or parsed.query or parsed.fragment:
             raise DistilError("Only a local Ollama /api/generate endpoint is allowed")
         self.model=check_text(model,200)
         self.url=url
+        self.generation_options=generation_options
+        self.think=think
     def __call__(self,prompt):
         # No proxy or redirect; avoid accidental external transmission.
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs): return None
         opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
-        req=urllib.request.Request(self.url,data=canonical({"model":self.model,"prompt":prompt,"stream":False}).encode(),
+        payload={"model":self.model,"prompt":prompt,"stream":False}
+        if self.generation_options is not None: payload["options"]=self.generation_options
+        if self.think is not None: payload["think"]=self.think
+        req=urllib.request.Request(self.url,data=canonical(payload).encode(),
             headers={"Content-Type":"application/json"})
         with opener.open(req,timeout=120) as response:
             data=json.loads(response.read(2_000_001))

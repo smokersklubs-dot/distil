@@ -106,3 +106,28 @@ Dans un registre neuf, 28 candidats privés sont importables : 13 historiques,
 approuvé par l'import. Les 44 cas supplémentaires et les 11 plans métier de
 qualification sont décrits dans [evaluations/professionnels](../evaluations/professionnels/README.md).
 Les pré-tests textuels restent distincts des vérifications d'artefacts réels.
+
+## Campagne réelle Qwen (préqualification)
+
+Le workflow GitHub `Qwen real preflight 28 skills` démarre une instance
+Ollama CPU sur le loopback de chaque runner standard du dépôt public,
+télécharge le modèle Qwen3 1.7B et journalise son empreinte et son identité.
+Il n'appelle pas une API payante et n'envoie pas les fiches à un fournisseur
+d'inférence externe : les prompts restent dans le conteneur du runner.
+
+Les 28 compétences disposent de 95 cas de compréhension : 39 historiques,
+12 Gemini et 44 professionnels. Trois essais avec/sans fiche représentent
+570 réponses initiales. Une erreur de format peut déclencher une seconde
+version candidate et des essais supplémentaires. Aucun critère n'est
+assoupli et les échecs initiaux restent dans les preuves. Les réponses
+brutes ne sont pas publiées, uniquement leurs empreintes et scores.
+
+Cette campagne n'effectue pas les tâches métier réelles ni les validations
+d'artefacts et ne peut pas promouvoir une compétence. Le job final échoue
+s'il manque un rapport, si un modèle n'est pas identifié ou si une
+compétence échoue à son pré-test. Une qualification complète exige encore
+des environnements dédiés à chaque tâche et des références indépendantes.
+
+Pour reproduire dans un environnement local avec Ollama et Qwen déjà installés :
+
+    PYTHONPATH=. python scripts/qwen_campaign.py --model qwen3:1.7b --shards 1 --shard 0 --out reports/qwen

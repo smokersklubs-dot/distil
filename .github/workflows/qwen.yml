@@ -1,0 +1,71 @@
+name: Qwen real preflight 28 skills
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/qwen.yml'
+      - 'scripts/qwen_campaign.py'
+      - 'evaluations/**'
+      - 'distil_engine/benchmark.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  infer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Start official Ollama container on loopback
+        run: |
+          docker pull ollama/ollama:latest
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          docker run -d --name distil-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec distil-ollama ollama pull qwen3:1.7b
+          docker exec distil-ollama ollama list
+      - name: Actual model benchmark, repair and re-test
+        run: |
+          mkdir -p evidence
+          PYTHONPATH=. python3 scripts/qwen_campaign.py --model qwen3:1.7b --shards 7 --shard ${{ matrix.shard }} --out evidence
+      - name: Upload sanitized preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen-preflight-${{ matrix.shard }}
+          path: evidence/*.json
+          if-no-files-found: warn
+      - name: Stop Ollama
+        if: always()
+        run: docker rm -f distil-ollama || true
+  verdict:
+    needs: infer
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qwen-preflight-*
+          path: evidence
+          merge-multiple: true
+      - name: Require 28 real preflight reports and honest verdict
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          reports=[json.loads(p.read_text()) for p in pathlib.Path('evidence').glob('*.json')]
+          valid=[r for r in reports if r.get('qualification')=='preflight-only' and r.get('model',{}).get('digest') and r.get('attempts') and all(a['report'].get('mode')=='local-model' and a['report'].get('git_sha')==os.environ['GITHUB_SHA'] for a in r['attempts'])]
+          winners=[r for r in valid if r['status']=='preflight-pass']
+          print(f"Real reports: {len(valid)}/28; preflight passed: {len(winners)}/28; artifact-qualified: 0/28")
+          for r in valid: print(r['skill_id'],r['status'])
+          if len({r['skill_id'] for r in valid})!=28 or len(winners)!=28: raise SystemExit(1)
+          PY

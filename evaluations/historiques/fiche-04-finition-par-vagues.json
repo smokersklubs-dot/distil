@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "La suite build échoue malgré les tests verts. Choisis BLOQUER_FUSION ou FUSIONNER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "BLOQUER_FUSION",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "BLOQUER_FUSION"
+      }
+    ]
+  },
+  {
+    "prompt": "Un connecteur n'a été testé que sur un double. Choisis SIMULATION ou PRODUCTION_VALIDEE. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "SIMULATION",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "SIMULATION"
+      }
+    ]
+  },
+  {
+    "prompt": "Deux chantiers incompatibles touchent le même dépôt. Choisis SEQUENCER ou MELANGER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "SEQUENCER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "SEQUENCER"
+      }
+    ]
+  }
+]
