@@ -13,7 +13,7 @@ class LocalModel:
         self.url=url
         self.generation_options=generation_options
         self.think=think
-    def __call__(self,prompt):
+    def __call__(self,prompt,response_format=None):
         # No proxy or redirect; avoid accidental external transmission.
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self,*args,**kwargs): return None
@@ -21,6 +21,7 @@ class LocalModel:
         payload={"model":self.model,"prompt":prompt,"stream":False}
         if self.generation_options is not None: payload["options"]=self.generation_options
         if self.think is not None: payload["think"]=self.think
+        if response_format is not None: payload["format"]=response_format
         req=urllib.request.Request(self.url,data=canonical(payload).encode(),
             headers={"Content-Type":"application/json"})
         with opener.open(req,timeout=120) as response:
@@ -56,7 +57,7 @@ def evaluate(output, checks):
     if not results: raise DistilError("Checks required")
     return results
 
-def run_benchmark(item, cases, model, model_name, trials=3, mode="simulation"):
+def run_benchmark(item, cases, model, model_name, trials=3, mode="simulation", prompt_builder=None):
     if trials < 3 or trials > 10 or not 1 <= len(cases) <= 30:
         raise DistilError("3–10 trials, 1–30 cases required")
     check_text(model_name,200)
@@ -78,6 +79,7 @@ def run_benchmark(item, cases, model, model_name, trials=3, mode="simulation"):
             for variant in ("baseline","skill"):
                 prompt=case["prompt"] if variant=="baseline" else (
                     "Use the following procedure as guidance, then answer the task.\n"+canonical(procedure)+"\nTASK:\n"+case["prompt"])
+                if prompt_builder is not None: prompt=prompt_builder(item,case["prompt"],variant,trial)
                 try:
                     output=check_text(model(prompt),100_000)
                     scores=evaluate(output,case["checks"])

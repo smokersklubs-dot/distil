@@ -131,3 +131,25 @@ des environnements dédiés à chaque tâche et des références indépendantes.
 Pour reproduire dans un environnement local avec Ollama et Qwen déjà installés :
 
     PYTHONPATH=. python scripts/qwen_campaign.py --model qwen3:1.7b --shards 1 --shard 0 --out reports/qwen
+
+### Campagne de correction v2
+
+La première campagne non structurée (run 52486212912) a terminé 28 rapports,
+12 réussites, 16 échecs, 936 réponses de benchmark et zéro erreur technique.
+Sur les dernières tentatives : baseline 218/285, avec compétence 201/285.
+Le résumé issu des sept ZIP est conservé dans evidence/qwen-preflight-v1.json.
+La réparation de format seule n'a pas suffi.
+
+La v2 conserve les 95 questions et références, mais mesure un protocole distinct :
+règles pertinentes classées par recouvrement lexical avec le scénario (cinq
+règles, plus toutes les conditions d'arrêt explicites), présentation en français,
+ordre des deux options contrebalancé et réponse JSON avec enum des deux choix
+visibles. Le code ne reçoit jamais la référence lors de la construction du
+prompt ou du schéma; un mauvais choix reste faux. Les deux variantes bénéficient
+du même format, et les critères de réussite du benchmark ne sont pas abaissés.
+Les résultats v1 ne sont pas effacés ni réputés réussis.
+
+Deux modèles sont comparés séparément sur l'intégralité des 28 compétences :
+Qwen3 1.7B et Qwen3 8B. Chaque modèle a son propre verdict, sans mélanger les
+meilleurs scores. Il s'agit de préqualification textuelle assistée, non de
+certification des compétences métier, ni d'une preuve d'apprentissage des poids.

@@ -1,12 +1,5 @@
 name: Qwen real preflight 28 skills
 on:
-  push:
-    branches: [codex/distil-engine-01-15]
-    paths:
-      - '.github/workflows/qwen.yml'
-      - 'scripts/qwen_campaign.py'
-      - 'evaluations/**'
-      - 'distil_engine/benchmark.py'
   workflow_dispatch:
 permissions:
   contents: read
