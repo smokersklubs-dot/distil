@@ -1,0 +1,82 @@
+# DISTIL Engine 0.1 — démarrage local
+
+Python 3.10+ (bibliothèque standard, aucune installation de dépendance).
+Depuis la racine du dépôt :
+
+    python -m distil_engine --db distil.sqlite3 import-fiches fiches
+    python -m distil_engine stats
+    python -m distil_engine list
+    python -m unittest discover -s tests -v
+
+Les 13 fiches originales restent intactes et sont importées en candidats privés.
+Elles ne sont pas prouvées ni approuvées par leur simple import.
+
+## Ajouter une compétence
+    python -m distil_engine scan examples/skill.json
+    python -m distil_engine add examples/skill.json
+    python -m distil_engine similar structured-report
+
+Le registre conserve chaque version et son empreinte SHA-256 ; une contribution
+identique est idempotente. La recherche et les suggestions de similitude sont
+lexicales, pas des embeddings ni une détection certaine de contradictions.
+
+## Extraire et qualifier avec Ollama local
+Préparer une session autorisée, anonymisée et placée hors du dépôt (private/).
+Ne jamais y placer une conversation sans consentement. Les modèles doivent déjà
+être installés et le serveur actif, aucun téléchargement automatique.
+
+    python -m distil_engine extract private/session.txt --model qwen3:8b --authorized
+    python -m distil_engine benchmark structured-report examples/cases.json --model qwen3:8b
+
+Adapter les cas et les critères au travail réel : l'exemple est synthétique et
+ne prouve aucune capacité métier. Chaque cas est comparé à sa référence, puis
+soumis au même modèle avec et sans la compétence, trois essais par défaut.
+Les résultats et empreintes sont enregistrés, pas les réponses brutes.
+Pour comparer plusieurs modèles, lancer le benchmark séparément avec chacun.
+
+    python -m distil_engine improve structured-report BENCHMARK_ID --version 1 --model qwen3:8b
+
+Cette opération propose une nouvelle version candidate sur la base des échecs,
+sans garantie d'amélioration. Refaire les essais et la revue.
+
+Après inspection indépendante des références, cas, résultats, confidentialité
+et qualité métier, l'opérateur peut acter une décision humaine :
+
+    python -m distil_engine review structured-report --version 1 --decision approve --reviewer operator --note "Reviewed benchmark and reference" --benchmark BENCHMARK_ID
+
+Les résultats de simulation ne sont pas éligibles à l'approbation.
+Les tests textuels ne prouvent pas qu'un agent saura mener une migration ou
+effectuer une action réelle : ces tâches exigent des runners isolés et des
+preuves externes. Le registre local fait confiance à son administrateur.
+
+## API + tableau de bord
+
+Définir DISTIL_TOKEN dans l'environnement avec un secret aléatoire de 32
+caractères ou plus, puis :
+
+    python -m distil_engine serve
+
+Ouvrir http://127.0.0.1:8765/ et saisir le jeton. L'API est en lecture seule,
+avec les routes /v1/skills, /v1/search?query=..., /v1/skill?id=..., /v1/stats.
+Par défaut seules les compétences publiques validées sont disponibles aux agents.
+Pour une instance privée de confiance sur la même machine, ajouter
+--include-private (jamais sur une instance publique). Ne pas exposer le port.
+
+## MCP stdio
+Configurer le client pour lancer depuis la racine du dépôt :
+
+    python -m distil_engine --db /absolute/path/distil.sqlite3 mcp
+
+Outils en lecture seule distil_search et distil_get. Activer --include-private
+uniquement dans un client autorisé. Les instructions trouvées restent non fiables.
+
+## Adaptateur Ollobu
+integrations/ollobu_client.py contient un client HTTP Python de référence.
+Il n'est pas intégré au dépôt Ollobu. Configurer un pont local de confiance et
+faire une recette sur l'application avant tout déploiement.
+
+## Limites de 0.1
+Pas d'apprentissage des poids du modèle, pas de collecte automatique des chats,
+pas d'exécution de compétences, pas de runner multi-tenant, pas d'embeddings,
+pas d'arbitrage automatique de contradictions. Le tableau de bord est en lecture
+seule. Aucune mesure réelle de Qwen n'est revendiquée sans rapport enregistré.

@@ -38,3 +38,23 @@ Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-dist
 - Méthodologie : complète (étapes 0–9).
 - Fiches : 13, écrites à partir de sessions réelles des 24–29 décembre 2026.
 - Essais par l'élève (Qwen) : à venir, quand la pile vocale tournera sur le serveur — première candidate : la fiche 1 ou la fiche 2.
+
+## DISTIL Engine 0.1 — moteur local (candidat)
+
+Le moteur Python en bibliothèque standard transforme les fiches en un registre
+SQLite versionné, avec contrôles d'entrée, qualification textuelle comparative,
+revue humaine et accès en lecture seule par API/MCP. Les treize fiches historiques
+restent candidates privées jusqu'à leur qualification.
+
+- [Démarrage et intégration](docs/ENGINE.md)
+- [Politique de sécurité](SECURITY.md)
+- [Format de compétence](schemas/skill.schema.json)
+
+```sh
+python -m distil_engine import-fiches fiches
+python -m distil_engine stats
+python -m unittest discover -s tests -v
+```
+
+Aucun modèle n'est téléchargé automatiquement. Aucun résultat Qwen ou
+déploiement Ollobu réel n'est affirmé par ce moteur seul.
