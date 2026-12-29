@@ -68,3 +68,24 @@ Utiliser le même moteur, les mêmes trois fichiers de poids et le même verrou 
 Pour recalculer la comparaison hors ligne, utiliser la même image de vérification, avec les deux répertoires en lecture seule. La commande `python3 -m integrations.chrome_vm.report /primary /results` refuse les preuves d’un autre jeu de situations, les doublons et les dossiers mal attribués. La première campagne n’accepte que les 234 essais hors navigateur, le complément uniquement les 18 essais d’interface. Les absences et les échecs empêchent la réussite globale. Le code de sortie vaut 0 si les 252 contrôles automatisés réussissent, 1 si la comparaison comporte des échecs ou des absences, 2 si une incohérence empêche la comparaison.
 
 La politique `tcg-v1-chromium-180s` consigne la différence de temps accordé au transport DevTools dans l’invité émulé. Lors de l’assemblage, `pack.sh` fixe le délai de communication du navigateur à 180 secondes dans cette copie, contre 45 secondes en exécution native. Les deux empreintes du fichier sont inscrites dans le journal de construction. Le code de l’hôte, les consignes, les actions à effectuer, la notation et les exigences de preuve restent identiques.
+
+## Rejouer les trois cas d’analyse de données sur chaque moteur
+
+La correction de relecture V6 ne concerne que `data-analytics-tracking`. Le premier appel reçoit le même brief qu’en V5. Avant toute notation, le contrôleur vérifie la structure, les groupes en conflit, l’ordre des identifiants, les sommes par devise et le taux de conversion à partir des entrées. Il conserve la réponse cohérente telle quelle. En présence d’un écart, il demande une seule réécriture et évalue obligatoirement cette dernière réponse. Le modèle ne reçoit ni la référence ni les réponses d’un essai antérieur.
+
+Le module `integrations.recheck.host` accompagne la campagne Docker V5 d’origine, dont l’empreinte est fixée dans `integrations/recheck/report.py`. Il faut que le moteur d’origine soit encore disponible pour chaque rôle. Utiliser un export propre du code de reprise, un dossier de sortie distinct et vide de mode 0700 appartenant à l’UID 10001, et les chemins des modèles et du binaire de la campagne initiale. Le client local du moteur doit fournir curl 8.3 ou ultérieur et prendre en charge les variables d’en-tête. Le module réutilise la seule file d’inférence du moteur hors ligne sans publier de port. L’évaluation se déroule dans un conteneur séparé sans réseau. Le temps par essai inclut l’attente dans la file.
+
+```sh
+python3 -B -m integrations.recheck.host --primary "$PRIMARY" --out "$RETRY" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+```
+
+Le lanceur commence par le deuxième cas, puis traite le premier et le troisième. Il attend les moteurs suivants dans la limite de 72 heures. Il ne charge aucun poids supplémentaire. En cas d’interruption, conserver exactement le même code et le même dossier de reprise pour les cas sans reçu. Si un moteur a déjà terminé sa campagne, les cas absents restent en attente. Un code de sortie 0 signale les neuf réussites de ce lot uniquement, 10 indique des échecs et 2 une interruption technique. Un échec enregistré reste consultable.
+
+Pour établir le bilan, monter les trois répertoires en lecture seule et utiliser la version de code qui a réalisé les reprises.
+
+```sh
+python3 -B -m integrations.recheck.report "$PRIMARY" "$BROWSER" "$RETRY"
+```
+
+Le rapport composite vérifie les anciens reçus, même ceux remplacés. Pour chaque modèle, il retient 75 situations hors navigateur de la campagne initiale, six situations Chromium et les trois nouveaux essais d’analyse de données. Le total reste de 252 situations distinctes. Si le dossier Chromium est absent ou vide, les 18 résultats correspondants manquent encore. Aucun ancien succès ne peut remplir une case V6 manquante. Les résultats d’origine et les nouveaux essais sont conservés séparément. Le code de sortie vaut 0 seulement pour 252 réussites automatisées, 1 si des cas manquent ou échouent et 2 si la vérification est impossible. La validation humaine demeure distincte.
