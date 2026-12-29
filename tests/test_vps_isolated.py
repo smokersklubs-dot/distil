@@ -9,6 +9,31 @@ from scripts import vps_isolated as s
 
 
 class Isolation(unittest.TestCase):
+    def test_fragmented_weights_and_host_reserve(self):
+        size = 14 * s.GIB + 11 * s.GIB
+        self.assertEqual(s.memory_limit(size, 32 * s.GIB), 28)
+        self.assertIsNone(s.memory_limit(size, 32 * s.GIB - 1))
+        self.assertEqual(s.memory_limit(15 * s.GIB, 33 * s.GIB), 22)
+        self.assertIsNone(s.memory_limit(27 * s.GIB, 128 * s.GIB))
+        files = [Path("/srv/engine/llama-server"), Path("/weights/a.gguf")]
+        args = s.engine_args(files, "qwen", "image", 28)
+        self.assertIn("--memory=28g", args)
+        self.assertIn("--memory-swap=28g", args)
+        with self.assertRaises(ValueError):
+            s.engine_args(files, "qwen", "image", 30)
+        with self.assertRaises(ValueError):
+            s.engine_args([Path("/srv/engine/wrong"), files[1]], "qwen", "image")
+
+    def test_draft_rejection_does_not_stop_a_batch(self):
+        result = {"row": {"error": "inference_error"}, "calls": []}
+        self.assertTrue(s.transport_failed(result))
+        result["calls"].append({"receipt": {}})
+        self.assertFalse(s.transport_failed(result))
+        result["row"]["review_prompt_hash"] = "requested"
+        self.assertTrue(s.transport_failed(result))
+        result["row"]["error"] = "artifact_error"
+        self.assertFalse(s.transport_failed(result))
+
     def test_engine_mounts_only_its_weights(self):
         parts = [Path("/srv/engine/llama-server"), Path("/weights/a.gguf"), Path("/weights/b.gguf")]
         args = s.engine_args(parts, "qwen", "image")

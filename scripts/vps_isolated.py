@@ -23,6 +23,25 @@ from scripts.vps_server import _inspect, _resources, _unchanged, identify
 BASE = ["run", "--pull=never", "--rm", "--read-only", "--cap-drop=ALL",
         "--security-opt=no-new-privileges", "--pids-limit=220", "--tmpfs",
         "/tmp:rw,nosuid,nodev,size=650m"]
+GIB = 1024 ** 3
+
+
+def memory_limit(weight_bytes, available):
+    """Reserve room outside the engine for the worker and other services."""
+    require(type(weight_bytes) is int and weight_bytes > 0, "Invalid weight size")
+    limit = max(22, (weight_bytes + GIB - 1) // GIB + 3)
+    if limit > 29 or (limit + 4) * GIB > available:
+        return None
+    return limit
+
+
+def transport_failed(result):
+    row = result["row"]
+    # V5 parses the first draft during the inference stage. If its generation
+    # finished and no second request was attempted, keep the failing receipt
+    # but continue with the other cases, without retrying this answer.
+    return (row.get("error") == "inference_error"
+            and (not result["calls"] or "review_prompt_hash" in row))
 
 
 def docker(args, **kw):
@@ -80,15 +99,18 @@ def worker():
         row = result["row"]
         print(role, slot(f), row["status"], row.get("error", ""), row.get("error_type", ""),
               round(result["wall_ns"] / 1e9, 2), flush=True)
-        if row.get("error") == "inference_error":
+        if transport_failed(result):
             # Never keep adding requests to an unresponsive or incompatible endpoint.
             return 2
     return 0
 
 
-def engine_args(files, role, engine_image):
+def engine_args(files, role, engine_image, limit=22):
     binary, *parts = files
-    args = [*BASE, "-d", "--network=none", "--memory=22g", "--memory-swap=22g", "--cpus=4",
+    require(binary.name == "llama-server" and not binary.is_symlink(),
+            "The fingerprint must identify the mounted llama-server")
+    require(type(limit) is int and 4 <= limit <= 29, "Invalid engine limit")
+    args = [*BASE, "-d", "--network=none", f"--memory={limit}g", f"--memory-swap={limit}g", "--cpus=4",
             "-e", "LLAMA_API_KEY", "-e", "LD_LIBRARY_PATH=/runtime", "-e", "HOME=/tmp",
             "-v", str(binary.parent) + ":/runtime:ro"]
     for part in parts:
@@ -130,7 +152,7 @@ def main(args):
             raise
         probe = e.stdout
     print(probe, flush=True)
-    scope(json.loads(probe)["checks"])
+    deferred = scope(json.loads(probe)["checks"])
     paths = {r: getattr(args, r).absolute() for r in ROLES}
     binary = args.binary.absolute()
     with lock.open("rb") as shared, open_directory(out) as directory:
@@ -152,19 +174,22 @@ def main(args):
         except subprocess.CalledProcessError as e:
             if e.returncode != 10 or not (out / "comparison.json").is_file():
                 raise
+        fixtures, _, _ = prepare()
         for role in ROLES:
-            if not json.loads((out / "comparison.json").read_text())["models"][role]["missing"]:
+            if not any(f.get("executor") not in deferred and not (out / role / slot(f)).exists()
+                       for f in fixtures):
                 continue
             files, stamps = inspected[role]
             _unchanged(files, stamps)
             available, _ = _resources()
-            required = models[role]["bytes"] + 3 * 1024**3
-            if available < required or required > 22 * 1024**3:
-                print("INSUFFICIENT_MEMORY", role, flush=True)
+            limit = memory_limit(models[role]["bytes"], available)
+            if limit is None:
+                print("INSUFFICIENT_MEMORY", role, available // GIB, flush=True)
                 continue
+            print("MEMORY_LIMIT_GIB", role, limit, flush=True)
             key = secrets.token_urlsafe(32)
             env = dict(os.environ, LLAMA_API_KEY=key)
-            cid = docker(engine_args(files, role, engine), capture_output=True,
+            cid = docker(engine_args(files, role, engine, limit), capture_output=True,
                          text=True, env=env).stdout.strip()
             require(re.fullmatch("[0-9a-f]{64}", cid), "Missing temporary container ID")
             try:
