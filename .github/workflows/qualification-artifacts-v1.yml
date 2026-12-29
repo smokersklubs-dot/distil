@@ -11,6 +11,11 @@ jobs:
   artifacts:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate explicit preflight reference
@@ -23,7 +28,7 @@ jobs:
           if type(d['run_id']) is not int or d['run_id']<=0:raise SystemExit('Invalid run')
           if not re.fullmatch('[a-f0-9]{40}',d['commit']):raise SystemExit('Invalid commit')
           if d['model'] not in ('qwen3:8b','qwen3:14b'):raise SystemExit('Unsupported model')
-          if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*')}:raise SystemExit('Unsupported benchmark')
+          if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*'),('independent-option-qwen14-v8','v8-qwen14-*')}:raise SystemExit('Unsupported benchmark')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in d.items():f.write(f'{k}={v}\n')
           PY
@@ -52,20 +57,36 @@ jobs:
           done
           curl -fsS http://127.0.0.1:11434/api/version
           docker exec distil-ollama ollama pull "$MODEL"
+      - name: Install free local media tools if missing
+        run: |
+          if ! command -v ffmpeg || ! command -v espeak-ng; then sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng; fi
       - name: Run bounded artifact trials
         env:
           COMMIT: ${{ steps.preflight.outputs.commit }}
           MODEL: ${{ steps.preflight.outputs.model }}
           PROTOCOL: ${{ steps.preflight.outputs.protocol }}
-        run: PYTHONPATH=. python3 scripts/qualification_runner_v1.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" --out business-results
+        run: PYTHONPATH=. python3 scripts/qualification_runner_v1.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" --out business-results --shard ${{ matrix.shard }} --shards 7
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bounded-business-evidence
+          name: bounded-business-evidence-${{ matrix.shard }}
           path: |
             business-results/report.json
+            business-results/progress.jsonl
             business-results/verified-artifacts/
           if-no-files-found: warn
       - name: Stop Ollama
         if: always()
         run: docker rm -f distil-ollama || true
+  verdict:
+    needs: artifacts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bounded-business-evidence-*
+          path: business-evidence
+      - name: Require 84 distinct bounded artifact reports
+        run: PYTHONPATH=. python3 scripts/verify_business_reports.py business-evidence qualification/authorized-run.json

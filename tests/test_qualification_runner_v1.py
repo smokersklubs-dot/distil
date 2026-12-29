@@ -8,8 +8,8 @@ from scripts.qwen_campaign_v6 import revised_catalogue
 class RunnerPreparationTests(unittest.TestCase):
     def test_fixture_coverage_and_no_reference_leak(self):
         fixtures=json.loads(FIXTURES.read_text())
-        self.assertEqual(len(fixtures),21)
-        self.assertEqual(len({(f["skill_id"],f["trial"]) for f in fixtures}),21)
+        self.assertEqual(len(fixtures),84)
+        self.assertEqual(len({(f["skill_id"],f["trial"]) for f in fixtures}),84)
         skills={s["id"]:s for s,_ in revised_catalogue()}
         f=dict(fixtures[0],expected={"canary":"NO_REFERENCE_LEAK"})
         self.assertNotIn("NO_REFERENCE_LEAK",prompt_for(skills[f["skill_id"]],f))

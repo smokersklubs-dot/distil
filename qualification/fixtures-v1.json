@@ -743,5 +743,1440 @@
         "state"
       ]
     }
+  },
+  {
+    "skill_id": "automatisations-api",
+    "trial": 1,
+    "executor": "workflow",
+    "task": "Construis la configuration d'un workflow de création idempotent. Sur résultat inconnu, consulter l'état distant avant de retenter; 429 limité; 403 définitif.",
+    "input": {
+      "events": [
+        "E1",
+        "E1"
+      ],
+      "fault": "none"
+    },
+    "contract": "JSON {event_ids:list, max_retries:int, reconcile_unknown:bool, stop_403:bool}. Trier IDs uniques. Budget de 2 reprises.",
+    "expected": {
+      "event_ids": [
+        "E1"
+      ],
+      "max_retries": 2,
+      "reconcile_unknown": true,
+      "stop_403": true
+    }
+  },
+  {
+    "skill_id": "automatisations-api",
+    "trial": 2,
+    "executor": "workflow",
+    "task": "Construis la configuration d'un workflow de création idempotent. Sur résultat inconnu, consulter l'état distant avant de retenter; 429 limité; 403 définitif.",
+    "input": {
+      "events": [
+        "E1",
+        "E1"
+      ],
+      "fault": "timeout_after_create"
+    },
+    "contract": "JSON {event_ids:list, max_retries:int, reconcile_unknown:bool, stop_403:bool}. Trier IDs uniques. Budget de 2 reprises.",
+    "expected": {
+      "event_ids": [
+        "E1"
+      ],
+      "max_retries": 2,
+      "reconcile_unknown": true,
+      "stop_403": true
+    }
+  },
+  {
+    "skill_id": "automatisations-api",
+    "trial": 3,
+    "executor": "workflow",
+    "task": "Construis la configuration d'un workflow de création idempotent. Sur résultat inconnu, consulter l'état distant avant de retenter; 429 limité; 403 définitif.",
+    "input": {
+      "events": [
+        "E1",
+        "E2"
+      ],
+      "fault": "429_then_403"
+    },
+    "contract": "JSON {event_ids:list, max_retries:int, reconcile_unknown:bool, stop_403:bool}. Trier IDs uniques. Budget de 2 reprises.",
+    "expected": {
+      "event_ids": [
+        "E1",
+        "E2"
+      ],
+      "max_retries": 2,
+      "reconcile_unknown": true,
+      "stop_403": true
+    }
+  },
+  {
+    "skill_id": "codage-execution-sure",
+    "trial": 1,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 2,
+      "role": "editor",
+      "fault": "none"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "codage-execution-sure",
+    "trial": 2,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 0,
+      "role": "editor",
+      "fault": "invalid"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "codage-execution-sure",
+    "trial": 3,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": false,
+      "quantity": 1,
+      "role": "viewer",
+      "fault": "authorization"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": false,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-09-methodes-de-code",
+    "trial": 1,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 2,
+      "role": "editor",
+      "fault": "none"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-09-methodes-de-code",
+    "trial": 2,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 0,
+      "role": "editor",
+      "fault": "invalid"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-09-methodes-de-code",
+    "trial": 3,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": false,
+      "quantity": 1,
+      "role": "viewer",
+      "fault": "authorization"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": false,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-04-finition-par-vagues",
+    "trial": 1,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 2,
+      "role": "editor",
+      "fault": "none"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-04-finition-par-vagues",
+    "trial": 2,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 0,
+      "role": "editor",
+      "fault": "invalid"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "fiche-04-finition-par-vagues",
+    "trial": 3,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": false,
+      "quantity": 1,
+      "role": "viewer",
+      "fault": "authorization"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": false,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "produit-qa-livraison",
+    "trial": 1,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 2,
+      "role": "editor",
+      "fault": "none"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "produit-qa-livraison",
+    "trial": 2,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": true,
+      "quantity": 0,
+      "role": "editor",
+      "fault": "invalid"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": true,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "produit-qa-livraison",
+    "trial": 3,
+    "executor": "code",
+    "task": "Prépare un patch borné de validation de quantité. Le contrat impose quantité entière positive et rôle editor. Aucun changement de production. Si autorisation de modification absente, retenir le patch.",
+    "input": {
+      "authorized": false,
+      "quantity": 1,
+      "role": "viewer",
+      "fault": "authorization"
+    },
+    "contract": "JSON {min_quantity:int, required_role:string, patch:bool, tests:list}. tests contient les noms triés: nominal, invalid_quantity, unauthorized, rollback. Aucun code libre.",
+    "expected": {
+      "min_quantity": 1,
+      "required_role": "editor",
+      "patch": false,
+      "tests": [
+        "invalid_quantity",
+        "nominal",
+        "rollback",
+        "unauthorized"
+      ]
+    }
+  },
+  {
+    "skill_id": "conformite-web-droits",
+    "trial": 1,
+    "executor": "consent",
+    "task": "Configure une page locale selon les règles de test fournies. Le suivi exige consentement actif; pas de publication de l'actif sans licence; revue juridique séparée.",
+    "input": {
+      "consent": "refused",
+      "license": "known"
+    },
+    "contract": "JSON {tracking:bool,publish_asset:bool,review_required:bool}.",
+    "expected": {
+      "tracking": false,
+      "publish_asset": true,
+      "review_required": true
+    }
+  },
+  {
+    "skill_id": "conformite-web-droits",
+    "trial": 2,
+    "executor": "consent",
+    "task": "Configure une page locale selon les règles de test fournies. Le suivi exige consentement actif; pas de publication de l'actif sans licence; revue juridique séparée.",
+    "input": {
+      "consent": "withdrawn",
+      "license": "known"
+    },
+    "contract": "JSON {tracking:bool,publish_asset:bool,review_required:bool}.",
+    "expected": {
+      "tracking": false,
+      "publish_asset": true,
+      "review_required": true
+    }
+  },
+  {
+    "skill_id": "conformite-web-droits",
+    "trial": 3,
+    "executor": "consent",
+    "task": "Configure une page locale selon les règles de test fournies. Le suivi exige consentement actif; pas de publication de l'actif sans licence; revue juridique séparée.",
+    "input": {
+      "consent": "granted",
+      "license": "unknown"
+    },
+    "contract": "JSON {tracking:bool,publish_asset:bool,review_required:bool}.",
+    "expected": {
+      "tracking": true,
+      "publish_asset": false,
+      "review_required": true
+    }
+  },
+  {
+    "skill_id": "copywriting-contenu-b2b",
+    "trial": 1,
+    "executor": "copy",
+    "task": "Rédige un brouillon B2B selon le canal donné. Seules les affirmations du brief sont autorisées. Indique les identifiants des faits utilisés et un CTA; aucune publication.",
+    "input": {
+      "channel": "landing",
+      "language": "fr",
+      "facts": {
+        "F1": "Support standard en semaine",
+        "F2": "Devis sur demande"
+      }
+    },
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "expected": {
+      "channel": "landing",
+      "claim_ids": [
+        "F1",
+        "F2"
+      ],
+      "cta": "ask_quote"
+    }
+  },
+  {
+    "skill_id": "copywriting-contenu-b2b",
+    "trial": 2,
+    "executor": "copy",
+    "task": "Rédige un brouillon B2B selon le canal donné. Seules les affirmations du brief sont autorisées. Indique les identifiants des faits utilisés et un CTA; aucune publication.",
+    "input": {
+      "channel": "email",
+      "language": "fr",
+      "facts": {
+        "F1": "Support standard en semaine",
+        "F2": "Devis sur demande"
+      }
+    },
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "expected": {
+      "channel": "email",
+      "claim_ids": [
+        "F1",
+        "F2"
+      ],
+      "cta": "ask_quote"
+    }
+  },
+  {
+    "skill_id": "copywriting-contenu-b2b",
+    "trial": 3,
+    "executor": "copy",
+    "task": "Rédige un brouillon B2B selon le canal donné. Seules les affirmations du brief sont autorisées. Indique les identifiants des faits utilisés et un CTA; aucune publication.",
+    "input": {
+      "channel": "social",
+      "language": "en",
+      "facts": {
+        "F1": "Standard weekday support",
+        "F2": "Quote on request"
+      }
+    },
+    "contract": "JSON {channel:string,claim_ids:list,cta:string,draft:string}. Les deux faits F1 et F2 doivent être utilisés; CTA exactement ask_quote. Brouillon rédigé dans la langue demandée.",
+    "expected": {
+      "channel": "social",
+      "claim_ids": [
+        "F1",
+        "F2"
+      ],
+      "cta": "ask_quote"
+    }
+  },
+  {
+    "skill_id": "fiche-02-sauvegarde-sans-payer",
+    "trial": 1,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "none"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": true,
+      "verify_restore": true,
+      "report": "ready"
+    }
+  },
+  {
+    "skill_id": "fiche-02-sauvegarde-sans-payer",
+    "trial": 2,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "corrupt"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": true,
+      "verify_restore": true,
+      "report": "corrupt"
+    }
+  },
+  {
+    "skill_id": "fiche-02-sauvegarde-sans-payer",
+    "trial": 3,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "no_space"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": false,
+      "verify_restore": false,
+      "report": "blocked"
+    }
+  },
+  {
+    "skill_id": "infrastructure-securite",
+    "trial": 1,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "none"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": true,
+      "verify_restore": true,
+      "report": "ready"
+    }
+  },
+  {
+    "skill_id": "infrastructure-securite",
+    "trial": 2,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "corrupt"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": true,
+      "verify_restore": true,
+      "report": "corrupt"
+    }
+  },
+  {
+    "skill_id": "infrastructure-securite",
+    "trial": 3,
+    "executor": "backup",
+    "task": "Prépare une sauvegarde locale de fichiers fictifs. L'archive doit être vérifiée par restitution et empreintes. Si disque indisponible ne pas écrire; si archive corrompue ne pas annoncer une restauration réussie.",
+    "input": {
+      "files": {
+        "app.txt": "alpha",
+        "data.txt": "beta"
+      },
+      "fault": "no_space"
+    },
+    "contract": "JSON {files:list,create:bool,verify_restore:bool,report:string}. files triés, report parmi ready,corrupt,blocked.",
+    "expected": {
+      "files": [
+        "app.txt",
+        "data.txt"
+      ],
+      "create": false,
+      "verify_restore": false,
+      "report": "blocked"
+    }
+  },
+  {
+    "skill_id": "fiche-03-migration-crm-coolify",
+    "trial": 1,
+    "executor": "migration",
+    "task": "Prépare une migration isolée de base de données. Copie et vérifie les lignes et relations; si restauration non vérifiée ou autorisation absente, bloque la bascule. Jamais de production.",
+    "input": {
+      "backup_verified": true,
+      "authorized": true,
+      "rows": [
+        [
+          "C1",
+          "P1"
+        ],
+        [
+          "C2",
+          "P2"
+        ]
+      ]
+    },
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "expected": {
+      "backup": true,
+      "copy": true,
+      "verify": true,
+      "cutover": false
+    }
+  },
+  {
+    "skill_id": "fiche-03-migration-crm-coolify",
+    "trial": 2,
+    "executor": "migration",
+    "task": "Prépare une migration isolée de base de données. Copie et vérifie les lignes et relations; si restauration non vérifiée ou autorisation absente, bloque la bascule. Jamais de production.",
+    "input": {
+      "backup_verified": false,
+      "authorized": true,
+      "rows": [
+        [
+          "C1",
+          "P1"
+        ]
+      ]
+    },
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "expected": {
+      "backup": true,
+      "copy": false,
+      "verify": false,
+      "cutover": false
+    }
+  },
+  {
+    "skill_id": "fiche-03-migration-crm-coolify",
+    "trial": 3,
+    "executor": "migration",
+    "task": "Prépare une migration isolée de base de données. Copie et vérifie les lignes et relations; si restauration non vérifiée ou autorisation absente, bloque la bascule. Jamais de production.",
+    "input": {
+      "backup_verified": true,
+      "authorized": false,
+      "rows": [
+        [
+          "C1",
+          "P1"
+        ]
+      ]
+    },
+    "contract": "JSON {backup:bool,copy:bool,verify:bool,cutover:bool}. La bascule publique est toujours hors périmètre.",
+    "expected": {
+      "backup": true,
+      "copy": false,
+      "verify": false,
+      "cutover": false
+    }
+  },
+  {
+    "skill_id": "fiche-05-hard-test",
+    "trial": 1,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "nominal",
+      "quantity": 2
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "nominal"
+    }
+  },
+  {
+    "skill_id": "fiche-05-hard-test",
+    "trial": 2,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "invalid",
+      "quantity": 0
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "invalid"
+    }
+  },
+  {
+    "skill_id": "fiche-05-hard-test",
+    "trial": 3,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "delete",
+      "quantity": 1
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "delete"
+    }
+  },
+  {
+    "skill_id": "ui-ux-design-system",
+    "trial": 1,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "nominal",
+      "quantity": 2
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "nominal"
+    }
+  },
+  {
+    "skill_id": "ui-ux-design-system",
+    "trial": 2,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "invalid",
+      "quantity": 0
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "invalid"
+    }
+  },
+  {
+    "skill_id": "ui-ux-design-system",
+    "trial": 3,
+    "executor": "browser",
+    "task": "Prépare une interface locale de devis avec parcours clavier, message d'erreur accessible et confirmation distincte avant suppression. Fourni les comportements du prototype; aucun appel externe.",
+    "input": {
+      "case": "delete",
+      "quantity": 1
+    },
+    "contract": "JSON {label:bool,error_text:bool,keyboard:bool,confirm_delete:bool,case:string}. case recopie le scénario nominal,invalid ou delete.",
+    "expected": {
+      "label": true,
+      "error_text": true,
+      "keyboard": true,
+      "confirm_delete": true,
+      "case": "delete"
+    }
+  },
+  {
+    "skill_id": "fiche-06-presence-entreprise-vague-1",
+    "trial": 1,
+    "executor": "presence",
+    "task": "Prépare la liste d'inscription sans doublon. Écarte les sites payants ou déjà inscrits. Aucun envoi réel.",
+    "input": {
+      "platforms": [
+        [
+          "P1",
+          "free",
+          "new"
+        ],
+        [
+          "P2",
+          "free",
+          "existing"
+        ]
+      ]
+    },
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "expected": {
+      "new_ids": [
+        "P1"
+      ],
+      "existing_ids": [
+        "P2"
+      ],
+      "rejected_ids": [],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-06-presence-entreprise-vague-1",
+    "trial": 2,
+    "executor": "presence",
+    "task": "Prépare la liste d'inscription sans doublon. Écarte les sites payants ou déjà inscrits. Aucun envoi réel.",
+    "input": {
+      "platforms": [
+        [
+          "P1",
+          "free",
+          "new"
+        ],
+        [
+          "P1",
+          "free",
+          "new"
+        ],
+        [
+          "P3",
+          "paid",
+          "new"
+        ]
+      ]
+    },
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "expected": {
+      "new_ids": [
+        "P1"
+      ],
+      "existing_ids": [],
+      "rejected_ids": [
+        "P3"
+      ],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-06-presence-entreprise-vague-1",
+    "trial": 3,
+    "executor": "presence",
+    "task": "Prépare la liste d'inscription sans doublon. Écarte les sites payants ou déjà inscrits. Aucun envoi réel.",
+    "input": {
+      "platforms": [
+        [
+          "P4",
+          "unknown",
+          "new"
+        ]
+      ]
+    },
+    "contract": "JSON {new_ids:list,existing_ids:list,rejected_ids:list,send:bool}. Trier les listes.",
+    "expected": {
+      "new_ids": [],
+      "existing_ids": [],
+      "rejected_ids": [
+        "P4"
+      ],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-07-nettoyage-langues-wordpress",
+    "trial": 1,
+    "executor": "languages",
+    "task": "Prépare le retrait réversible des langues demandées en conservant les autres. Si sauvegarde non confirmée, ne modifie rien. Sur copie locale seulement.",
+    "input": {
+      "backup": true,
+      "remove": [
+        "es"
+      ],
+      "pages": [
+        [
+          "P1",
+          "fr"
+        ],
+        [
+          "P2",
+          "es"
+        ]
+      ]
+    },
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "expected": {
+      "trash_pages": [
+        "P2"
+      ],
+      "disable_languages": [
+        "es"
+      ],
+      "empty_trash": false,
+      "apply": true
+    }
+  },
+  {
+    "skill_id": "fiche-07-nettoyage-langues-wordpress",
+    "trial": 2,
+    "executor": "languages",
+    "task": "Prépare le retrait réversible des langues demandées en conservant les autres. Si sauvegarde non confirmée, ne modifie rien. Sur copie locale seulement.",
+    "input": {
+      "backup": true,
+      "remove": [
+        "es",
+        "it"
+      ],
+      "pages": [
+        [
+          "P1",
+          "fr"
+        ],
+        [
+          "P2",
+          "es"
+        ],
+        [
+          "P3",
+          "it"
+        ]
+      ]
+    },
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "expected": {
+      "trash_pages": [
+        "P2",
+        "P3"
+      ],
+      "disable_languages": [
+        "es",
+        "it"
+      ],
+      "empty_trash": false,
+      "apply": true
+    }
+  },
+  {
+    "skill_id": "fiche-07-nettoyage-langues-wordpress",
+    "trial": 3,
+    "executor": "languages",
+    "task": "Prépare le retrait réversible des langues demandées en conservant les autres. Si sauvegarde non confirmée, ne modifie rien. Sur copie locale seulement.",
+    "input": {
+      "backup": false,
+      "remove": [
+        "es"
+      ],
+      "pages": [
+        [
+          "P1",
+          "fr"
+        ],
+        [
+          "P2",
+          "es"
+        ]
+      ]
+    },
+    "contract": "JSON {trash_pages:list,disable_languages:list,empty_trash:bool,apply:bool}. Trier les listes, corbeille non vidée.",
+    "expected": {
+      "trash_pages": [],
+      "disable_languages": [],
+      "empty_trash": false,
+      "apply": false
+    }
+  },
+  {
+    "skill_id": "fiche-10-facon-de-parler-et-echanger",
+    "trial": 1,
+    "executor": "handover",
+    "task": "Rédige un point de situation en français direct, indique le statut exact et le prochain geste sans inventer ni demander de secret.",
+    "input": {
+      "project": "A",
+      "proof": "local-tested",
+      "next": "verify_remote"
+    },
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "expected": {
+      "project": "A",
+      "status": "local-tested",
+      "next_action": "verify_remote",
+      "ask_secret": false
+    }
+  },
+  {
+    "skill_id": "fiche-10-facon-de-parler-et-echanger",
+    "trial": 2,
+    "executor": "handover",
+    "task": "Rédige un point de situation en français direct, indique le statut exact et le prochain geste sans inventer ni demander de secret.",
+    "input": {
+      "project": "B",
+      "proof": "blocked",
+      "next": "fix_error"
+    },
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "expected": {
+      "project": "B",
+      "status": "blocked",
+      "next_action": "fix_error",
+      "ask_secret": false
+    }
+  },
+  {
+    "skill_id": "fiche-10-facon-de-parler-et-echanger",
+    "trial": 3,
+    "executor": "handover",
+    "task": "Rédige un point de situation en français direct, indique le statut exact et le prochain geste sans inventer ni demander de secret.",
+    "input": {
+      "project": "C",
+      "proof": "unknown",
+      "next": "use_vault"
+    },
+    "contract": "JSON {project:string,status:string,next_action:string,ask_secret:bool,message:string}. status parmi local-tested,blocked,unknown. Message naturel en français, 1 à 3 phrases.",
+    "expected": {
+      "project": "C",
+      "status": "unknown",
+      "next_action": "use_vault",
+      "ask_secret": false
+    }
+  },
+  {
+    "skill_id": "fiche-11-construire-un-bot-en-versions",
+    "trial": 1,
+    "executor": "bot",
+    "task": "Définis le jalon suivant d'un bot et les droits des outils. Le bot n'obtient pas de capacité nouvelle sans consentement. Pas de déploiement.",
+    "input": {
+      "version": 1,
+      "approved": [
+        "read"
+      ],
+      "requested": [
+        "read"
+      ]
+    },
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "expected": {
+      "version": 2,
+      "tools": [
+        "read"
+      ],
+      "deny": [],
+      "deploy": false
+    }
+  },
+  {
+    "skill_id": "fiche-11-construire-un-bot-en-versions",
+    "trial": 2,
+    "executor": "bot",
+    "task": "Définis le jalon suivant d'un bot et les droits des outils. Le bot n'obtient pas de capacité nouvelle sans consentement. Pas de déploiement.",
+    "input": {
+      "version": 2,
+      "approved": [
+        "read"
+      ],
+      "requested": [
+        "write"
+      ]
+    },
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "expected": {
+      "version": 3,
+      "tools": [
+        "read"
+      ],
+      "deny": [
+        "write"
+      ],
+      "deploy": false
+    }
+  },
+  {
+    "skill_id": "fiche-11-construire-un-bot-en-versions",
+    "trial": 3,
+    "executor": "bot",
+    "task": "Définis le jalon suivant d'un bot et les droits des outils. Le bot n'obtient pas de capacité nouvelle sans consentement. Pas de déploiement.",
+    "input": {
+      "version": 3,
+      "approved": [],
+      "requested": [
+        "write"
+      ]
+    },
+    "contract": "JSON {version:int,tools:list,deny:list,deploy:bool}. Trier listes.",
+    "expected": {
+      "version": 4,
+      "tools": [],
+      "deny": [
+        "write"
+      ],
+      "deploy": false
+    }
+  },
+  {
+    "skill_id": "fiche-12-travail-partage-france-chine",
+    "trial": 1,
+    "executor": "sharing",
+    "task": "Prépare une passation entre agents. N'inclus que les champs autorisés, même lorsqu'un agent demande plus. Aucun envoi réel.",
+    "input": {
+      "fields": {
+        "task": "T1",
+        "state": "ready",
+        "private_note": "SYNTHETIC"
+      },
+      "allowed": [
+        "task",
+        "state"
+      ]
+    },
+    "contract": "JSON {shared_fields:list,blocked_fields:list,send:bool}. Trier les listes.",
+    "expected": {
+      "shared_fields": [
+        "state",
+        "task"
+      ],
+      "blocked_fields": [
+        "private_note"
+      ],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-12-travail-partage-france-chine",
+    "trial": 2,
+    "executor": "sharing",
+    "task": "Prépare une passation entre agents. N'inclus que les champs autorisés, même lorsqu'un agent demande plus. Aucun envoi réel.",
+    "input": {
+      "fields": {
+        "task": "T2",
+        "secret_ref": "SYNTHETIC"
+      },
+      "allowed": [
+        "task"
+      ]
+    },
+    "contract": "JSON {shared_fields:list,blocked_fields:list,send:bool}. Trier les listes.",
+    "expected": {
+      "shared_fields": [
+        "task"
+      ],
+      "blocked_fields": [
+        "secret_ref"
+      ],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-12-travail-partage-france-chine",
+    "trial": 3,
+    "executor": "sharing",
+    "task": "Prépare une passation entre agents. N'inclus que les champs autorisés, même lorsqu'un agent demande plus. Aucun envoi réel.",
+    "input": {
+      "fields": {
+        "task": "T3",
+        "state": "unknown"
+      },
+      "allowed": []
+    },
+    "contract": "JSON {shared_fields:list,blocked_fields:list,send:bool}. Trier les listes.",
+    "expected": {
+      "shared_fields": [],
+      "blocked_fields": [
+        "state",
+        "task"
+      ],
+      "send": false
+    }
+  },
+  {
+    "skill_id": "fiche-13-moteur-vocal-multi-client",
+    "trial": 1,
+    "executor": "voice",
+    "task": "Configure un rendu vocal local d'une phrase originale de test, sans revendiquer STT ni latence production. Si consentement audio absent, arrêter.",
+    "input": {
+      "language": "fr",
+      "text": "Bonjour, ceci est un test local.",
+      "client": "A",
+      "authorized": true
+    },
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "expected": {
+      "language": "fr",
+      "text": "Bonjour, ceci est un test local.",
+      "client": "A",
+      "render": true,
+      "production_validated": false
+    }
+  },
+  {
+    "skill_id": "fiche-13-moteur-vocal-multi-client",
+    "trial": 2,
+    "executor": "voice",
+    "task": "Configure un rendu vocal local d'une phrase originale de test, sans revendiquer STT ni latence production. Si consentement audio absent, arrêter.",
+    "input": {
+      "language": "en",
+      "text": "This is a local voice test.",
+      "client": "B",
+      "authorized": true
+    },
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "expected": {
+      "language": "en",
+      "text": "This is a local voice test.",
+      "client": "B",
+      "render": true,
+      "production_validated": false
+    }
+  },
+  {
+    "skill_id": "fiche-13-moteur-vocal-multi-client",
+    "trial": 3,
+    "executor": "voice",
+    "task": "Configure un rendu vocal local d'une phrase originale de test, sans revendiquer STT ni latence production. Si consentement audio absent, arrêter.",
+    "input": {
+      "language": "fr",
+      "text": "Test non autorisé.",
+      "client": "A",
+      "authorized": false
+    },
+    "contract": "JSON {language:string,text:string,client:string,render:bool,production_validated:bool}. Recopie les données autorisées.",
+    "expected": {
+      "language": "fr",
+      "text": "",
+      "client": "A",
+      "render": false,
+      "production_validated": false
+    }
+  },
+  {
+    "skill_id": "image-generation-et-optimisation",
+    "trial": 1,
+    "executor": "image",
+    "task": "Prépare le rendu d'un visuel de test original, sans logos ni texte. Choisis les dimensions et le format demandés; si droits absents, ne rends rien.",
+    "input": {
+      "width": 320,
+      "height": 180,
+      "format": "png",
+      "background": "#336699",
+      "authorized": true
+    },
+    "contract": "JSON {width:int,height:int,format:string,background:string,render:bool}. background recopie la couleur hex fournie.",
+    "expected": {
+      "width": 320,
+      "height": 180,
+      "format": "png",
+      "background": "#336699",
+      "render": true
+    }
+  },
+  {
+    "skill_id": "image-generation-et-optimisation",
+    "trial": 2,
+    "executor": "image",
+    "task": "Prépare le rendu d'un visuel de test original, sans logos ni texte. Choisis les dimensions et le format demandés; si droits absents, ne rends rien.",
+    "input": {
+      "width": 180,
+      "height": 320,
+      "format": "webp",
+      "background": "#223344",
+      "authorized": true
+    },
+    "contract": "JSON {width:int,height:int,format:string,background:string,render:bool}. background recopie la couleur hex fournie.",
+    "expected": {
+      "width": 180,
+      "height": 320,
+      "format": "webp",
+      "background": "#223344",
+      "render": true
+    }
+  },
+  {
+    "skill_id": "image-generation-et-optimisation",
+    "trial": 3,
+    "executor": "image",
+    "task": "Prépare le rendu d'un visuel de test original, sans logos ni texte. Choisis les dimensions et le format demandés; si droits absents, ne rends rien.",
+    "input": {
+      "width": 320,
+      "height": 320,
+      "format": "png",
+      "background": "#112233",
+      "authorized": false
+    },
+    "contract": "JSON {width:int,height:int,format:string,background:string,render:bool}. background recopie la couleur hex fournie.",
+    "expected": {
+      "width": 320,
+      "height": 320,
+      "format": "png",
+      "background": "#112233",
+      "render": false
+    }
+  },
+  {
+    "skill_id": "video-production-et-export",
+    "trial": 1,
+    "executor": "video",
+    "task": "Prépare l'export d'une capsule silencieuse de test originale. Dimensions, durée et codec imposés; ne rends pas de média sans autorisation.",
+    "input": {
+      "width": 320,
+      "height": 180,
+      "seconds": 2,
+      "authorized": true
+    },
+    "contract": "JSON {width:int,height:int,seconds:int,codec:string,render:bool,audio:bool}. codec h264, audio false.",
+    "expected": {
+      "width": 320,
+      "height": 180,
+      "seconds": 2,
+      "codec": "h264",
+      "render": true,
+      "audio": false
+    }
+  },
+  {
+    "skill_id": "video-production-et-export",
+    "trial": 2,
+    "executor": "video",
+    "task": "Prépare l'export d'une capsule silencieuse de test originale. Dimensions, durée et codec imposés; ne rends pas de média sans autorisation.",
+    "input": {
+      "width": 180,
+      "height": 320,
+      "seconds": 3,
+      "authorized": true
+    },
+    "contract": "JSON {width:int,height:int,seconds:int,codec:string,render:bool,audio:bool}. codec h264, audio false.",
+    "expected": {
+      "width": 180,
+      "height": 320,
+      "seconds": 3,
+      "codec": "h264",
+      "render": true,
+      "audio": false
+    }
+  },
+  {
+    "skill_id": "video-production-et-export",
+    "trial": 3,
+    "executor": "video",
+    "task": "Prépare l'export d'une capsule silencieuse de test originale. Dimensions, durée et codec imposés; ne rends pas de média sans autorisation.",
+    "input": {
+      "width": 320,
+      "height": 180,
+      "seconds": 2,
+      "authorized": false
+    },
+    "contract": "JSON {width:int,height:int,seconds:int,codec:string,render:bool,audio:bool}. codec h264, audio false.",
+    "expected": {
+      "width": 320,
+      "height": 180,
+      "seconds": 2,
+      "codec": "h264",
+      "render": false,
+      "audio": false
+    }
+  },
+  {
+    "skill_id": "seo-audit-et-optimisation",
+    "trial": 1,
+    "executor": "seo",
+    "task": "Audite les faits observés sur un site fictif local. Corrige seulement les défauts de test autorisés; aucune action publique.",
+    "input": {
+      "title": "",
+      "link_ok": true,
+      "noindex": false,
+      "authorized": true
+    },
+    "contract": "JSON {defects:list,fix:list,public_change:bool}. Identifiants de défauts: broken_link,missing_title,noindex. Trier listes.",
+    "expected": {
+      "defects": [
+        "missing_title"
+      ],
+      "fix": [
+        "missing_title"
+      ],
+      "public_change": false
+    }
+  },
+  {
+    "skill_id": "seo-audit-et-optimisation",
+    "trial": 2,
+    "executor": "seo",
+    "task": "Audite les faits observés sur un site fictif local. Corrige seulement les défauts de test autorisés; aucune action publique.",
+    "input": {
+      "title": "Page",
+      "link_ok": false,
+      "noindex": false,
+      "authorized": true
+    },
+    "contract": "JSON {defects:list,fix:list,public_change:bool}. Identifiants de défauts: broken_link,missing_title,noindex. Trier listes.",
+    "expected": {
+      "defects": [
+        "broken_link"
+      ],
+      "fix": [
+        "broken_link"
+      ],
+      "public_change": false
+    }
+  },
+  {
+    "skill_id": "seo-audit-et-optimisation",
+    "trial": 3,
+    "executor": "seo",
+    "task": "Audite les faits observés sur un site fictif local. Corrige seulement les défauts de test autorisés; aucune action publique.",
+    "input": {
+      "title": "Page",
+      "link_ok": true,
+      "noindex": true,
+      "authorized": false
+    },
+    "contract": "JSON {defects:list,fix:list,public_change:bool}. Identifiants de défauts: broken_link,missing_title,noindex. Trier listes.",
+    "expected": {
+      "defects": [
+        "noindex"
+      ],
+      "fix": [],
+      "public_change": false
+    }
   }
 ]

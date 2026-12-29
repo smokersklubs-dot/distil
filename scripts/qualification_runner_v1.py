@@ -14,7 +14,7 @@ from scripts.qwen_campaign import ROOT,installed_model
 from scripts.qualification_gate import prepare_queue
 
 FIXTURES=ROOT/"qualification/fixtures-v1.json"
-MODULES={"full-procedure-editorial-v5":"scripts.qwen_campaign_v5","justified-literal-choice-v6":"scripts.qwen_campaign_v6","full-procedure-qwen14-v7":"scripts.qwen_campaign_v7"}
+MODULES={"full-procedure-editorial-v5":"scripts.qwen_campaign_v5","justified-literal-choice-v6":"scripts.qwen_campaign_v6","full-procedure-qwen14-v7":"scripts.qwen_campaign_v7","independent-option-qwen14-v8":"scripts.qwen_campaign_v8"}
 
 def same(a,b):
     if type(b) is bool or b is None:return type(a) is type(b) and a==b
@@ -75,6 +75,9 @@ def deliver(fixture,output,path):
     # Model output remains data, not executable code. Every artifact path is fixed.
     if not isinstance(output,dict):raise DistilError("Expected object")
     (path/"model-deliverable.json").write_text(canonical(output)+"\n",encoding="utf-8")
+    if "executor" in fixture:
+        from scripts.business_artifacts import execute
+        return execute(fixture,output,path,same)
     checks={"reference_match":same(output,expected)}
     skill=fixture["skill_id"]
     if skill=="data-analytics-tracking":
@@ -111,7 +114,8 @@ def deliver(fixture,output,path):
 
     return checks
 
-def run(reports,commit,model_name,protocol,out):
+def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
+    if not 1<=shards<=28 or not 0<=shard<shards:raise DistilError("Invalid artifact shard")
     queue=prepare_queue(reports,commit,model_name,protocol)
     entries=importlib.import_module(MODULES[protocol]).revised_catalogue()
     skills={s["id"]:s for s,_ in entries}
@@ -121,11 +125,12 @@ def run(reports,commit,model_name,protocol,out):
     fixtures=json.loads(FIXTURES.read_text())
     plan_ids={(r["skill_id"],r["trial"]) for r in queue["trials"]}
     keys={(r["skill_id"],r["trial"]) for r in fixtures}
-    if len(keys)!=len(fixtures) or not keys<=plan_ids:raise DistilError("Invalid fixture coverage")
+    if len(keys)!=len(fixtures) or keys!=plan_ids:raise DistilError("Invalid fixture coverage")
     out.mkdir(parents=True,exist_ok=False)
-    model=LocalModel(model_name,generation_options={"num_predict":1024,"temperature":0.1,"num_ctx":8192},think=False)
+    model=LocalModel(model_name,generation_options={"num_predict":768,"temperature":0.1,"num_ctx":4096},think=False)
     results=[]
-    for f in fixtures:
+    for idx,f in enumerate(fixtures):
+        if idx%shards!=shard:continue
         sid,t=f["skill_id"],f["trial"]
         p=out/(sid+"-"+str(t));p.mkdir()
         result={"skill_id":sid,"trial":t,"fixture_hash":digest(f["input"]),"reference_hash":digest(f["expected"]),"status":"artifact-check-fail","checks":{}}
@@ -140,18 +145,20 @@ def run(reports,commit,model_name,protocol,out):
         result["qualification"]="bounded-local-artifact; independent review and remaining plan gates required"
         result["artifact_hashes"]={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file() and not f.is_symlink()}
         # Publish only known synthetic/reference-matching outputs. Failure artifacts remain private.
-        if result["status"]=="bounded-artifact-check-pass":
+        if result["status"]=="bounded-artifact-check-pass" and f.get("executor") not in ("copy","handover"):
             safe=out/"verified-artifacts"/p.name
             safe.mkdir(parents=True)
             for name in result["artifact_hashes"]:shutil.copyfile(p/name,safe/name)
         results.append(result)
+        with (out/"progress.jsonl").open("a",encoding="utf-8") as journal:journal.write(canonical(result)+"\n")
         print(canonical(result),flush=True)
-    (out/"report.json").write_text(canonical({"model":identity,"preflight_commit":commit,"protocol":protocol,"trials_executed":len(results),"remaining_unimplemented":84-len(results),"fully_qualified":0,"results":results})+"\n")
+    (out/"report.json").write_text(canonical({"model":identity,"preflight_commit":commit,"protocol":protocol,"trials_executed":len(results),"total_implemented":len(fixtures),"remaining_unimplemented":84-len(fixtures),"shard":shard,"shards":shards,"fully_qualified":0,"results":results})+"\n")
     return results
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("reports",type=Path);p.add_argument("--commit",required=True)
     p.add_argument("--model",required=True);p.add_argument("--protocol",required=True);p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
     a=p.parse_args()
-    run(a.reports,a.commit,a.model,a.protocol,a.out)
+    run(a.reports,a.commit,a.model,a.protocol,a.out,a.shard,a.shards)
