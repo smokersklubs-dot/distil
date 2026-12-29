@@ -1,0 +1,46 @@
+"""Change only the procedure. Use exactly the same task, schema and scoring code."""
+import hashlib
+import json
+from pathlib import Path
+
+from distil_engine.core import digest
+from integrations.recheck.report import SKILL as ANALYTICS, recheck_policy
+from integrations.targeted.selection import SKILLS
+from scripts.vps_campaign import prepare, require
+from scripts.vps_model import _unique
+
+HERE = Path(__file__).parent
+TEXT = {"title", "description"}
+LISTS = {"inputs", "stop_conditions", "steps", "decisions", "pitfalls", "checks"}
+
+
+def method(skill_id):
+    require(skill_id in SKILLS and skill_id != ANALYTICS, "Unscheduled skill")
+    path = HERE / "methods" / (skill_id + ".json")
+    require(path.is_file() and not path.is_symlink(), "Missing procedure")
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
+    require(isinstance(data, dict) and set(data) == TEXT | LISTS and
+            all(isinstance(data[k], str) and data[k].strip() for k in TEXT) and
+            all(isinstance(data[k], list) and data[k] and
+                all(isinstance(s, str) and s.strip() for s in data[k]) for k in LISTS),
+            "Invalid procedure fields")
+    return data
+
+
+def prepare_target(primary_run, skill_id):
+    fixtures, original, base = prepare()
+    require(skill_id in original and skill_id in SKILLS, "Unknown skill")
+    chosen = [f for f in fixtures if f["skill_id"] == skill_id]
+    require(len(chosen) == 3 and {f["trial"] for f in chosen} == {1, 2, 3} and
+            all(f.get("executor") != "browser" for f in chosen), "Invalid skill assignment")
+    chosen.sort(key=lambda f: (f["trial"] != 2, f["trial"]))
+    replacement = method(skill_id)
+    skills = {**original, skill_id: {**original[skill_id], **replacement}}
+    source = recheck_policy(primary_run)
+    code = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+            for name in ("__init__.py", "policy.py", "host.py", "worker.py")}
+    policy = dict(base, kind="local-gguf-method-recheck-v1", target=9, skill=skill_id,
+                  primary_run=digest(primary_run), skills=digest(skills), method=digest(replacement),
+                  transport=source["recheck_code"], method_code=digest(code),
+                  tools_image=source["tools_image"], engine_image=source["engine_image"])
+    return chosen, skills, policy

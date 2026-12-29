@@ -14,7 +14,11 @@ from scripts.vps_isolated import open_directory
 def signature(roots):
     # Completed directories appear atomically. Ignore in-flight .work-* directories.
     records = []
-    for index, root in enumerate(roots):
+    watched = list(roots[:3])
+    if len(roots) == 4:
+        from integrations.targeted.policy import SKILLS
+        watched.extend(roots[3] / sid for sid in SKILLS)
+    for index, root in enumerate(watched):
         for role in ROLES:
             for receipt in (root / role).glob("*/receipt.json"):
                 if not receipt.parent.name.startswith(".work-"):
@@ -23,7 +27,11 @@ def signature(roots):
 
 
 def snapshot(roots, destination):
-    report = combine(*roots)
+    if len(roots) == 4:
+        from integrations.targeted.report import combine as targeted
+        report = targeted(*roots)
+    else:
+        report = combine(*roots)
     models = report["models"]
     require(set(models) == set(ROLES), "Incomplete role list")
     counts = {}
@@ -48,10 +56,11 @@ def snapshot(roots, destination):
 
 
 def follow(roots, destination, hours):
-    require(len(roots) == 3 and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
-            "Expected four directories")
+    require(len(roots) in (3, 4) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+            "Expected distinct input and output directories")
     paths = [p.resolve() for p in (*roots, destination)]
-    require(len(set(paths)) == 4 and len({(p.stat().st_dev, p.stat().st_ino) for p in paths}) == 4
+    require(len(set(paths)) == len(paths) and
+            len({(p.stat().st_dev, p.stat().st_ino) for p in paths}) == len(paths)
             and not any(a in b.parents for a in paths for b in paths)
             and destination.stat().st_mode & 0o077 == 0, "Use a separate private report directory")
     with open_directory(destination) as fd:
@@ -87,10 +96,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("primary", "browser", "retry", "destination"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--targets", type=Path)
     parser.add_argument("--hours", type=int, default=0, choices=range(0, 73), metavar="0..72")
     args = parser.parse_args()
     os.umask(0o077)
-    return follow([args.primary, args.browser, args.retry], args.destination, args.hours)
+    roots = [args.primary, args.browser, args.retry]
+    if args.targets is not None:
+        roots.append(args.targets)
+    return follow(roots, args.destination, args.hours)
 
 
 if __name__ == "__main__":

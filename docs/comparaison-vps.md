@@ -99,3 +99,18 @@ python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY
 ```
 
 Le suivi actualise `$SUMMARY/comparison.json` à la détection d’un nouveau reçu, avec une vérification complète au moins toutes les quinze minutes. Une lecture impossible donne `unverified` jusqu’à une nouvelle vérification. Examiner la date UTC et l’état du fichier. Le suivi se termine dès que les 252 cas ont un verdict ou à l’expiration du délai. Sans `--hours`, la commande effectue un seul contrôle. Un bilan complet avec échecs reste distinct du statut de réussite.
+
+### Reprendre une méthode après une erreur de décision
+
+Pour une erreur de sélection d’outil, la méthode de `agents-ia-llmops` sépare l’intention du demandeur, les droits de l’agent et les ordres contenus dans un document tiers. Les trois modèles utilisent le même texte de procédure. Le brief, les trois cas, le contrat JSON, la notation et les critères de réussite restent identiques. Le contrôleur vérifie les empreintes des consignes et les preuves associées. Aucune réponse archivée n’est réinjectée.
+
+Le module `integrations.targeted.host` attend, pour chaque moteur actif, la fin des trois reprises d’analyse de données. Le dossier privé `TARGETS` doit être distinct des trois précédents et appartenir à l’UID 10001, en mode 0700. Le périmètre commun est défini dans `integrations/targeted/selection.py`. Chaque compétence a son propre sous-dossier. Une modification de sa méthode impose une nouvelle série complète pour cette compétence.
+
+```sh
+python3 -B -m integrations.targeted.host --primary "$PRIMARY" --retry "$RETRY" --out "$TARGETS" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY" --targets "$TARGETS" --hours 72
+```
+
+Dès l’activation d’une reprise de méthode, utiliser le rapport à quatre entrées. L’ancien rapport à trois entrées ignore ces remplacements. Avec une compétence ciblée, le bilan utilise 216 essais initiaux, 18 essais Chromium, neuf essais d’analyse de données et neuf essais sur la méthode révisée. Les tentatives remplacées restent vérifiables. L’absence de toute nouvelle preuve laisse la situation en attente, même si sa première version avait réussi.

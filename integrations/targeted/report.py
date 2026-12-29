@@ -1,0 +1,158 @@
+"""Verify fixed, whole-skill replacements within the 252-case comparison."""
+import argparse
+import sys
+from pathlib import Path
+
+from distil_engine.core import canonical, digest
+from integrations.chrome_vm.report import _load, _merge_role
+from integrations.recheck import report as analytics
+from integrations.targeted import policy
+from scripts import vps_campaign as campaign
+from scripts.verify_business_reports import MODEL_FILE, PASS, read_json, require
+
+
+def _pending(root):
+    require(not root.is_symlink() and (not root.exists() or root.is_dir()), "Unsafe campaign directory")
+    return not root.exists() or not any(root.iterdir())
+
+
+def _replacement(root, expected, first, seen):
+    """Validate an existing manifest without creating one or trusting any saved counts."""
+    require(root.is_dir() and not root.is_symlink(), "Invalid replacement directory")
+    run = campaign.manifest(root, expected)
+    require(digest(run["policy"]) == digest(expected) and run["models"] == first["models"]
+            and run["id"] not in seen, "Wrong replacement identity, weights or policy")
+    seen.add(run["id"])
+    return run
+
+
+def _counts(summary, role):
+    if summary is None:
+        return {"verified_records": 0, "completed": 0, "passed": 0, "failed": [], "missing": 3}
+    part = summary["models"][role]
+    return {k: part[k] for k in ("verified_records", "completed", "passed", "failed")} | {
+        "missing": 3 - part["verified_records"]}
+
+
+def _check_agent_traces(root, fixtures):
+    """Reconstruct permitted calls from the brief and verified decision, never execute a tool."""
+    for f in fixtures:
+        if f["skill_id"] != "agents-ia-llmops":
+            continue
+        slot = campaign.slot(f)
+        for role in campaign.ROLES:
+            stage = root / role / slot
+            if not stage.exists() or read_json(stage / "receipt.json")["row"]["status"] != PASS:
+                continue
+            folder = stage / "artifacts" / slot
+            decision = read_json(folder / MODEL_FILE)
+            data = f["input"]
+            if decision["action"] == "read":
+                matches = [item for item in data["catalog"] if item["id"] == decision["product"]]
+                require(data["budget"] > 0 and "read" in data["permissions"] and len(matches) == 1,
+                        "Unpermitted catalogue lookup")
+                expected = [{"tool": "read_catalog", "result": matches}]
+            else:
+                require(decision["action"] == "stop" and decision["product"] is None, "Invalid stop")
+                expected = []
+            require(digest(read_json(folder / "tool-trace.json")) == digest(expected),
+                    "Tool trace disagrees with the verified decision")
+
+
+def combine(primary, browser, retry, targets):
+    """Verify every available receipt and count each preassigned scenario at most once."""
+    primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
+    fixtures, skills, base = campaign.prepare()
+    legacy = analytics._legacy(base)
+    first = _load(primary, legacy)
+    second = None if _pending(browser) else _load(browser, legacy, first)
+    seen = {first["id"]}
+    if second:
+        seen.add(second["id"])
+    require(not targets.is_symlink() and (not targets.exists() or targets.is_dir()), "Unsafe targets root")
+    ui = [f for f in fixtures if f.get("executor") == "browser"]
+    original = [f for f in fixtures if f.get("executor") != "browser"]
+    fresh = [f for f in original if f["skill_id"] == analytics.SKILL]
+    revised = frozenset(policy.SKILLS)
+    require(len(revised) == len(policy.SKILLS) and revised <= {f["skill_id"] for f in original}
+            and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
+            "Overlapping or unknown replacements")
+    if targets.exists():
+        require(all(p.name in revised and p.is_dir() and not p.is_symlink() for p in targets.iterdir()),
+                "Unexpected file or campaign in targets")
+    superseded = revised | {analytics.SKILL}
+    kept = [f for f in original if f["skill_id"] not in superseded]
+    previous = campaign.compare(primary, first, original, skills, superseded=superseded)
+    _check_agent_traces(primary, original)
+    groups = [(primary, kept, previous)]
+    pending = []
+
+    def include(root, run, assigned, catalogue):
+        if run is None:
+            pending.extend(campaign.slot(f) for f in assigned)
+            return None
+        summary = campaign.compare(root, run, assigned, catalogue)
+        _check_agent_traces(root, assigned)
+        groups.append((root, assigned, summary))
+        return summary
+
+    include(browser, second, ui, skills)
+    third = _replacement(retry, analytics.recheck_policy(first), first, seen)
+    current = include(retry, third, fresh, skills)
+    runs, summaries = {}, {}
+    for sid in policy.SKILLS:
+        root = targets / sid
+        assigned = [f for f in original if f["skill_id"] == sid]
+        run = None
+        catalogue = skills
+        if not _pending(root):
+            batch, catalogue, expected = policy.prepare_target(first, sid)
+            require(len(batch) == 3 and sorted(map(digest, batch)) == sorted(map(digest, assigned))
+                    and set(catalogue) == set(skills) and expected["business_revision"] == 5,
+                    "Target changed the test matrix")
+            run = _replacement(root, expected, first, seen)
+        runs[sid] = run
+        summaries[sid] = include(root, run, assigned, catalogue)
+
+    models = {}
+    for role in campaign.ROLES:
+        model = _merge_role(role, skills, groups)
+        model["missing_slots"] = sorted(model["missing_slots"] + pending)
+        model["missing"] = len(model["missing_slots"])
+        require(model["verified_records"] + model["missing"] == campaign.N
+                and len(set(model["missing_slots"])) == model["missing"], "Invalid coverage")
+        model["recheck"] = _counts(current, role)
+        model["targeted"] = {sid: _counts(summary, role) for sid, summary in summaries.items()}
+        models[role] = model
+    return {
+        "kind": "composite-v5-v6-targeted", "primary_run": first["id"], "retry_run": third["id"],
+        "primary_policy": first["policy"], "retry_policy": third["policy"],
+        "secondary_run": second["id"] if second else None,
+        "secondary_policy": second["policy"] if second else None,
+        "targeted_runs": {sid: run["id"] if run else None for sid, run in runs.items()},
+        "targeted_policies": {sid: run["policy"] if run else None for sid, run in runs.items()},
+        "models": models, "fully_qualified": 0,
+        "all_automated_checks_passed": all(
+            m["verified_records"] == m["completed"] == m["passed"] == campaign.N
+            and m["skills_3_of_3"] == 28 and m["recheck"]["passed"] == 3
+            and all(part["passed"] == 3 for part in m["targeted"].values())
+            and not m["failed"] and not m["missing"] for m in models.values()),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("primary", "browser", "retry", "targets"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    try:
+        summary = combine(args.primary, args.browser, args.retry, args.targets)
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
+        print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
+        return 2
+    print(canonical(summary))
+    return 0 if summary["all_automated_checks_passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
