@@ -1,0 +1,71 @@
+name: DISTIL bounded artifact qualification
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - 'qualification/authorized-run.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate explicit preflight reference
+        id: preflight
+        run: |
+          python3 - <<'PY'
+          import json,re,os
+          d=json.load(open('qualification/authorized-run.json'))
+          if set(d)!={'run_id','commit','model','protocol','pattern'}:raise SystemExit('Invalid reference')
+          if type(d['run_id']) is not int or d['run_id']<=0:raise SystemExit('Invalid run')
+          if not re.fullmatch('[a-f0-9]{40}',d['commit']):raise SystemExit('Invalid commit')
+          if d['model'] not in ('qwen3:8b','qwen3:14b'):raise SystemExit('Unsupported model')
+          if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*')}:raise SystemExit('Unsupported benchmark')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in d.items():f.write(f'{k}={v}\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.preflight.outputs.run_id }}
+          pattern: ${{ steps.preflight.outputs.pattern }}
+          path: passed-preflight
+          merge-multiple: true
+      - name: Require 28/28 before starting model or artifact execution
+        env:
+          COMMIT: ${{ steps.preflight.outputs.commit }}
+          MODEL: ${{ steps.preflight.outputs.model }}
+          PROTOCOL: ${{ steps.preflight.outputs.protocol }}
+        run: PYTHONPATH=. python3 scripts/qualification_gate.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" > planned-queue.json
+      - name: Start official Ollama on loopback
+        env:
+          MODEL: ${{ steps.preflight.outputs.model }}
+        run: |
+          docker pull ollama/ollama:latest
+          docker run -d --name distil-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec distil-ollama ollama pull "$MODEL"
+      - name: Run bounded artifact trials
+        env:
+          COMMIT: ${{ steps.preflight.outputs.commit }}
+          MODEL: ${{ steps.preflight.outputs.model }}
+          PROTOCOL: ${{ steps.preflight.outputs.protocol }}
+        run: PYTHONPATH=. python3 scripts/qualification_runner_v1.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" --out business-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-business-evidence
+          path: |
+            business-results/report.json
+            business-results/verified-artifacts/
+          if-no-files-found: warn
+      - name: Stop Ollama
+        if: always()
+        run: docker rm -f distil-ollama || true

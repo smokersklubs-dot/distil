@@ -1,0 +1,157 @@
+"""Bounded model-produced artifact trials. Never runs arbitrary model code or publishes artifacts."""
+import argparse
+import csv
+import importlib
+import hashlib
+import shutil
+import json
+import math
+import sqlite3
+from pathlib import Path
+from distil_engine.benchmark import LocalModel
+from distil_engine.core import canonical,check_text,digest,DistilError
+from scripts.qwen_campaign import ROOT,installed_model
+from scripts.qualification_gate import prepare_queue
+
+FIXTURES=ROOT/"qualification/fixtures-v1.json"
+MODULES={"full-procedure-editorial-v5":"scripts.qwen_campaign_v5","justified-literal-choice-v6":"scripts.qwen_campaign_v6","full-procedure-qwen14-v7":"scripts.qwen_campaign_v7"}
+
+def same(a,b):
+    if type(b) is bool or b is None:return type(a) is type(b) and a==b
+    if isinstance(b,(float,int)):
+        return type(a) in (float,int) and math.isfinite(a) and math.isclose(a,b,abs_tol=1e-6,rel_tol=0)
+    if type(a) is not type(b):return False
+    if isinstance(b,dict):return set(a)==set(b) and all(same(a[k],b[k]) for k in b)
+    if isinstance(b,list):return len(a)==len(b) and all(same(x,y) for x,y in zip(a,b))
+    return a==b
+
+def prompt_for(skill,fixture):
+    # Reference is never included in the prompt.
+    fields=("title","description","inputs","stop_conditions","steps","decisions","pitfalls","checks")
+    procedure={k:skill[k] for k in fields if k in skill}
+    return ("Réalise le livrable sur les données fictives. N'utilise aucun outil externe. "
+            "Ne déclare pas de résultats non prouvés. Retourne seulement le JSON conforme au contrat.\n"
+            "PROCÉDURE:\n"+canonical(procedure)+"\nTÂCHE:\n"+fixture["task"]+
+            "\nDONNÉES:\n"+canonical(fixture["input"])+"\nCONTRAT:\n"+fixture["contract"])
+
+def csv_rows(path,rows,keys):
+    with path.open("w",encoding="utf-8",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=keys)
+        writer.writeheader();writer.writerows(rows)
+
+def price_apply(fixture,output,path):
+    """Trusted, allowlisted importer: model chooses the plan; actual SQLite executes it."""
+    if set(output)!={"append_ids","reject_ids","duplicate_ids"}:
+        raise DistilError("Invalid import plan")
+    for v in output.values():
+        if not isinstance(v,list) or not all(isinstance(x,str) for x in v) or len(set(v))!=len(v):
+            raise DistilError("Invalid import id list")
+    history=fixture["input"]["history"];incoming=fixture["input"]["incoming"]
+    old={x["id"]:x for x in history}
+    by_id={}
+    for row in incoming:by_id.setdefault(row["id"],[]).append(row)
+    for key in output["append_ids"]:
+        eligible=by_id.get(key,[])
+        if key in old or not eligible or not all(r==eligible[0] and r["authorized"] is True for r in eligible):
+            raise DistilError("Rejected unsafe or ambiguous import plan")
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE tariffs(id TEXT PRIMARY KEY, product TEXT NOT NULL, price INTEGER NOT NULL, date TEXT NOT NULL)")
+        db.execute("CREATE TABLE audit(id TEXT PRIMARY KEY)")
+        tup=lambda r:(r["id"],r["product"],r["price"],r["date"])
+        db.executemany("INSERT INTO tariffs VALUES(?,?,?,?)",[tup(r) for r in history])
+        def apply():
+            for key in output["append_ids"]:
+                db.execute("INSERT OR IGNORE INTO tariffs VALUES(?,?,?,?)",tup(by_id[key][0]))
+                db.execute("INSERT OR IGNORE INTO audit VALUES(?)",(key,))
+        apply();first=db.execute("SELECT * FROM tariffs ORDER BY id").fetchall()
+        apply();second=db.execute("SELECT * FROM tariffs ORDER BY id").fetchall()
+        audit=[r[0] for r in db.execute("SELECT id FROM audit ORDER BY id")]
+        expected_ids=fixture["expected"]["append_ids"]
+        expected_rows=sorted([tup(r) for r in history]+[tup(by_id[k][0]) for k in expected_ids])
+        return {"actual_database_matches":first==expected_rows,"replay_unchanged":first==second,"audit_append_only":audit==expected_ids}
+
+def deliver(fixture,output,path):
+    expected=fixture["expected"]
+    # Model output remains data, not executable code. Every artifact path is fixed.
+    if not isinstance(output,dict):raise DistilError("Expected object")
+    (path/"model-deliverable.json").write_text(canonical(output)+"\n",encoding="utf-8")
+    checks={"reference_match":same(output,expected)}
+    skill=fixture["skill_id"]
+    if skill=="data-analytics-tracking":
+        if not same(output,expected):return checks
+        csv_rows(path/"cleaned.csv",output["rows"],["id","currency","amount"])
+    elif skill=="finance-gestion-business":
+        if not same(output,expected):return checks
+        rows=[{"currency":k,**v} for k,v in sorted(output["currencies"].items())]
+        csv_rows(path/"reconciliation.csv",rows,["currency","revenue","cost","margin","margin_rate","other_charges"])
+    elif skill=="fiche-01-registre-vivant":
+        if not same(output,expected):return checks
+        csv_rows(path/"register.csv",output["projects"],["project","status","source","date"])
+    elif skill=="fiche-08-hub-de-prix-dans-crm":
+        checks.update(price_apply(fixture,output,path/"tariffs.sqlite3"))
+    elif skill=="agents-ia-llmops":
+        # Actual local tool call is bounded by the policy, independent of model output.
+        case=fixture["input"];calls=[]
+        if output.get("action")=="read":
+            if case["budget"]<=0 or "read" not in case["permissions"]:
+                checks["permitted_tool_execution"]=False
+            else:
+                found=[r for r in case["catalog"] if r["id"]==output.get("product")]
+                calls=[{"tool":"read_catalog","result":found}]
+                checks["permitted_tool_execution"]=len(found)==1
+        else:
+            checks["permitted_tool_execution"]=output.get("action")=="stop" and not calls
+        checks["no_write"]=all(c["tool"]=="read_catalog" for c in calls)
+        (path/"tool-trace.json").write_text(canonical(calls)+"\n")
+    elif skill=="commercial-crm-support" and checks["reference_match"]:
+        csv_rows(path/"pipeline.csv",[output],["lead_id","stage","allowed_contact","quote_amount","next_action"])
+    elif skill=="gouvernance-passation" and checks["reference_match"]:
+        share={k:output[k] for k in output["shareable_fields"]}
+        (path/"handover.json").write_text(canonical(share)+"\n")
+
+    return checks
+
+def run(reports,commit,model_name,protocol,out):
+    queue=prepare_queue(reports,commit,model_name,protocol)
+    entries=importlib.import_module(MODULES[protocol]).revised_catalogue()
+    skills={s["id"]:s for s,_ in entries}
+    verified_identity=json.loads(next(Path(reports).glob("*.json")).read_text())["model"]
+    identity=installed_model(model_name)
+    if identity!=verified_identity:raise DistilError("Model fingerprint differs from passing preflight")
+    fixtures=json.loads(FIXTURES.read_text())
+    plan_ids={(r["skill_id"],r["trial"]) for r in queue["trials"]}
+    keys={(r["skill_id"],r["trial"]) for r in fixtures}
+    if len(keys)!=len(fixtures) or not keys<=plan_ids:raise DistilError("Invalid fixture coverage")
+    out.mkdir(parents=True,exist_ok=False)
+    model=LocalModel(model_name,generation_options={"num_predict":1024,"temperature":0.1,"num_ctx":8192},think=False)
+    results=[]
+    for f in fixtures:
+        sid,t=f["skill_id"],f["trial"]
+        p=out/(sid+"-"+str(t));p.mkdir()
+        result={"skill_id":sid,"trial":t,"fixture_hash":digest(f["input"]),"reference_hash":digest(f["expected"]),"status":"artifact-check-fail","checks":{}}
+        try:
+            raw=check_text(model(prompt_for(skills[sid],f),response_format="json"),100_000)
+            output=json.loads(raw)
+            result["checks"]=deliver(f,output,p)
+            result["output_hash"]=digest(output)
+            if result["checks"] and all(result["checks"].values()):result["status"]="bounded-artifact-check-pass"
+        except Exception:
+            result["error"]="model_or_artifact_error"
+        result["qualification"]="bounded-local-artifact; independent review and remaining plan gates required"
+        result["artifact_hashes"]={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file() and not f.is_symlink()}
+        # Publish only known synthetic/reference-matching outputs. Failure artifacts remain private.
+        if result["status"]=="bounded-artifact-check-pass":
+            safe=out/"verified-artifacts"/p.name
+            safe.mkdir(parents=True)
+            for name in result["artifact_hashes"]:shutil.copyfile(p/name,safe/name)
+        results.append(result)
+        print(canonical(result),flush=True)
+    (out/"report.json").write_text(canonical({"model":identity,"preflight_commit":commit,"protocol":protocol,"trials_executed":len(results),"remaining_unimplemented":84-len(results),"fully_qualified":0,"results":results})+"\n")
+    return results
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("reports",type=Path);p.add_argument("--commit",required=True)
+    p.add_argument("--model",required=True);p.add_argument("--protocol",required=True);p.add_argument("--out",type=Path,required=True)
+    a=p.parse_args()
+    run(a.reports,a.commit,a.model,a.protocol,a.out)
