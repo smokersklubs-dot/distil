@@ -41,3 +41,11 @@ Le catalogue V10, les situations, les contrats et la règle de relecture V5 sont
 Les 84 situations utilisent des données fictives. Les modèles produisent des instructions structurées et des textes. Les exécutants locaux créent et vérifient les livrables. Ces essais ne mesurent pas la compréhension d’images ou de vidéos par les modèles. Ils ne remplacent ni le protocole de pré-test spécifique au Qwen3 14B historique ni la décision humaine de qualification. Le champ `fully_qualified` reste à zéro.
 
 Garder `private/` hors du dépôt. Les dossiers contiennent les réponses brutes et les fichiers de travail. Ne partager que le résumé après contrôle. Les empreintes détectent les incohérences locales et ne constituent pas une attestation distante de la machine.
+
+## Variante Docker pour les poids privés
+
+Lorsque les poids restent réservés au compte de service, utiliser `python3 -m scripts.vps_isolated --help` sur l’hôte Linux. Cette variante attend le verrou d’inférence existant. Elle monte uniquement les fragments du modèle choisi et le répertoire du moteur en lecture seule. Le conteneur des essais utilise le compte 10001, partage la boucle locale du serveur temporaire et n’a accès ni aux poids ni au socket Docker. Les deux conteneurs utilisent des images déjà présentes, identifiées par leur empreinte, sans publication de port. L’outil de l’hôte doit disposer d’un accès légitime à Docker et aux fichiers.
+
+Préparer un dossier de résultats privé appartenant à l’UID 10001 et une copie de travail en lecture seule du même commit. Le moteur, les outils et le verrou doivent être désignés explicitement. Les options `--qwen`, `--venus` et `--muse` prennent chacune le chemin du fichier GGUF unique ou du premier fragment. Le programme contrôle les outils, vérifie les poids, lance les modèles l’un après l’autre et arrête exclusivement les conteneurs qu’il vient de créer. Aucune mise à jour des autres services.
+
+La clé éphémère reste dans les processus de la campagne. Les réponses et les fichiers produits restent dans le dossier privé. Chaque essai terminé possède son propre reçu. `comparison.json` est recalculé en rouvrant ces preuves à la fin de chaque lot. Relancer la même commande après une interruption revérifie les essais enregistrés et reprend les cas manquants. Un changement de révision, de poids ou d’image impose une nouvelle campagne.
