@@ -119,6 +119,21 @@ def deliver(fixture,output,path):
 
     return checks
 
+def recheck_artifacts(f,output,path):
+    """Check observable effects only after the primary delivery checks passed."""
+    kind=f.get("executor")
+    if kind=="code":
+        from scripts.business_regression import enrich
+    elif kind in ("languages","migration","backup"):
+        from scripts.business_storage import enrich
+    elif kind=="seo":
+        from scripts.business_seo import enrich
+    elif f["skill_id"] in ("data-analytics-tracking","finance-gestion-business","fiche-01-registre-vivant"):
+        from scripts.business_tables import enrich
+    else:
+        return {}
+    return enrich(f,output,path)
+
 def strict_json(text):
     def unique(items):
         data={}
@@ -159,7 +174,12 @@ def execute_trial(f,skill,model,p):
                                              if k not in output or not same(output[k],v))
         result["unexpected_fields"]=len(set(output)-set(f["expected"])-{flexible})
         stage="artifact"
-        result["checks"]=deliver(f,output,p)
+        checks=deliver(f,output,p)
+        if checks and all(value is True for value in checks.values()):
+            more=recheck_artifacts(f,output,p)
+            if set(more).intersection(checks):raise DistilError("Overlapping observations")
+            checks.update(more)
+        result["checks"]=checks
         if result["checks"] and all(x is True for x in result["checks"].values()):
             result["status"]="bounded-artifact-check-pass"
     except Exception as error:
