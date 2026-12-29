@@ -26,7 +26,7 @@ def command(probe=False):
             "-no-reboot", "-append", boot]
 
 
-def read_frame(proc, kind, timeout=165):
+def read_frame(proc, kind, timeout=260):
     end = time.monotonic() + timeout
     data = bytearray()
     while len(data) <= MAX_RESPONSE:

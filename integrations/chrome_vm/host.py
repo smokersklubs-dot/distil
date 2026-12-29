@@ -20,7 +20,7 @@ from scripts.vps_server import _inspect, _resources, _unchanged, identify
 
 
 def probe():
-    test = subprocess.run(command(probe=True), capture_output=True, timeout=220)
+    test = subprocess.run(command(probe=True), capture_output=True, timeout=300)
     markers = [line.strip() for line in test.stdout.splitlines() if b"DISTIL_" in line]
     require(test.returncode == 0 and len(markers) == 1 and
             re.fullmatch(rb"DISTIL_PROBE:PASS [1-9][0-9]* [1-9][0-9]* [0-9a-f]{64}", markers[0]),
@@ -36,7 +36,7 @@ def worker():
     primary = _load(root, policy)
     require(primary["models"] == config["models"] and
             primary["policy"]["engine_image"] == config["engine_image"], "Baseline changed")
-    policy.update(browser_vm="tcg-v1", primary_run=digest(primary),
+    policy.update(browser_vm="tcg-v1-chromium-180s", primary_run=digest(primary),
                   tools_image=config["tools_image"], engine_image=config["engine_image"])
     run = manifest(out, policy, config["models"])
     status = combine(root, out)

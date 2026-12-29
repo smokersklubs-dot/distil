@@ -59,7 +59,7 @@ class CombinedReportTests(unittest.TestCase):
                           "bytes": 12, "files": 1} for role in c.ROLES}
         first = dict(base, tools_image="sha256:" + digest("unit tools"), engine_image="sha256:" + digest("engine"))
         self.first = c.manifest(self.primary, first, weights)
-        second = dict(first, tools_image="sha256:" + digest("VM tools"), browser_vm="tcg-v1",
+        second = dict(first, tools_image="sha256:" + digest("VM tools"), browser_vm="tcg-v1-chromium-180s",
                       primary_run=digest(self.first))
         self.second = c.manifest(self.secondary, second, weights)
 

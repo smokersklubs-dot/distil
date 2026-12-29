@@ -20,7 +20,7 @@ def _load(root, base, primary=None):
     if primary is not None:
         require(images["engine_image"] == primary["policy"]["engine_image"] and
                 images["tools_image"] != primary["policy"]["tools_image"], "Wrong supplemental images")
-        expected.update(browser_vm="tcg-v1", primary_run=digest(primary))
+        expected.update(browser_vm="tcg-v1-chromium-180s", primary_run=digest(primary))
     require(digest(policy) == digest(expected), "Wrong campaign policy")
     # With no supplied weights manifest() only reads and validates an existing run.
     run = campaign.manifest(root, expected)

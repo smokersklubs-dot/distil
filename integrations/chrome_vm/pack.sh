@@ -6,6 +6,13 @@ export LC_ALL=C
 umask 022
 base=$PWD/root
 test -f "$base/work/integrations/chrome_vm/guest.py"
+# Only the emulated guest gets a longer DevTools transport budget. Fail
+# closed if the pinned implementation changes. No check or prompt is edited.
+browser="$base/work/scripts/business_artifacts.py"
+test "$(grep -Fc 'deadline=time.monotonic()+45' "$browser")" = 1
+sed -i 's/deadline=time.monotonic()+45$/deadline=time.monotonic()+180/' "$browser"
+grep -qF 'deadline=time.monotonic()+180' "$browser"
+sha256sum /work/scripts/business_artifacts.py "$browser"
 test -x /usr/lib/chromium/chromium
 test -u /usr/lib/chromium/chrome-sandbox
 test -x /usr/bin/python3
