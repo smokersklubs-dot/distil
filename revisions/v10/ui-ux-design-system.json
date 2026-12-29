@@ -1,0 +1,52 @@
+{
+  "checks": [
+    "Parcours principal exécutable avec clavier et pointeur.",
+    "États vide, chargement, erreur, succès testés si applicables.",
+    "Aucun débordement critique dans tailles testées, contraste et focus inspectés.",
+    "Composants réutilisables documentés et preuves d'essai archivées."
+  ],
+  "decisions": [
+    "Un contrôle de confirmation est un dispositif de protection. Son existence ou son libellé ne prouve aucun clic. Le serveur ne reçoit la commande qu'une fois le choix final de la personne enregistré.",
+    "Tokens partagés réduisent incohérences, pas la liberté de composition.",
+    "Le clavier et les lecteurs d'écran exigent des contrôles sémantiques.",
+    "Une interface fonctionnelle nécessite de vrais états, pas seulement des captures."
+  ],
+  "description": "Concevoir un parcours accessible, y compris les états de saisie, d'erreur et de validation des actions à conséquences durables.",
+  "examples": [
+    "Bon: formulaire avec labels visibles, focus, validation et succès.",
+    "Contre-exemple: icône ambiguë, bouton inerte et message d'erreur uniquement rouge."
+  ],
+  "id": "ui-ux-design-system",
+  "inputs": [
+    "Parcours cible, utilisateurs, écrans et actions attendus",
+    "Identité visuelle, composants existants, appareils et contraintes",
+    "Critères d'accessibilité et données de test fictives"
+  ],
+  "pitfalls": [
+    "Déduire le consentement de la seule présence du bouton. Tester séparément l'ouverture, l'annulation, la validation et la prévention du double envoi.",
+    "Bouton sans action: relier au comportement ou retirer.",
+    "Alerte illisible: texte explicite et contraste vérifié, pas couleur seule.",
+    "Mobile coupé: revoir grille et contenu long.",
+    "Copie tierce: garder fonctionnalité mais créer une direction graphique distincte."
+  ],
+  "qualification": "external",
+  "scope": "private",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "steps": [
+    "Décrire la transition de chaque commande. Pour une action destructive, le bouton d'ouverture affiche les objets concernés, puis la boîte de dialogue attend le choix explicite de la personne. Annuler doit laisser les données intactes.",
+    "Cartographier la tâche principale et les états d'entrée, résultat, erreur, vide, chargement, hors ligne si pertinent.",
+    "Définir tokens de couleur, espace, typographie et rayon; réutiliser les composants de base.",
+    "Créer une hiérarchie: titre utile, contenu, action primaire, navigation; supprimer texte décoratif inutile.",
+    "Composer d'abord pour petit écran; tester largeur, zoom, débordement et parcours clavier.",
+    "Prévoir focus, hover, disabled et erreur. Pour toute erreur de saisie, donner un message textuel accessible qui identifie le champ, explique la correction et reste compréhensible sans distinguer les couleurs.",
+    "Vérifier contraste, noms accessibles, ordre de focus, zones d'action et navigation sans souris; compléter par inspection humaine.",
+    "Construire prototype ou composants isolés; conserver variantes et documentation des props.",
+    "Tester parcours nominal et erreurs sur plusieurs tailles. Pour toute opération irréversible, présenter les conséquences, permettre annulation avant exécution et exiger une confirmation explicite. Consigner captures, mesures et problèmes non résolus."
+  ],
+  "stop_conditions": [
+    "Droits d'actifs ou identité graphique inconnus",
+    "Opération irréversible ou transmission de données sans autorisation explicite : vérifier le périmètre et les conséquences, présenter une étape de confirmation distincte, puis seulement permettre l'exécution. Un simple clic sur l'action initiale ne constitue pas un consentement suffisant.",
+    "Exigence imposant une copie visuellement indiscernable d'une interface tierce"
+  ],
+  "title": "Concevoir une interface accessible et réutilisable"
+}
