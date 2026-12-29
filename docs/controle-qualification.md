@@ -27,3 +27,14 @@ La recette couvre entre autres des transactions SQLite, des restaurations après
 ## Seconde campagne métier
 
 Le premier passage répartissait les 84 essais en sept lots. Le second conserve les mêmes entrées, références, schémas et critères, avec quatorze lots de six essais. Le client local attend au maximum 300 secondes par génération, exige un arrêt normal et enregistre la durée ainsi que le nombre de jetons. La température vaut zéro. Une tentative échouée reste un échec. Les précisions de méthode sont communes à toutes les variantes du même métier. Elles ne lisent ni les réponses attendues ni le numéro de l'essai. La vérification rétrospective du premier passage utilise sa référence de lancement d'origine, sans champ business_revision.
+
+## Résultats vérifiés des pré-tests
+
+| Campagne Qwen3 14B | Compétences | Sans fiche | Avec fiche | Erreurs de modèle ou de sortie |
+| --- | ---: | ---: | ---: | ---: |
+| [V9](https://github.com/smokersklubs-dot/distil/actions/runs/52502824374) | 25/28 | 243/285 | 273/285 | 10 |
+| [V10](https://github.com/smokersklubs-dot/distil/actions/runs/52507603857) | 28/28 | 271/285 | 285/285 | 0 |
+
+La V9 échoue sur Agents IA (11/12), Produit QA (7/12) et UI/UX (6/12). En V10, les trois passent séparément à 12/12. Seule la V10 fournit les rapports utilisés pour les campagnes métier. Les fichiers de preuve des deux versions conservent les erreurs.
+
+Les [six contrôles d'infrastructure et les quatorze tests complémentaires](https://github.com/smokersklubs-dot/distil/actions/runs/52507854295) ont tous réussi. Le [premier passage métier](https://github.com/smokersklubs-dot/distil/actions/runs/52510903512) a terminé 61 inférences sur 84 demandes. On compte 42 réussites bornées, 19 autres échecs et 23 délais dépassés. Une erreur de délai est comptée comme échec.
