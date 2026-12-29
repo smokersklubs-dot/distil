@@ -183,7 +183,7 @@ def verify_trial(row, fixture, root, skills, revision=1):
             require(valid_receipt(row.get("inference")), "Missing inference metadata")
         else:
             require("inference" not in row,"Unexpected inference metadata")
-    if revision==4:
+    if revision>=4:
         from scripts.business_discrepancies import allowed_paths
         allowed.add("mismatched_paths")
         paths=row.get("mismatched_paths",[])
@@ -191,13 +191,26 @@ def verify_trial(row, fixture, root, skills, revision=1):
                 and paths==sorted(set(paths)) and set(paths)<=allowed_paths(fixture["expected"]),"Unknown mismatch path")
         if "error" not in row:
             require("mismatched_paths" in row and bool(row.get("mismatched_fields"))==bool(paths),"Wrong discrepancy paths")
-    if revision in (3,4):
+    if revision in (3,4,5):
         from scripts.business_review import REVIEW, review_key
         key=review_key(fixture)
         if key in REVIEW:
             extra={"draft_inference","draft_hash","review_prompt_hash","review_policy_hash"}
             allowed.update(extra)
-            if row.get("model_completed") or extra.intersection(row):
+            if revision==5:
+                allowed.add("revision_action")
+                if row.get("model_completed") or extra.intersection(row):
+                    require(row.get("revision_action") in ("retain","rewrite"),"Missing revision decision")
+            if revision==5 and row.get("revision_action")=="retain":
+                require(key in ("seo","copy","consent") and not extra.intersection(row),
+                        "Unexpected second call or ineligible domain")
+                if key=="copy":
+                    require(fixture["input"]["language"]!="fr+en","Bilingual review required")
+                if row.get("status")==PASS and key not in PRIVATE:
+                    from scripts.business_revision5 import needs_rewrite
+                    require(not needs_rewrite(key,fixture["input"],read_json(root/label/MODEL_FILE)),
+                            "Unresolved advisory on retained answer")
+            elif row.get("model_completed") or extra.intersection(row):
                 require(valid_receipt(row.get("draft_inference")) and valid_hash(row.get("draft_hash"))
                         and valid_hash(row.get("review_prompt_hash"))
                         and row.get("review_policy_hash")==digest(REVIEW[key]),"Incomplete independent review receipt")
@@ -253,7 +266,7 @@ def verify_trial(row, fixture, root, skills, revision=1):
 def verify(directory, reference, execution_commit=None):
     directory = Path(directory)
     revision = reference.get("business_revision", 1)
-    require(type(revision) is int and revision in (1,2,3,4), "Unknown business revision")
+    require(type(revision) is int and revision in (1,2,3,4,5), "Unknown business revision")
     protocol, model = reference["protocol"], reference["model"]
     require(protocol in PROTOCOL_MODELS and model == PROTOCOL_MODELS[protocol], "Wrong model for protocol")
     require(re.fullmatch("[0-9a-f]{40}", reference["commit"]), "Invalid preflight commit")

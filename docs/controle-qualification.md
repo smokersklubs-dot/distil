@@ -50,3 +50,9 @@ Les 84 cas restent indépendants et sont tous relancés. Un échec du premier ou
 Les brouillons des domaines en relecture passent par des contrôles de cohérence avant le second appel à Qwen. Ceux-ci signalent par exemple une égalité comptable non vérifiée, une procédure de restauration sans création préalable ou une correction locale oubliée. Ils reçoivent uniquement les données d'entrée et le brouillon. Ils ne remplissent aucune cellule et ne voient ni les réponses attendues ni le résultat de la notation. Chaque réponse finale est toujours rédigée par Qwen puis soumise aux contrôles de la première campagne et aux vérifications de provenance.
 
 Pour les nouveaux rapports, les champs imbriqués en écart sont identifiables après la notation. Les noms inconnus et les contenus libres ne sont jamais repris dans le diagnostic.
+
+## Cinquième campagne métier
+
+La comparaison des empreintes a identifié des régressions introduites après le premier appel. Cette version sépare donc la vérification d'un brouillon et sa réécriture. Une réécriture des textes monolingues, des diagnostics SEO et des choix de consentement est demandée uniquement si le contrôle local préalable signale une incohérence. Les textes bilingues restent relus systématiquement. Le modèle reçoit le détail de la devise dont l'équation est incohérente sans recevoir le taux attendu.
+
+Ces décisions sont prises avant la comparaison au corrigé, à partir du cas courant et de la réponse venant d'être générée. Un contrôle préalable peut manquer une erreur. La notation finale reste alors en échec. Aucun résultat n'est repris d'une exécution précédente. Toutes les situations partent d'une nouvelle inférence et tous les fichiers exigés sont revérifiés. L'action retain ou rewrite est consignée pour chaque situation des domaines soumis à la relecture.

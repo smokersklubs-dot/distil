@@ -26,7 +26,7 @@ jobs:
           import json,re,os
           d=json.load(open('qualification/authorized-run.json'))
           d.setdefault('business_revision',1)
-          if type(d['business_revision']) is not int or d['business_revision'] != 4:raise SystemExit('Unknown revision')
+          if type(d['business_revision']) is not int or d['business_revision'] != 5:raise SystemExit('Unknown revision')
           if set(d)!={'run_id','commit','model','protocol','pattern','business_revision'}:raise SystemExit('Invalid reference')
           if type(d['run_id']) is not int or d['run_id']<=0:raise SystemExit('Invalid run')
           if not re.fullmatch('[a-f0-9]{40}',d['commit']):raise SystemExit('Invalid commit')
