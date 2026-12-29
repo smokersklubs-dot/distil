@@ -171,3 +171,7 @@ de l'ordre des options. L'analyse n'est ni publiée ni utilisée comme preuve;
 la réponse sélectionnée est comparée à la référence inchangée. Le pilote
 n'est pas un verdict sur les 28 compétences. Ne généraliser que sur preuves,
 puis refaire un benchmark complet et des cas indépendants.
+
+### V4: full procedure, Qwen3 8B
+
+V2 8B yielded 19/28 (264/285 with procedure; 252/285 baseline; no infrastructure errors). V3 1.7B pilot yielded 2/6 (53/63 with procedure; 32/63 baseline); do not generalize a pilot. Evidence in `evidence/qwen-preflight-v2-qwen8.json` and `evidence/qwen-preflight-v3-pilot.json` contains sanitized per-trial hashes and archive fingerprints. V4 retests all 28 independently, with the complete procedure (excluding examples), neutral A/B labels and a string JSON schema without an ordered enum. Both variants receive identical scenario, order and generic decision instructions. All 95 cases, checks and three trials remain unchanged. No reference answer, rejection retry, heuristic fallback or human answer substitution. Nine failures motivate the new protocol; a change in protocol is not itself proof of improvement. Closed-choice preflight is not business artifact qualification; the latter still requires observed deliverables and human approval.
