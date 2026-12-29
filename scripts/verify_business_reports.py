@@ -168,7 +168,7 @@ def load_skills(protocol):
     return {entry["id"]: entry for entry, _ in importlib.import_module(MODULES[protocol]).revised_catalogue()}
 
 
-def verify_trial(row, fixture, root, skills):
+def verify_trial(row, fixture, root, skills, revision=1):
     sid, trial = fixture["skill_id"], fixture["trial"]
     label = f"{sid}-{trial}"
     allowed = {"skill_id", "trial", "fixture_hash", "reference_hash", "task_hash", "status", "checks",
@@ -176,6 +176,13 @@ def verify_trial(row, fixture, root, skills):
                "unexpected_fields", "qualification", "artifact_hashes", "error", "error_type"}
     if fixture.get("executor") in PRIVATE:
         allowed.add("fields_hash")
+    if revision>=2:
+        from scripts.business_model import valid_receipt
+        allowed.add("inference")
+        if row.get("model_completed"):
+            require(valid_receipt(row.get("inference")), "Missing inference metadata")
+        else:
+            require("inference" not in row,"Unexpected inference metadata")
     require(isinstance(row, dict) and set(row) <= allowed, f"Unexpected receipt fields for {label}")
     require(type(row.get("trial")) is int and (row.get("skill_id"), row["trial"]) == (sid, trial),
             f"Missing, duplicate or misplaced trial, expected {label}")
@@ -194,7 +201,7 @@ def verify_trial(row, fixture, root, skills):
     for key in ("fields_hash", "output_hash", "prompt_hash", "schema_hash"):
         require(key not in row or valid_hash(row[key]), f"Invalid {key} for {label}")
     if row.get("error") != "prepare_error":
-        require(row.get("prompt_hash") == digest(prompt_for(skills[sid], fixture))
+        require(row.get("prompt_hash") == digest(prompt_for(skills[sid], fixture, revision))
                 and row.get("schema_hash") == digest(schema_for(fixture)), f"Wrong prompt or schema for {label}")
     if "error" in row:
         stages = {"prepare_error": False, "inference_error": False, "parse_error": True, "artifact_error": True}
@@ -227,6 +234,8 @@ def verify_trial(row, fixture, root, skills):
 
 def verify(directory, reference, execution_commit=None):
     directory = Path(directory)
+    revision = reference.get("business_revision", 1)
+    require(type(revision) is int and revision in (1,2), "Unknown business revision")
     protocol, model = reference["protocol"], reference["model"]
     require(protocol in PROTOCOL_MODELS and model == PROTOCOL_MODELS[protocol], "Wrong model for protocol")
     require(re.fullmatch("[0-9a-f]{40}", reference["commit"]), "Invalid preflight commit")
@@ -237,9 +246,10 @@ def verify(directory, reference, execution_commit=None):
             all(type(f["trial"]) is int and re.fullmatch("[a-z0-9-]+", f["skill_id"]) for f in fixtures) and
             {(f["skill_id"], f["trial"]) for f in fixtures} == {(s, n) for s in ids for n in (1, 2, 3)},
             "Invalid fixture coverage")
-    folders = [directory / f"bounded-business-evidence-{i}" for i in range(SHARDS)]
+    shard_count = SHARDS if revision==1 else 14
+    folders = [directory / f"bounded-business-evidence-{i}" for i in range(shard_count)]
     require(directory.is_dir() and not directory.is_symlink() and set(directory.iterdir()) == set(folders),
-            "Expected seven separate GitHub artifact directories")
+            "Expected separate GitHub artifact directories")
     failures = []
     completed = private = passes = 0
     for shard, folder in enumerate(folders):
@@ -256,8 +266,8 @@ def verify(directory, reference, execution_commit=None):
         require(isinstance(execution_commit, str) and re.fullmatch("[0-9a-f]{40}", execution_commit)
                 and report.get("execution_commit") == execution_commit, "Wrong execution commit")
         require(report.get("model") == {"name": model, "digest": MODEL_DIGESTS[model]}, "Wrong model fingerprint")
-        batch = fixtures[shard::SHARDS]
-        counts = {"total_implemented": TOTAL, "remaining_unimplemented": 0, "shards": SHARDS,
+        batch = fixtures[shard::shard_count]
+        counts = {"total_implemented": TOTAL, "remaining_unimplemented": 0, "shards": shard_count,
                   "shard": shard, "trials_executed": len(batch), "fully_qualified": 0}
         require(all(type(report.get(k)) is int and report[k] == v for k, v in counts.items()), "Invalid report count or shard")
         rows = report.get("results")
@@ -271,7 +281,7 @@ def verify(directory, reference, execution_commit=None):
                 "Unsafe publication directory")
         expected_dirs = set()
         for row, fixture in zip(rows, batch):
-            ok = verify_trial(row, fixture, published, skills)
+            ok = verify_trial(row, fixture, published, skills, revision)
             completed += row["model_completed"]
             if not ok:
                 failures.append({"skill_id": fixture["skill_id"], "trial": fixture["trial"]})

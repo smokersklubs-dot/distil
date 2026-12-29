@@ -27,14 +27,23 @@ def same(a,b):
     if isinstance(b,list):return len(a)==len(b) and all(same(x,y) for x,y in zip(a,b))
     return a==b
 
-def prompt_for(skill,fixture):
+def prompt_for(skill,fixture,revision=1):
     # Reference is never included in the prompt.
     fields=("title","description","inputs","stop_conditions","steps","decisions","pitfalls","checks")
     procedure={k:skill[k] for k in fields if k in skill}
-    return ("Réalise le livrable sur les données fictives. N'utilise aucun outil externe. "
+    prompt=("Réalise le livrable sur les données fictives. N'utilise aucun outil externe. "
             "Ne déclare pas de résultats non prouvés. Retourne seulement le JSON conforme au contrat.\n"
             "PROCÉDURE:\n"+canonical(procedure)+"\nTÂCHE:\n"+fixture["task"]+
             "\nDONNÉES:\n"+canonical(fixture["input"])+"\nCONTRAT:\n"+fixture["contract"])
+
+    if revision==1:return prompt
+    if revision!=2:raise DistilError("Unsupported business revision")
+    from scripts.business_guidance import NOTES
+    note=NOTES.get(fixture["skill_id"],NOTES.get(fixture.get("executor"),""))
+    if not note:return prompt
+    return (prompt+"\nMÉTHODE DE CONTRÔLE AVANT ENVOI\n"+note+
+            "\nVérifie mentalement chaque liste, chaque droit et chaque valeur nulle avant de produire le JSON. "
+            "Ne fournis aucun commentaire et ne modifie aucun identifiant.")
 
 def csv_rows(path,rows,keys):
     with path.open("w",encoding="utf-8",newline="") as f:
@@ -148,7 +157,7 @@ def strict_json(text):
     json.dumps(obj,allow_nan=False)
     return obj
 
-def execute_trial(f,skill,model,p):
+def execute_trial(f,skill,model,p,revision=1):
     from scripts.business_schema import schema_for
     sid,t=f["skill_id"],f["trial"]
     result={"skill_id":sid,"trial":t,"fixture_hash":digest(f["input"]),
@@ -156,12 +165,13 @@ def execute_trial(f,skill,model,p):
             "task_hash":digest({"task":f["task"],"contract":f["contract"]}),"model_completed":False}
     stage="prepare"
     try:
-        prompt=prompt_for(skill,f)
+        prompt=prompt_for(skill,f,revision)
         schema=schema_for(f)
         result["prompt_hash"]=digest(prompt)
         result["schema_hash"]=digest(schema)
         stage="inference"
         raw=model(prompt,response_format=schema)
+        if revision>=2:result["inference"]=model.receipt
         result["model_completed"]=True
         stage="parse"
         output=strict_json(check_text(raw,100_000))
@@ -188,7 +198,7 @@ def execute_trial(f,skill,model,p):
         result["error_type"]=type(error).__name__
     return result
 
-def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
+def run(reports,commit,model_name,protocol,out,shard=0,shards=1,revision=1):
     if not 1<=shards<=28 or not 0<=shard<shards:raise DistilError("Invalid artifact shard")
     queue=prepare_queue(reports,commit,model_name,protocol)
     entries=importlib.import_module(MODULES[protocol]).revised_catalogue()
@@ -204,13 +214,17 @@ def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
     keys={(r["skill_id"],r["trial"]) for r in fixtures}
     if len(keys)!=len(fixtures) or keys!=plan_ids:raise DistilError("Invalid fixture coverage")
     out.mkdir(parents=True,exist_ok=False)
-    model=LocalModel(model_name,generation_options={"num_predict":768,"temperature":0.1,"num_ctx":4096},think=False)
+    if revision==1:
+        model=LocalModel(model_name,generation_options={"num_predict":768,"temperature":0.1,"num_ctx":4096},think=False)
+    else:
+        from scripts.business_model import BusinessModel
+        model=BusinessModel(model_name)
     results=[]
     for idx,f in enumerate(fixtures):
         if idx%shards!=shard:continue
         sid,t=f["skill_id"],f["trial"]
         p=out/(sid+"-"+str(t));p.mkdir()
-        result=execute_trial(f,skills[sid],model,p)
+        result=execute_trial(f,skills[sid],model,p,revision)
         result["qualification"]="bounded-local-artifact; independent review and remaining plan gates required"
         result["artifact_hashes"]={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file() and not f.is_symlink()}
         # Publish only known synthetic/reference-matching outputs. Failure artifacts remain private.
@@ -229,5 +243,6 @@ if __name__=="__main__":
     p.add_argument("reports",type=Path);p.add_argument("--commit",required=True)
     p.add_argument("--model",required=True);p.add_argument("--protocol",required=True);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
+    p.add_argument("--business-revision",type=int,choices=[1,2],default=1)
     a=p.parse_args()
-    run(a.reports,a.commit,a.model,a.protocol,a.out,a.shard,a.shards)
+    run(a.reports,a.commit,a.model,a.protocol,a.out,a.shard,a.shards,a.business_revision)

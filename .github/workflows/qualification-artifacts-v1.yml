@@ -14,9 +14,9 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 14
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate explicit preflight reference
@@ -25,10 +25,12 @@ jobs:
           python3 - <<'PY'
           import json,re,os
           d=json.load(open('qualification/authorized-run.json'))
-          if set(d)!={'run_id','commit','model','protocol','pattern'}:raise SystemExit('Invalid reference')
+          d.setdefault('business_revision',1)
+          if type(d['business_revision']) is not int or d['business_revision'] != 2:raise SystemExit('Unknown revision')
+          if set(d)!={'run_id','commit','model','protocol','pattern','business_revision'}:raise SystemExit('Invalid reference')
           if type(d['run_id']) is not int or d['run_id']<=0:raise SystemExit('Invalid run')
           if not re.fullmatch('[a-f0-9]{40}',d['commit']):raise SystemExit('Invalid commit')
-          if d['model'] not in ('qwen3:8b','qwen3:14b'):raise SystemExit('Unsupported model')
+          if d['model']!='qwen3:14b':raise SystemExit('Unsupported model')
           if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*'),('independent-option-qwen14-v8','v8-qwen14-*'),('blind-decision-qwen14-v9','v9-qwen14-*'),('guided-choice-qwen14-v10','v10-qwen14-*')}:raise SystemExit('Unsupported benchmark')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in d.items():f.write(f'{k}={v}\n')
@@ -84,7 +86,7 @@ jobs:
           COMMIT: ${{ steps.preflight.outputs.commit }}
           MODEL: ${{ steps.preflight.outputs.model }}
           PROTOCOL: ${{ steps.preflight.outputs.protocol }}
-        run: PYTHONPATH=. python3 scripts/qualification_runner_v1.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" --out business-results --shard ${{ matrix.shard }} --shards 7
+        run: PYTHONPATH=. python3 scripts/qualification_runner_v1.py passed-preflight --commit "$COMMIT" --model "$MODEL" --protocol "$PROTOCOL" --out business-results --shard ${{ matrix.shard }} --shards 14 --business-revision ${{ steps.preflight.outputs.business_revision }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

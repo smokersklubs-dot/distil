@@ -31,6 +31,7 @@ class BusinessEvidenceIntegrityTests(unittest.TestCase):
                              "executor": "copy" if private else "bot",
                              "input": {"index": i}, "expected": {"channel": "unit"} if private else
                              {"version": i + 1, "tools": [], "deploy": False}})
+        self.fixtures=fixtures
         fixture_path = Path(tmp.name) / "unit.json"
         fixture_path.write_text(canonical(fixtures))
         mock_path = patch.object(verifier, "FIXTURES", fixture_path)
@@ -213,3 +214,19 @@ class BusinessEvidenceIntegrityTests(unittest.TestCase):
     def test_error_stages_cannot_claim_inference_completed(self):
         self.reports[6]["results"][0]["model_completed"] = True
         self.rejected(6)
+
+    def test_revision_two_partitions_and_inference_receipts(self):
+        self.ref["business_revision"] = 2
+        complete = [self.reports[n % 7]["results"][n // 7] for n in range(84)]
+        self.folders = [self.root / f"bounded-business-evidence-{i}" for i in range(14)]
+        for row,f in zip(complete, self.fixtures):
+            row["prompt_hash"]=digest(verifier.prompt_for({}, f, 2))
+            if row["model_completed"]:
+                row["inference"]={"prompt_eval_count":200,"eval_count":10,"total_duration":7000000}
+        self.reports = [dict(self.reports[0], shards=14, shard=n, results=complete[n::14],
+                             trials_executed=6) for n in range(14)]
+        for i in range(14):
+            self.write(i)
+        self.assertEqual(self.verify()["bounded_checks_pass"], 2)
+        del self.row["inference"]
+        self.rejected()
