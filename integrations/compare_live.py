@@ -1,0 +1,101 @@
+"""Private, read-only follow-up for the fixed V5/V6 matrix. No model calls."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import sys
+import time
+
+from integrations.recheck.report import combine
+from scripts.vps_campaign import N, ROLES, TOTAL, atomic, require
+from scripts.vps_isolated import open_directory
+
+
+def signature(roots):
+    # Completed directories appear atomically. Ignore in-flight .work-* directories.
+    records = []
+    for index, root in enumerate(roots):
+        for role in ROLES:
+            for receipt in (root / role).glob("*/receipt.json"):
+                if not receipt.parent.name.startswith(".work-"):
+                    records.append((index, role, receipt.parent.name, receipt.stat().st_mtime_ns))
+    return sorted(records)
+
+
+def snapshot(roots, destination):
+    report = combine(*roots)
+    models = report["models"]
+    require(set(models) == set(ROLES), "Incomplete role list")
+    counts = {}
+    for role in ROLES:
+        m = models[role]
+        done, passed, errors = m["verified_records"], m["passed"], len(m["failed"])
+        require(done + m["missing"] == N and passed + errors == done
+                and 0 <= passed <= done <= N, "Inconsistent coverage")
+        counts[role] = {"verified": done, "passed": passed, "failed": errors,
+                        "missing": m["missing"], "skills": m["skills_3_of_3"]}
+    complete = sum(item["verified"] for item in counts.values()) == TOTAL
+    passed = report["all_automated_checks_passed"]
+    require(passed is (complete and all(item["passed"] == N and item["skills"] == 28
+                                       for item in counts.values())), "Invalid global result")
+    state = "passed" if passed else "complete_with_failures" if complete else "in_progress"
+    # Replace the summary atomically, without touching any input.
+    atomic(destination / "comparison.json", {"observed_utc": time.strftime("%FT%TZ", time.gmtime()),
+           "state": state, "counts": counts, "comparison": report})
+    print(state, " ".join(f"{r}={c['passed']}/{c['verified']} errors={c['failed']}"
+                          for r, c in counts.items()), flush=True)
+    return 0 if passed else 1 if complete else None
+
+
+def follow(roots, destination, hours):
+    require(len(roots) == 3 and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+            "Expected four directories")
+    paths = [p.resolve() for p in (*roots, destination)]
+    require(len(set(paths)) == 4 and len({(p.stat().st_dev, p.stat().st_ino) for p in paths}) == 4
+            and not any(a in b.parents for a in paths for b in paths)
+            and destination.stat().st_mode & 0o077 == 0, "Use a separate private report directory")
+    with open_directory(destination) as fd:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        deadline = time.monotonic() + 3600 * hours
+        previous = None
+        next_full = 0
+        while True:
+            try:
+                current = signature(roots)
+                now = time.monotonic()
+                if current != previous or now >= min(next_full, deadline):
+                    result = snapshot(roots, destination)
+                    if result is not None:
+                        return result
+                    previous = current
+                    next_full = now + 900
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+                # A receipt can appear while a group is being aggregated. Retry from
+                # scratch and publish an explicit unreadable state for the interval.
+                atomic(destination / "comparison.json", {
+                    "observed_utc": time.strftime("%FT%TZ", time.gmtime()), "state": "unverified"})
+                print("UNVERIFIED", type(exc).__name__, flush=True)
+                previous = None
+                if time.monotonic() >= deadline:
+                    return 2
+            if time.monotonic() >= deadline:
+                return 1
+            time.sleep(min(60, max(0, deadline - time.monotonic())))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("primary", "browser", "retry", "destination"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("--hours", type=int, default=0, choices=range(0, 73), metavar="0..72")
+    args = parser.parse_args()
+    os.umask(0o077)
+    return follow([args.primary, args.browser, args.retry], args.destination, args.hours)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print("MONITOR_STOP", type(exc).__name__, file=sys.stderr)
+        raise SystemExit(2)

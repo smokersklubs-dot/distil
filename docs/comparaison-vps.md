@@ -89,3 +89,13 @@ python3 -B -m integrations.recheck.report "$PRIMARY" "$BROWSER" "$RETRY"
 ```
 
 Le rapport composite vérifie les anciens reçus, même ceux remplacés. Pour chaque modèle, il retient 75 situations hors navigateur de la campagne initiale, six situations Chromium et les trois nouveaux essais d’analyse de données. Le total reste de 252 situations distinctes. Si le dossier Chromium est absent ou vide, les 18 résultats correspondants manquent encore. Aucun ancien succès ne peut remplir une case V6 manquante. Les résultats d’origine et les nouveaux essais sont conservés séparément. Le code de sortie vaut 0 seulement pour 252 réussites automatisées, 1 si des cas manquent ou échouent et 2 si la vérification est impossible. La validation humaine demeure distincte.
+
+### Conserver un bilan privé pendant les calculs
+
+Depuis le code de reprise, monter les trois entrées en lecture seule et réserver un quatrième dossier privé de mode 0700 à la synthèse. Le suivi fonctionne sans accès réseau, poids ni service de modèle.
+
+```sh
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY" --hours 72
+```
+
+Le suivi actualise `$SUMMARY/comparison.json` à la détection d’un nouveau reçu, avec une vérification complète au moins toutes les quinze minutes. Une lecture impossible donne `unverified` jusqu’à une nouvelle vérification. Examiner la date UTC et l’état du fichier. Le suivi se termine dès que les 252 cas ont un verdict ou à l’expiration du délai. Sans `--hours`, la commande effectue un seul contrôle. Un bilan complet avec échecs reste distinct du statut de réussite.
