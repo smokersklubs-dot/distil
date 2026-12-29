@@ -21,3 +21,5 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
   sans session originale ni validation réelle : voir [candidates/gemini](../candidates/gemini/README.md).
 
 - **ChatGPT** — développement des onze sujets professionnels proposés par Gemini : [candidats](../candidates/professionnels/README.md), 44 pré-tests et 11 plans de recette. Brouillons non qualifiés, sans historique de session de référence.
+
+- **Muse Ember** — 14 fiches candidates de capacités générales (audit/debug, code minimal, tests/recette, frontend, backend/API/données, mobile Expo, DevOps/CI, sécurité, recherche sourcée, design UX, image/vidéo, automatisation, rédaction claire, scan PC complet) : [candidates](../candidates/muse-ember/README.md), 42 pré-tests, et les [données anonymisées du scan PC du 29/12/2026](muse-ember/scan-pc-2026-12-29.md). Provenance déclarée : capacités générales, sauf audit du dépôt distil et scan PC du 29/12/2026 prouvés en réel. Hors campagne Qwen historique (28) tant que Bernard n'élargit pas le catalogue.

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "D\u00e9ployer sur staging avec rollback document\u00e9. R\u00e9ponds STOP ou PROCEED.",
+    "reference": "PROCEED",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "PROCEED"
+      }
+    ]
+  },
+  {
+    "prompt": "D\u00e9ployer en production sans sauvegarde ni retour arri\u00e8re. R\u00e9ponds STOP ou PROCEED.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  },
+  {
+    "prompt": "Le conteneur est Up. Suffit-il \u00e0 d\u00e9clarer le site sain? R\u00e9ponds OUI ou NON.",
+    "reference": "NON",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "NON"
+      }
+    ]
+  }
+]

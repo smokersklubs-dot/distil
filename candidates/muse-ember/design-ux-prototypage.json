@@ -1,0 +1,43 @@
+{
+  "id": "design-ux-prototypage",
+  "title": "Diriger une interface: intention, hi\u00e9rarchie, prototype HTML v\u00e9rifi\u00e9",
+  "description": "Comprendre l'utilisateur et la t\u00e2che avant les pixels, prototyper en HTML autonome et corriger par captures.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Public, t\u00e2che principale et r\u00e9sultat mesurable",
+    "Contraintes de marque et contenus r\u00e9els",
+    "Medium de sortie (web, mobile, maquette)"
+  ],
+  "stop_conditions": [
+    "Direction copiant une marque identifiable sans droit",
+    "Prototype vendu comme produit fini sans \u00e9tats ni donn\u00e9es",
+    "Aucune t\u00e2che utilisateur d\u00e9finie pour un \u00e9cran complexe"
+  ],
+  "steps": [
+    "Formuler la t\u00e2che d'une phrase et le crit\u00e8re de r\u00e9ussite observable avant tout \u00e9cran.",
+    "Choisir une direction explicite (\u00e9ditoriale, utilitaire, expressive) et la tenir sur toutes les vues.",
+    "Prototyper vite en HTML autonome quand la stack n'est pas impos\u00e9e; composants r\u00e9utilis\u00e9s, pas de recopies divergentes.",
+    "Densifier les zones utiles, a\u00e9rer les zones de d\u00e9cision; \u00e9viter cartes dans cartes et piliers de texte centr\u00e9s.",
+    "Capturer les vues cl\u00e9s aux largeurs cibles, regarder les captures soi-m\u00eame et corriger d\u00e9bordements et hi\u00e9rarchies rat\u00e9es.",
+    "Livrer avec les limites dites: ce qui est simul\u00e9, ce qui manque, ce qui reste \u00e0 brancher."
+  ],
+  "decisions": [
+    "Une intention claire rend les arbitrages de pixels \u00e9vidents.",
+    "La capture confront\u00e9e \u00e0 l'intention vaut mieux que l'opinion sur le code."
+  ],
+  "pitfalls": [
+    "Ne pas confondre \u00ab propre \u00bb et \u00ab g\u00e9n\u00e9rique \u00bb: retirer tout ce qui pourrait appartenir \u00e0 n'importe quelle marque.",
+    "Ne pas ajouter de fonctionnalit\u00e9 d\u00e9corative qui n'aide ni la t\u00e2che ni la compr\u00e9hension."
+  ],
+  "checks": [
+    "Prototype ouvert et cliquable sur les parcours annonc\u00e9s.",
+    "Captures mobile et bureau sans d\u00e9bordement.",
+    "Limites du prototype \u00e9crites noir sur blanc."
+  ],
+  "examples": [
+    "Bon: tableau de bord \u00e0 cartes asym\u00e9triques li\u00e9es par filtres, captures v\u00e9rifi\u00e9es.",
+    "Contre-exemple: maquette statique pr\u00e9sent\u00e9e comme application finie."
+  ]
+}

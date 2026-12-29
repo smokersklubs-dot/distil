@@ -1,0 +1,50 @@
+{
+  "id": "scan-pc-inventaire",
+  "title": "Scanner un PC complet en lecture seule et produire un rapport actionnable",
+  "description": "Inventaire système, disques, dossiers volumineux, logiciels, démarrage et sécurité Defender d'un PC Windows, sans rien modifier ni lire de contenu personnel.",
+  "source": "Muse Ember (OpenCode) — session réelle du 2026-12-29 sur le PC de Bernard : scan complet exécuté en lecture seule, données anonymisées déposées dans contributions/muse-ember/scan-pc-2026-12-29.md",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Accord explicite pour un scan en lecture seule (aucune suppression)",
+    "Périmètre : disques fixes uniquement, jamais les lecteurs virtuels réseau/rclone en récursif",
+    "Options de sortie : résumé en conversation et/ou rapport écrit"
+  ],
+  "stop_conditions": [
+    "Suppression ou nettoyage demandé sans inventaire préalable relu par l'utilisateur",
+    "Lecture du contenu de fichiers personnels, mots de passe ou secrets pour « aller plus vite »",
+    "Scan récursif d'un lecteur virtuel ou réseau sans limite de durée"
+  ],
+  "steps": [
+    "Relever OS, build, CPU, cœurs, RAM, GPU et dernier démarrage via CIM (Win32_OperatingSystem, Win32_Processor, Win32_VideoController).",
+    "Mesurer chaque disque fixe : capacité, libre, santé physique (Get-PSDrive, Win32_LogicalDisk, Get-PhysicalDisk) ; signaler critique sous 5 % libre et tendu sous 10 %.",
+    "Mesurer en récursif les dossiers utilisateur clés (Desktop, Documents, Downloads, Pictures, Videos, Music, Temp) : nombre de fichiers ET taille ; un nombre de fichiers à six chiffres indique des node_modules ou caches accumulés.",
+    "Lister les programmes installés via les clés Uninstall des trois ruches, dédupliqués par nom ; rapporter le compte et les catégories, pas la liste complète dans un dépôt partagé.",
+    "Lister les entrées de démarrage (Win32_StartupCommand) et compter ; regrouper par type (navigateur, services IA locaux, torrent, messageries…) avant de proposer des coupes.",
+    "Sécurité : Get-MpComputerStatus (temps réel, signatures, tamper-proof), historique Get-MpThreatDetection, profils pare-feu (Get-NetFirewallProfile) et derniers correctifs (Get-HotFix).",
+    "Lancer un Quick Scan Defender (Start-MpScan -ScanType QuickScan), attendre sa fin réelle, puis revérifier qu'aucune détection n'est postérieure au début du scan ; trier les dates par valeur, jamais par comparaison de chaînes localisées.",
+    "Écrire le rapport avec les seuils et les actions proposées chiffrées, et distinguer résultat du scan, historique ancien et hypothèses ; ne rien supprimer sans OK explicite séparé."
+  ],
+  "decisions": [
+    "Lecture seule par défaut : un inventaire ne doit jamais devenir un nettoyage par accident.",
+    "Compter les fichiers en plus des gigaoctets : 600 000 petits fichiers posent un problème différent d'un gros fichier.",
+    "Exclure les lecteurs virtuels (rclone/FUSE) du récursif : le scan peut durer des heures et ne mesure rien de local."
+  ],
+  "pitfalls": [
+    "Comparer des dates Defender en chaînes échoue selon la culture (JJ/MM contre MM/JJ) : trier les objets DateTime, pas le texte affiché.",
+    "ThreatName est souvent vide dans Get-MpThreatDetection : travailler sur ThreatID et Resources, et dire les noms de fichiers tels qu'ils sont déjà journalisés par Defender.",
+    "Videos/Downloads peuvent être des liens symboliques vers un autre disque : la mesure récursive peut compter le même arbre deux fois ou partir sur le mauvais disque.",
+    "Un scan de dossiers pendant un Quick Scan Defender en parallèle rend les deux très lents : lancer le scan antivirus après l'inventaire disque, ou accepter le délai et le dire.",
+    "Ne pas recopier dans un dépôt partagé noms d'utilisateur, chemins personnels complets, liste exhaustive des logiciels ou processus : agréger et anonymiser."
+  ],
+  "checks": [
+    "Chaque disque fixe a un libre chiffré et un jugement (OK, tendu, critique) fondé sur un seuil écrit.",
+    "Tailles et nombres de fichiers proviennent d'un Measure-Object récursif réel, pas d'une estimation visuelle.",
+    "Heure de début et de fin du Quick Scan relevées dans Get-MpComputerStatus ; dernière détection comparée à l'heure de début.",
+    "Rapport final relu : aucun secret, aucun contenu de fichier personnel, aucune suppression effectuée sans demande séparée."
+  ],
+  "examples": [
+    "Bon : disque à 4,3 Go libres sur 1863 Go signalé critique (<1 %), Temp 16 Go/252 792 fichiers proposé en premier nettoyage, scan Defender 16:43→16:53 sans nouvelle détection.",
+    "Contre-exemple : annoncer « PC propre » depuis le seul statut temps réel sans lancer de scan ni lire l'historique des détections."
+  ]
+}

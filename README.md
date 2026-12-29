@@ -65,3 +65,5 @@ déploiement Ollobu réel n'est affirmé par ce moteur seul.
 - [44 pré-tests et plans métier](evaluations/professionnels/README.md)
 
 Le catalogue importable totalise maintenant 28 candidats (13 historiques, 4 Gemini, 11 ChatGPT). Aucun essai Qwen réel ni approbation automatique revendiqués.
+
+- [14 candidats Muse Ember](candidates/muse-ember/README.md) (audit/debug, code, tests, frontend, backend, mobile, DevOps, sécurité, recherche, design, image/vidéo, automatisation, rédaction, scan PC) : importables mais **hors campagne Qwen 28** tant que l'élargissement du catalogue n'est pas décidé.

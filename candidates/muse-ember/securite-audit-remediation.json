@@ -1,0 +1,43 @@
+{
+  "id": "securite-audit-remediation",
+  "title": "Auditer la s\u00e9curit\u00e9 d'un projet et rem\u00e9dier sans casser",
+  "description": "Revue OWASP et d\u00e9pendances, secrets expos\u00e9s, surfaces d'attaque, correctifs prioris\u00e9s et rev\u00e9rifi\u00e9s.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Code et configuration du p\u00e9rim\u00e8tre autoris\u00e9",
+    "Mod\u00e8le de menace minimal: actifs, acteurs, acc\u00e8s",
+    "Historique git si recherche de secrets demand\u00e9e"
+  ],
+  "stop_conditions": [
+    "P\u00e9rim\u00e8tre incluant des syst\u00e8mes tiers non autoris\u00e9s",
+    "Secret r\u00e9el d\u00e9couvert: publication ou rotation impossible",
+    "Correctif destructif sans filet"
+  ],
+  "steps": [
+    "Cartographier les surfaces: entr\u00e9es utilisateur, API, uploads, acc\u00e8s base, panneaux d'administration.",
+    "Chercher secrets dans le code, les configurations et l'historique git; ne jamais recopier une valeur trouv\u00e9e dans un rapport.",
+    "Auditer les d\u00e9pendances connues vuln\u00e9rables et les versions abandonn\u00e9es avant les exotismes.",
+    "V\u00e9rifier: injection, autorisations c\u00f4t\u00e9 serveur, CORS, en-t\u00eates, validation d'upload, journalisation sans secrets.",
+    "Prioriser par exploitabilit\u00e9 r\u00e9elle et exposition, corriger, puis rejouer le test qui prouve la faille et sa fermeture.",
+    "Si un secret a fuit\u00e9: le signaler, recommander rotation et nettoyage d'historique, ne pas le publier."
+  ],
+  "decisions": [
+    "L'exploitabilit\u00e9 d\u00e9montr\u00e9e prime sur la liste th\u00e9orique de menaces.",
+    "Un secret dans l'historique reste compromis m\u00eame supprim\u00e9 du dernier commit."
+  ],
+  "pitfalls": [
+    "Ne pas tester d'attaque contre un syst\u00e8me sans autorisation explicite du p\u00e9rim\u00e8tre.",
+    "Ne pas masquer un bouton comme correctif d'autorisation."
+  ],
+  "checks": [
+    "Chaque faille affirm\u00e9e reli\u00e9e \u00e0 un test reproductible avant/apr\u00e8s.",
+    "Aucune valeur de secret dans le livrable.",
+    "Dette accept\u00e9e explicite et dat\u00e9e."
+  ],
+  "examples": [
+    "Bon: injection prouv\u00e9e par requ\u00eate de test, ferm\u00e9e par param\u00e9trage, retest\u00e9e.",
+    "Contre-exemple: page de recommandations OWASP sans aucun test."
+  ]
+}

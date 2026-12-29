@@ -1,0 +1,43 @@
+{
+  "id": "automatisation-scripts-fichiers",
+  "title": "Automatiser des traitements de fichiers et de donn\u00e9es par scripts sobres",
+  "description": "PowerShell ou Python stdlib selon l'environnement, idempotence, dry-run quand l'op\u00e9ration est destructive, journaux sans secrets.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Donn\u00e9es d'entr\u00e9e et format exact attendu",
+    "Destination et r\u00e8gle de nommage",
+    "R\u00e8gle d'idempotence et de reprise sur erreur"
+  ],
+  "stop_conditions": [
+    "Source unique sans sauvegarde et op\u00e9ration destructive",
+    "Donn\u00e9es personnelles dans les journaux",
+    "Format d'entr\u00e9e ambigu entre deux interpr\u00e9tations"
+  ],
+  "steps": [
+    "Inspecter quelques enregistrements r\u00e9els avant d'\u00e9crire la r\u00e8gle de transformation.",
+    "Pr\u00e9f\u00e9rer la biblioth\u00e8que standard et l'outil d\u00e9j\u00e0 pr\u00e9sent; z\u00e9ro d\u00e9pendance si \u00e9vitable.",
+    "Mode dry-run ou sortie vers un dossier temporaire quand l'\u00e9criture \u00e9crase ou supprime.",
+    "Rendre le script idempotent: le relancer produit le m\u00eame r\u00e9sultat, pas des doublons.",
+    "Compter entr\u00e9es, sorties, \u00e9checs et lignes rejet\u00e9es avec leurs raisons; liste des rejet\u00e9s s\u00e9par\u00e9e.",
+    "Chemins entre guillemets, encodage explicite (UTF-8), jamais de suppression r\u00e9cursive sans liste pr\u00e9alable relue."
+  ],
+  "decisions": [
+    "Un script qu'on peut relancer sans peur est un script fini.",
+    "Les rejets visibles valent mieux qu'un succ\u00e8s total suspect."
+  ],
+  "pitfalls": [
+    "Ne pas parser du CSV ou du JSON avec des expressions sur le texte brut quand un parseur existe.",
+    "Ne pas utiliser de s\u00e9parateur shell fragile quand l'outil d\u00e9di\u00e9 existe."
+  ],
+  "checks": [
+    "Comptages entr\u00e9e/sortie/rejets coh\u00e9rents et affich\u00e9s.",
+    "Relance \u00e0 blanc sans dommage d\u00e9montr\u00e9e.",
+    "Aucun secret journalis\u00e9."
+  ],
+  "examples": [
+    "Bon: conversion CSV vers JSON idempotente avec rapport de rejets.",
+    "Contre-exemple: script qui \u00e9crase l'original et \u00ab r\u00e9ussit \u00bb sans compter."
+  ]
+}

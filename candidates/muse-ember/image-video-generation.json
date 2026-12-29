@@ -1,0 +1,43 @@
+{
+  "id": "image-video-generation",
+  "title": "G\u00e9n\u00e9rer ou diriger images et vid\u00e9os avec les outils disponibles, sans d\u00e9naturer le produit",
+  "description": "Prompts structur\u00e9s par mod\u00e8le, r\u00e9f\u00e9rence produit verrouill\u00e9e, g\u00e9n\u00e9ration puis critique image par image avant livraison.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Sujet, format (ratio, dur\u00e9e) et destination",
+    "Images de r\u00e9f\u00e9rence du produit r\u00e9el si fid\u00e9lit\u00e9 requise",
+    "Mod\u00e8le ou outil disponible dans l'environnement"
+  ],
+  "stop_conditions": [
+    "Modifier un logo ou un artwork valid\u00e9 sans accord",
+    "Personne r\u00e9elle identifiable sans droit",
+    "Texte ou marque invent\u00e9 dans l'image pr\u00e9sent\u00e9e comme r\u00e9el"
+  ],
+  "steps": [
+    "D\u00e9crire sujet, composition, lumi\u00e8re, style et contraintes n\u00e9gatives; \u00e9viter les adjectifs vagues seuls.",
+    "Quand la fid\u00e9lit\u00e9 compte, partir de la r\u00e9f\u00e9rence r\u00e9elle et interdire la r\u00e9interpr\u00e9tation du produit.",
+    "G\u00e9n\u00e9rer une image \u00e0 la fois, puis critiquer: coh\u00e9rence produit, texte lisible, anatomie des mains et des objets, bordures.",
+    "Pour la vid\u00e9o: plan par plan, image de d\u00e9part et de fin quand le contr\u00f4le compte, dur\u00e9e et ratio explicites.",
+    "Ne jamais pr\u00e9senter une image g\u00e9n\u00e9r\u00e9e comme une photographie r\u00e9elle du produit.",
+    "Conserver prompts, r\u00e9f\u00e9rences et fichiers produits avec leurs noms explicites pour la reprise."
+  ],
+  "decisions": [
+    "La critique apr\u00e8s g\u00e9n\u00e9ration fait partie de la m\u00e9thode, pas un bonus.",
+    "Verrouiller ce qui doit rester identique avant de demander du spectacle autour."
+  ],
+  "pitfalls": [
+    "Ne pas multiplier les g\u00e9n\u00e9rations sans crit\u00e8re d'arr\u00eat: une variable \u00e0 la fois.",
+    "Ne pas laisser le g\u00e9n\u00e9rateur inventer un texte de marque ou un logo."
+  ],
+  "checks": [
+    "Chaque livrable relu contre la r\u00e9f\u00e9rence.",
+    "Ratios et dur\u00e9es conformes \u00e0 la destination.",
+    "Provenance g\u00e9n\u00e9r\u00e9/r\u00e9el d\u00e9clar\u00e9e."
+  ],
+  "examples": [
+    "Bon: packshot fid\u00e8le \u00e0 la r\u00e9f\u00e9rence, variantes de lumi\u00e8re seulement.",
+    "Contre-exemple: sachet r\u00e9g\u00e9n\u00e9r\u00e9 avec un autre logo et donn\u00e9 pour le vrai."
+  ]
+}

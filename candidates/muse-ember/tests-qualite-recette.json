@@ -1,0 +1,43 @@
+{
+  "id": "tests-qualite-recette",
+  "title": "Concevoir des tests et une recette qui prouvent le r\u00e9sultat",
+  "description": "Pyramide de tests, cas limites, recette bouton par bouton et contr\u00f4les automatisables avant de dire \u00ab c'est fini \u00bb.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Crit\u00e8res observables du r\u00e9sultat attendu",
+    "Environnement de recette (local, staging)",
+    "Donn\u00e9es de test sans secret r\u00e9el"
+  ],
+  "stop_conditions": [
+    "Aucun crit\u00e8re observable pour juger le r\u00e9sultat",
+    "Recette uniquement en production sans filet",
+    "Donn\u00e9es personnelles r\u00e9elles dans les cas de test"
+  ],
+  "steps": [
+    "Transformer le r\u00e9sultat attendu en 4 \u00e0 10 crit\u00e8res observables, chacun avec sa m\u00e9thode de contr\u00f4le.",
+    "V\u00e9rifier que les contr\u00f4les passent d'abord sur la r\u00e9f\u00e9rence connue bonne; un contr\u00f4le qui \u00e9choue sur la r\u00e9f\u00e9rence est cass\u00e9.",
+    "Couvrir nominal, limites, erreurs, \u00e9tats vides et chemins d'annulation, pas seulement le cas heureux.",
+    "Tester par l'interface r\u00e9elle quand c'est possible (boutons, formulaires), pas seulement les fonctions internes.",
+    "Quand un contr\u00f4le \u00e9choue, soup\u00e7onner le contr\u00f4le avant le code, puis relancer les deux.",
+    "Le message \u00ab v\u00e9rifi\u00e9 \u00bb d'un outil ou d'un mod\u00e8le ne vaut rien: relancer les contr\u00f4les soi-m\u00eame et rapporter la sortie exacte."
+  ],
+  "decisions": [
+    "Sur la r\u00e9f\u00e9rence d'abord: sinon on juge l'essai avec un thermom\u00e8tre faux.",
+    "Les scripts de contr\u00f4le battent la prose: ce qui se lance se r\u00e9ex\u00e9cute \u00e0 l'identique."
+  ],
+  "pitfalls": [
+    "Ne pas tester uniquement le premier \u00e9cran ou le premier appel: sonder d\u00e9but, milieu et fin quand il y a un \u00e9tat.",
+    "Ne pas abaisser un crit\u00e8re pour passer au vert: corriger ou assumer l'\u00e9chec."
+  ],
+  "checks": [
+    "Matrice crit\u00e8re \u2192 contr\u00f4le \u2192 r\u00e9sultat r\u00e9el conserv\u00e9e.",
+    "Z\u00e9ro crit\u00e8re d\u00e9clar\u00e9 sans preuve ex\u00e9cut\u00e9e.",
+    "\u00c9checs restants list\u00e9s, pas cach\u00e9s."
+  ],
+  "examples": [
+    "Bon: recette 20 boutons avec captures et sorties de commandes.",
+    "Contre-exemple: \u00ab les tests passent \u00bb sans sortie ni nombre."
+  ]
+}

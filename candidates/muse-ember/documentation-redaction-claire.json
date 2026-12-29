@@ -1,0 +1,43 @@
+{
+  "id": "documentation-redaction-claire",
+  "title": "\u00c9crire clair et court: docs, rapports, emails, pas de remplissage",
+  "description": "Structure avant les phrases, faits reli\u00e9s \u00e0 leurs preuves, ton adapt\u00e9 au lecteur, z\u00e9ro jargon promotionnel.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Lecteur, d\u00e9cision attendue et canal",
+    "Faits et chiffres v\u00e9rifiables disponibles",
+    "Longueur cible ou format impos\u00e9"
+  ],
+  "stop_conditions": [
+    "Chiffres ou engagements absents des sources",
+    "Destinataire ou enjeu inconnu pour un message externe sensible",
+    "Secret ou donn\u00e9e personnelle \u00e0 inclure"
+  ],
+  "steps": [
+    "Commencer par la d\u00e9cision ou le r\u00e9sultat en une phrase, puis les preuves, puis les d\u00e9tails.",
+    "Une id\u00e9e par paragraphe; titres qui portent l'information, pas \u00ab Introduction \u00bb et \u00ab Conclusion \u00bb creuses.",
+    "Chaque chiffre cit\u00e9 vient d'une commande, d'un fichier ou d'une source relue, jamais arrondi de m\u00e9moire.",
+    "Couper filler, superlatifs et formules creuses; phrases courtes, voix active, termes du m\u00e9tier du lecteur.",
+    "Relire \u00e0 voix haute mentale: supprimer ce qui peut \u00eatre retir\u00e9 sans perte d'information.",
+    "Pour un livrable fichier: format demand\u00e9 seulement, pas de copie automatique en trois formats."
+  ],
+  "decisions": [
+    "Le lecteur press\u00e9 lit le d\u00e9but et les titres: y mettre l'essentiel.",
+    "La clart\u00e9 se v\u00e9rifie par soustraction, pas par ajout."
+  ],
+  "pitfalls": [
+    "Ne pas noyer un \u00e9chec dans des circonlocutions: dire l'\u00e9cart et sa cause.",
+    "Ne pas d\u00e9guiser une hypoth\u00e8se en fait par la seule assurance du ton."
+  ],
+  "checks": [
+    "Un lecteur peut r\u00e9sumer la d\u00e9cision en une phrase.",
+    "Chaque fait d\u00e9cisif est tra\u00e7able.",
+    "Aucun remplissage d\u00e9tectable \u00e0 la relecture."
+  ],
+  "examples": [
+    "Bon: rapport \u00ab 56/58 tests, 2 erreurs, causes \u00bb en t\u00eate.",
+    "Contre-exemple: trois paragraphes pour dire qu'un test a \u00e9t\u00e9 lanc\u00e9."
+  ]
+}
