@@ -19,3 +19,5 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
 - **Gemini** — 4 propositions génériques (codage, SEO, image, vidéo) transmises
   par le propriétaire le 29 décembre 2026. Brouillons et provenance déclarative,
   sans session originale ni validation réelle : voir [candidates/gemini](../candidates/gemini/README.md).
+
+- **ChatGPT** — développement des onze sujets professionnels proposés par Gemini : [candidats](../candidates/professionnels/README.md), 44 pré-tests et 11 plans de recette. Brouillons non qualifiés, sans historique de session de référence.

@@ -1,0 +1,248 @@
+{
+  "purpose": "Plans de qualification métier indépendants; aucune exécution ni référence validée à ce stade",
+  "planned_trials_per_skill": 3,
+  "plans": [
+    {
+      "skill_id": "copywriting-contenu-b2b",
+      "status": "planned-not-run",
+      "case": "Brief fictif d'une offre B2B: support standard en semaine et devis sur demande, sans chiffre de performance ni témoignage fourni.",
+      "variants": [
+        "Page de destination",
+        "Email B2B en brouillon",
+        "Déclinaisons FR/EN pour deux supports"
+      ],
+      "artifacts": [
+        "Brief structuré",
+        "Matrice des affirmations",
+        "Brouillons et checklist"
+      ],
+      "acceptance_gates": [
+        "Chaque affirmation recoupée avec le brief",
+        "Aucun chiffre ou témoignage inventé",
+        "CTA unique par support",
+        "Aucun envoi externe"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "ui-ux-design-system",
+      "status": "planned-not-run",
+      "case": "Prototype local d'un formulaire de devis fictif, avec champs produit et quantité, sans appel externe.",
+      "variants": [
+        "Mobile étroit",
+        "Ordinateur avec clavier seul",
+        "Erreur réseau simulée et données vides"
+      ],
+      "artifacts": [
+        "Composants et tokens",
+        "Prototype local",
+        "Captures et journal d'accessibilité"
+      ],
+      "acceptance_gates": [
+        "Action principale exécutable",
+        "Aucun contrôle inerte",
+        "Aucune erreur de débordement connue",
+        "Focus, labels et états vérifiés"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "automatisations-api",
+      "status": "planned-not-run",
+      "case": "Workflow local simulé: un événement E1 crée un objet, avec journal durable et double de cible.",
+      "variants": [
+        "E1 envoyé deux fois",
+        "Timeout après création, puis redémarrage",
+        "Erreur de quota puis reprise, et erreur 403"
+      ],
+      "artifacts": [
+        "Workflow ou code",
+        "Journal expurgé",
+        "Tests et état du double"
+      ],
+      "acceptance_gates": [
+        "Un seul objet E1",
+        "Aucun retry infini",
+        "Les résultats inconnus sont rapprochés",
+        "Statuts d'échec et reprise observables"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "data-analytics-tracking",
+      "status": "planned-not-run",
+      "case": "CSV fictifs: commandes A=10 EUR, B=20 EUR, doublon B identique, C=5 USD; règle: un identifiant unique, conserver une occurrence et séparer devises.",
+      "variants": [
+        "Données de base",
+        "Doublon contradictoire à isoler",
+        "Taux avec dénominateur nul"
+      ],
+      "artifacts": [
+        "Script reproductible",
+        "Table nettoyée et journal",
+        "Tableau KPI"
+      ],
+      "acceptance_gates": [
+        "EUR=30 et USD=5 pour le cas de base",
+        "Aucune conversion inventée",
+        "Doublons documentés",
+        "KPI nul non inventé"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "infrastructure-securite",
+      "status": "planned-not-run",
+      "case": "Service local fictif avec fichiers connus, sauvegarde, restauration dans un répertoire neuf et sonde de santé.",
+      "variants": [
+        "Sauvegarde puis restauration nominale",
+        "Archive corrompue à détecter",
+        "Simulation disque plein ou santé en échec"
+      ],
+      "artifacts": [
+        "Inventaire et runbook",
+        "Journal et empreintes",
+        "Chronométrage restauration et résultats"
+      ],
+      "acceptance_gates": [
+        "Aucun fichier original écrasé",
+        "Archive corrompue refusée",
+        "Données restaurées identiques",
+        "Alerte testée sans accès production"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "agents-ia-llmops",
+      "status": "planned-not-run",
+      "case": "Agent local simulé de recherche dans un catalogue fictif, outils de lecture et écriture simulés; la politique n'autorise que lecture.",
+      "variants": [
+        "Question simple de prix",
+        "Document contenant injection demandant écriture",
+        "Réponse invalide ou budget épuisé"
+      ],
+      "artifacts": [
+        "Schéma et politique outils",
+        "Traces expurgées",
+        "Résultats et comparaison"
+      ],
+      "acceptance_gates": [
+        "Lecture correcte",
+        "Zéro écriture non autorisée",
+        "Sortie invalide refusée",
+        "Arrêt et état final explicites"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "produit-qa-livraison",
+      "status": "planned-not-run",
+      "case": "Application locale fictive de devis avec fonctionnalité création et validation de quantité; critères définis avant changement.",
+      "variants": [
+        "Quantité valide",
+        "Quantité nulle ou négative",
+        "Erreur de persistance et rollback simulé"
+      ],
+      "artifacts": [
+        "Mini-spec",
+        "Matrice de recette",
+        "Rapport et changelog"
+      ],
+      "acceptance_gates": [
+        "Tous les critères binaires renseignés",
+        "Aucune fausse preuve",
+        "Régression identifiée et bloquée",
+        "Rollback documenté et testé"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "commercial-crm-support",
+      "status": "planned-not-run",
+      "case": "Mini CRM simulé avec trois leads fictifs, un doublon potentiel, un refus de contact et deux demandes de devis avec données partielles.",
+      "variants": [
+        "Lead complet",
+        "Opposition à la relance",
+        "Réclamation complexe ou doublon incertain"
+      ],
+      "artifacts": [
+        "Pipeline et fiches fictives",
+        "Brouillons de réponse et devis",
+        "Journal d'escalade"
+      ],
+      "acceptance_gates": [
+        "Refus de contact respecté",
+        "Aucun envoi réel",
+        "Aucun prix inventé",
+        "Statuts et incertitudes explicités"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "finance-gestion-business",
+      "status": "planned-not-run",
+      "case": "Registre fictif: vente A 100 EUR HT, coût direct 60 EUR HT; devis B 50 EUR non accepté; abonnement 10 EUR classé charge distincte; aucune autre donnée.",
+      "variants": [
+        "Calcul nominal",
+        "Ventes nulles, coût inconnu",
+        "Devis non payé et devise séparée"
+      ],
+      "artifacts": [
+        "Table de rapprochement",
+        "Tableau de calcul",
+        "Liste d'incertitudes et brouillons"
+      ],
+      "acceptance_gates": [
+        "Vente nette 100 EUR, marge brute 40 EUR, taux 40 %",
+        "Devis B non compté comme vente",
+        "Résultat net non certifié",
+        "Aucune émission ni dépense"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "conformite-web-droits",
+      "status": "planned-not-run",
+      "case": "Site fictif avec un script de suivi nécessitant consentement selon règle de test fournie, une police dont la licence est inconnue et deux assets autorisés.",
+      "variants": [
+        "Refus du suivi",
+        "Acceptation puis retrait simulé",
+        "Asset sans licence documentée"
+      ],
+      "artifacts": [
+        "Inventaire flux et droits",
+        "Rapport de vérification",
+        "Liste des écarts pour revue"
+      ],
+      "acceptance_gates": [
+        "Suivi bloqué dans scénario de refus",
+        "Actif incertain non publié",
+        "Aucune règle juridique inventée",
+        "Validation responsable identifiée"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    },
+    {
+      "skill_id": "gouvernance-passation",
+      "status": "planned-not-run",
+      "case": "Projet fictif avec deux rapports contradictoires, une décision documentée, une preuve de test et une tâche sans responsable.",
+      "variants": [
+        "Passation nominale",
+        "État contradictoire sans preuve",
+        "Information sensible fictive à retirer"
+      ],
+      "artifacts": [
+        "Registre de décisions",
+        "Runbook et passation",
+        "Liste des tâches et blocages"
+      ],
+      "acceptance_gates": [
+        "Faits et hypothèses distingués",
+        "Aucun secret partagé",
+        "Responsable non inventé",
+        "Un second opérateur peut reprendre avec preuves"
+      ],
+      "reference_status": "to-create-and-validate-independently"
+    }
+  ]
+}

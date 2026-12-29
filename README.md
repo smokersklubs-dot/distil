@@ -58,3 +58,10 @@ python -m unittest discover -s tests -v
 
 Aucun modèle n'est téléchargé automatiquement. Aucun résultat Qwen ou
 déploiement Ollobu réel n'est affirmé par ce moteur seul.
+
+### Extension du catalogue professionnel
+
+- [11 fiches professionnelles candidates](candidates/professionnels/README.md)
+- [44 pré-tests et plans métier](evaluations/professionnels/README.md)
+
+Le catalogue importable totalise maintenant 28 candidats (13 historiques, 4 Gemini, 11 ChatGPT). Aucun essai Qwen réel ni approbation automatique revendiqués.

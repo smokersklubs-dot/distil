@@ -1,0 +1,49 @@
+{
+  "id": "copywriting-contenu-b2b",
+  "title": "Créer un contenu B2B utile et vérifiable",
+  "description": "Éditorial, pages de conversion, emails professionnels en brouillon et réutilisation multicanal. Complète fiche 6; pas de publication automatique.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Audience et intention, offre, canal, langue, ton, CTA",
+    "Faits vérifiés, preuves autorisées, limites de l'offre, charte",
+    "Contraintes de longueur et personnes responsables des validations"
+  ],
+  "stop_conditions": [
+    "Promesse commerciale non vérifiée ou témoignage sans source",
+    "Envoi, publication, achat publicitaire ou utilisation d'une liste de contacts sans accord",
+    "Droits de citation ou données privées incertains"
+  ],
+  "steps": [
+    "Établir un brief: cible, problème, obstacle, bénéfice réellement démontré, objectif et CTA unique.",
+    "Créer une matrice affirmation / preuve / statut; retirer ou qualifier les affirmations non prouvées.",
+    "Choisir le format: landing page (besoin, solution, preuves, offre, CTA), séquence de messages ou article répondant à une intention.",
+    "Rédiger avec vocabulaire concret et bénéfices spécifiques; éviter superlatifs gratuits et fausse urgence.",
+    "Prévoir variantes par langue et canal; traduire le sens, ne pas inventer d'arguments ni copier mécaniquement.",
+    "Relire exactitude, orthographe, cohérence des prix, lisibilité, CTA, droits des images et citations.",
+    "Préparer brouillon final et variantes avec origine des affirmations; ne rien envoyer sans permission.",
+    "Après publication autorisée seulement, comparer indicateurs et conversions avec référence datée; éviter conclusions hâtives."
+  ],
+  "decisions": [
+    "Une promesse démontrée vaut mieux qu'un superlatif.",
+    "Un CTA principal clarifie la lecture.",
+    "Séparer rédaction et autorisation d'envoi."
+  ],
+  "pitfalls": [
+    "Preuve absente: supprimer la promesse ou la remplacer par une formulation conditionnelle.",
+    "Email trop dense: un sujet et une action claire.",
+    "Réutilisation identique: adapter l'angle et le format au canal.",
+    "Faux avis: ne jamais fabriquer de témoignage."
+  ],
+  "checks": [
+    "Brief et CTA visibles, cohérents avec objectif.",
+    "Toutes les affirmations spécifiques ont une preuve ou qualification explicite.",
+    "Brouillons distincts, aucune action externe non autorisée, données personnelles absentes.",
+    "Version et provenance archivées; contrôle humain des traductions critiques."
+  ],
+  "examples": [
+    "Bon: décrire un service avec données vérifiables et CTA demander un devis.",
+    "Contre-exemple: promettre une livraison garantie ou un gain chiffré sans preuve."
+  ]
+}

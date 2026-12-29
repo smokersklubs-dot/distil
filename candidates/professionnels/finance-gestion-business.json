@@ -1,0 +1,49 @@
+{
+  "id": "finance-gestion-business",
+  "title": "Suivre la gestion commerciale et les coûts",
+  "description": "Organisation des devis, factures, marges, abonnements et pièces de préparation comptable. Pas de conseil fiscal, juridique, d'investissement ni action bancaire.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Montants, devises, dates, catégories et pièces justificatives autorisées",
+    "Définitions: chiffre d'affaires, coût direct, marge brute, charges et période",
+    "Règles de facturation validées par un professionnel selon juridiction"
+  ],
+  "stop_conditions": [
+    "Facture ou déclaration réelle avec exigence légale non confirmée",
+    "Paiement, prélèvement, résiliation, achat ou transfert non autorisé",
+    "Montant, devise, taxe ou coût manquant empêchant un calcul fiable"
+  ],
+  "steps": [
+    "Inventorier devis, commandes, factures, coûts et abonnements sur période définie, avec identifiants de référence anonymes.",
+    "Séparer prévision, devis, facture émise et encaissement; éviter double comptage.",
+    "Normaliser unités, devise, HT/TTC selon données et règle validée. Ne pas convertir sans taux daté, documenter arrondis.",
+    "Calculer marge brute = ventes nettes comparables - coûts directs; taux = marge brute / ventes nettes si non nulles; distinguer bénéfice net non calculable sans charges.",
+    "Rapprocher pièces avec états; isoler incohérences, doublons, impayés et écarts sans les effacer.",
+    "Établir inventaire abonnements et coûts IA: renouvellement, unité, budget, consommation, statut; signaler dépassement sans résilier.",
+    "Préparer brouillons devis/factures et dossiers pour professionnel; valider règles de taxe, numérotation et mentions avant émission.",
+    "Livrer tableau avec hypothèses, métadonnées, pièces référencées et anomalies; vérifier calculs indépendamment."
+  ],
+  "decisions": [
+    "Marge brute et résultat net sont distincts: ne pas les confondre.",
+    "Un devis n'est pas un encaissement.",
+    "Toute règle comptable ou fiscale dépendant du pays nécessite vérification professionnelle."
+  ],
+  "pitfalls": [
+    "Confondre HT et TTC: comparer sur base cohérente.",
+    "Ventes nulles: taux de marge non applicable.",
+    "Devises mixtes: séparer ou taux explicitement fourni.",
+    "Coût absent: ne pas conclure sur bénéfice."
+  ],
+  "checks": [
+    "Totaux recalculables et rapprochés, devises et bases comparables documentées.",
+    "Coûts, marge et résultat net distingués; inconnues identifiées.",
+    "Pièces et doublons contrôlés, aucune action financière non autorisée.",
+    "Document de préparation non présenté comme certification comptable."
+  ],
+  "examples": [
+    "Bon: ventes nettes fictives de 100 EUR et coûts directs 60 EUR donnent marge brute 40 EUR et taux 40 % selon définition.",
+    "Contre-exemple: déclarer bénéfice net de 40 EUR sans connaître les autres charges."
+  ]
+}

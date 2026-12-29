@@ -1,0 +1,49 @@
+{
+  "id": "commercial-crm-support",
+  "title": "Qualifier les leads et traiter le support proprement",
+  "description": "Gestion commerciale B2B, suivi CRM, brouillons de relance et support; complète fiches 6 et 8.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Offre vérifiée, type de client, critères de qualification",
+    "Canaux autorisés, règles de contact et statuts CRM",
+    "Informations métier minimales et politique d'escalade"
+  ],
+  "stop_conditions": [
+    "Contact sans base ou autorisation applicable, opposition ou désinscription",
+    "Prix, délai ou engagement non confirmés",
+    "Réclamation sensible, accès client ou opération financière non autorisés"
+  ],
+  "steps": [
+    "Définir pipeline avec statuts et critères d'entrée/sortie (nouveau, qualifié, devis, décision, gagné/perdu); éviter statuts ambigus.",
+    "Recueillir besoin, volume, délai, destination, budget si pertinent; distinguer inconnu et renseigné.",
+    "Dédupliquer par identifiants autorisés et vérifier propriétaire; éviter fusion automatique de personnes différentes.",
+    "Préparer devis et réponses à partir de tarifs et conditions validés; expliciter unknowns, ne pas inventer.",
+    "Créer prochaine action datée et brouillon de relance utile, raisonnable et respectueuse des préférences; aucune diffusion sans autorisation.",
+    "Trier support par impact et urgence, reproduire si possible, envoyer vers responsable si hors capacité.",
+    "Documenter échanges et décisions, changements de statut, pièces jointes autorisées et refus de contact.",
+    "Mesurer conversion par cohorte, délai de réponse et tickets non résolus; vérifier comptages et confidentialité."
+  ],
+  "decisions": [
+    "Un lead n'est qualifié que selon critères observables.",
+    "Une opposition au contact prime sur les objectifs commerciaux.",
+    "Le devis est un engagement potentiel: vérifier source et validation."
+  ],
+  "pitfalls": [
+    "Doublon suspect: vérifier avant fusion.",
+    "Délai inconnu: indiquer à confirmer plutôt que promettre.",
+    "Contact désinscrit: bloquer relance.",
+    "Ticket sensible: ne pas exposer données, escalader."
+  ],
+  "checks": [
+    "Pipeline cohérent, statut motivé et prochaine action ou clôture.",
+    "Devis et réponses basés sur conditions vérifiées; aucune promesse inventée.",
+    "Doublons et désinscription contrôlés; aucun contact externe non autorisé.",
+    "Tickets avec preuve et état, escalades traçables."
+  ],
+  "examples": [
+    "Bon: demander dimensions, quantité et délai avant chiffrage d'emballage.",
+    "Contre-exemple: relancer une personne désinscrite ou inventer un prix usine."
+  ]
+}

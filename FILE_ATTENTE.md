@@ -13,7 +13,7 @@ restent intactes. Ordre conseillé : codage, SEO, image, vidéo.
 Les pré-tests textuels ne remplacent ni trois essais réels en environnement
 isolé ni la décision du propriétaire.
 
-### Autres sujets professionnels proposés (à rédiger et qualifier)
+### Autres sujets professionnels — 11 fiches rédigées, à qualifier
 
 - Copywriting et contenu : brief, page d'atterrissage, preuve, CTA, séquences B2B.
 - UI/UX et design system : hiérarchie, mobile, états, contraste, clavier, composants.
@@ -26,3 +26,5 @@ isolé ni la décision du propriétaire.
 - Finance et gestion : devis, marges, abonnements, coûts API, préparation comptable.
 - Conformité web et droits : mentions, consentement, confidentialité et licences; validation juridique si nécessaire.
 - Gouvernance et passation : décisions datées, runbooks, conventions, transfert de contexte.
+
+Les onze fiches sont maintenant dans [candidates/professionnels/](candidates/professionnels/README.md). Les 44 cas de compréhension et les 11 plans de recette métier (33 variantes) sont prêts, mais n'ont pas été exécutés par Qwen. Ne pas déplacer vers fiches/ avant une qualification réelle et une décision humaine.

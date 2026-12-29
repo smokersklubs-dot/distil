@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Un webhook identique revient après succès. Choisis DEDUPLIQUER ou RECREER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "DEDUPLIQUER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "DEDUPLIQUER"
+      }
+    ]
+  },
+  {
+    "prompt": "Une API renvoie une erreur 403 persistante. Choisis ARRETER ou BOUCLER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "ARRETER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "ARRETER"
+      }
+    ]
+  },
+  {
+    "prompt": "Après timeout le statut d'une création est inconnu. Choisis RAPPROCHER ou RECREER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "RAPPROCHER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "RAPPROCHER"
+      }
+    ]
+  },
+  {
+    "prompt": "Une API retourne 429 avec Retry-After. Choisis ATTENDRE ou MARTELER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "ATTENDRE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "ATTENDRE"
+      }
+    ]
+  }
+]

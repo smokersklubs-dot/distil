@@ -93,3 +93,16 @@ même avec un pré-test réussi. La qualification d'artefacts est à venir.
 Les champs facultatifs inputs, stop_conditions, decisions, pitfalls et
 examples font partie du prompt de benchmark. Une amélioration ne peut
 pas retirer les conditions d'arrêt existantes.
+
+## Catalogue professionnel
+
+    python -m distil_engine import-fiches fiches
+    python -m distil_engine import-candidates candidates/gemini
+    python -m distil_engine import-candidates candidates/professionnels
+    python -m distil_engine stats
+
+Dans un registre neuf, 28 candidats privés sont importables : 13 historiques,
+4 Gemini et 11 fiches professionnelles développées par ChatGPT. Aucun n'est
+approuvé par l'import. Les 44 cas supplémentaires et les 11 plans métier de
+qualification sont décrits dans [evaluations/professionnels](../evaluations/professionnels/README.md).
+Les pré-tests textuels restent distincts des vérifications d'artefacts réels.

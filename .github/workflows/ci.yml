@@ -16,4 +16,5 @@ jobs:
       - run: |
           python3 -m distil_engine --db /tmp/distil-ci.sqlite3 import-fiches fiches
           python3 -m distil_engine --db /tmp/distil-ci.sqlite3 import-candidates candidates/gemini
+          python3 -m distil_engine --db /tmp/distil-ci.sqlite3 import-candidates candidates/professionnels
           python3 -m distil_engine --db /tmp/distil-ci.sqlite3 stats

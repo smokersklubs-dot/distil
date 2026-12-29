@@ -1,0 +1,49 @@
+{
+  "id": "ui-ux-design-system",
+  "title": "Concevoir une interface accessible et réutilisable",
+  "description": "UI/UX web et mobile, composants et design system; complète fiche 5. Ne pas imiter à l'identique une interface propriétaire.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Parcours cible, utilisateurs, écrans et actions attendus",
+    "Identité visuelle, composants existants, appareils et contraintes",
+    "Critères d'accessibilité et données de test fictives"
+  ],
+  "stop_conditions": [
+    "Droits d'actifs ou identité graphique inconnus",
+    "Action destructive ou transmission de données sans confirmation",
+    "Exigence imposant une copie visuellement indiscernable d'une interface tierce"
+  ],
+  "steps": [
+    "Cartographier la tâche principale et les états d'entrée, résultat, erreur, vide, chargement, hors ligne si pertinent.",
+    "Définir tokens de couleur, espace, typographie et rayon; réutiliser les composants de base.",
+    "Créer une hiérarchie: titre utile, contenu, action primaire, navigation; supprimer texte décoratif inutile.",
+    "Composer d'abord pour petit écran; tester largeur, zoom, débordement et parcours clavier.",
+    "Prévoir états interactifs (focus, hover, disabled, erreur) et messages d'erreur compréhensibles.",
+    "Vérifier contraste, noms accessibles, ordre de focus, zones d'action et navigation sans souris; compléter par inspection humaine.",
+    "Construire prototype ou composants isolés; conserver variantes et documentation des props.",
+    "Tester parcours nominal et erreurs sur plusieurs tailles; consigner captures, mesures et problèmes non résolus."
+  ],
+  "decisions": [
+    "Tokens partagés réduisent incohérences, pas la liberté de composition.",
+    "Le clavier et les lecteurs d'écran exigent des contrôles sémantiques.",
+    "Une interface fonctionnelle nécessite de vrais états, pas seulement des captures."
+  ],
+  "pitfalls": [
+    "Bouton sans action: relier au comportement ou retirer.",
+    "Alerte illisible: texte explicite et contraste vérifié, pas couleur seule.",
+    "Mobile coupé: revoir grille et contenu long.",
+    "Copie tierce: garder fonctionnalité mais créer une direction graphique distincte."
+  ],
+  "checks": [
+    "Parcours principal exécutable avec clavier et pointeur.",
+    "États vide, chargement, erreur, succès testés si applicables.",
+    "Aucun débordement critique dans tailles testées, contraste et focus inspectés.",
+    "Composants réutilisables documentés et preuves d'essai archivées."
+  ],
+  "examples": [
+    "Bon: formulaire avec labels visibles, focus, validation et succès.",
+    "Contre-exemple: icône ambiguë, bouton inerte et message d'erreur uniquement rouge."
+  ]
+}

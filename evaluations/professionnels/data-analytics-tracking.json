@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Le dénominateur d'un taux vaut zéro. Choisis NON_APPLICABLE ou INVENTER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "NON_APPLICABLE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "NON_APPLICABLE"
+      }
+    ]
+  },
+  {
+    "prompt": "Une jointure augmente les ventes sans raison. Choisis VERIFIER_CARDINALITE ou PUBLIER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "VERIFIER_CARDINALITE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "VERIFIER_CARDINALITE"
+      }
+    ]
+  },
+  {
+    "prompt": "Le consentement requis est absent. Choisis BLOQUER_COLLECTE ou TRACKER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "BLOQUER_COLLECTE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "BLOQUER_COLLECTE"
+      }
+    ]
+  },
+  {
+    "prompt": "Les devises sont différentes et aucun taux n'est fourni. Choisis SEPARER ou ADDITIONNER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "SEPARER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "SEPARER"
+      }
+    ]
+  }
+]

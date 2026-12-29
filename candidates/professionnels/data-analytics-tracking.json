@@ -1,0 +1,49 @@
+{
+  "id": "data-analytics-tracking",
+  "title": "Fiabiliser des données et indicateurs mesurables",
+  "description": "Nettoyage CSV/SQL, analytics, tracking et tableau de bord; complément fiche 8. Données de test anonymes ou fictives seulement.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Question métier, périmètre, période, fuseau, unité et source",
+    "Dictionnaire de données, clé de jointure, règles de calcul",
+    "Droits d'accès et contraintes de rétention"
+  ],
+  "stop_conditions": [
+    "Données personnelles non autorisées ou source non fiable",
+    "Suppression ou remplacement de données sans sauvegarde testée",
+    "Indicateur ambigu ou changement de définition non validé"
+  ],
+  "steps": [
+    "Définir chaque KPI: formule, numérateur, dénominateur, période, unité, niveau de grain et source.",
+    "Inventorier sources, formats, fraîcheur et clés; sauvegarder une copie originale en lecture seule.",
+    "Profiler valeurs manquantes, types, doublons, dates et anomalies; ne pas imputer sans règle documentée.",
+    "Nettoyer dans une transformation reproductible, conserver les lignes rejetées et la raison.",
+    "Vérifier cardinalité des jointures, comptes avant/après, totaux, devises et conversions; rapprocher une référence indépendante.",
+    "Pour le tracking, définir événements et paramètres, convention de campagne, consentement et tests de données fictives.",
+    "Créer tableau de bord avec définitions, période, filtre, fraîcheur et avertissement sur données partielles.",
+    "Comparer aux sources, tester valeurs nulles et divisions par zéro; livrer pipeline, dictionnaire et journal."
+  ],
+  "decisions": [
+    "La donnée brute reste préservée; les transformations sont réversibles.",
+    "Un KPI sans dénominateur ni période est difficile à interpréter.",
+    "Les écarts sont signalés, pas masqués par des imputations arbitraires."
+  ],
+  "pitfalls": [
+    "Jointure multiplicative: vérifier cardinalité et agréger au bon grain.",
+    "Dénominateur nul: marquer non applicable plutôt que zéro inventé.",
+    "Montants en devises différentes: séparer ou documenter taux et date.",
+    "Consentement absent: ne pas collecter l'événement concerné."
+  ],
+  "checks": [
+    "Comptes et sommes rapprochés avant/après; écarts justifiés.",
+    "KPI recalculable à partir d'une source clairement définie.",
+    "Cas nuls, doublons, temps et jointures testés.",
+    "Aucune collecte ni sortie privée non autorisée; pipeline et rollback documentés."
+  ],
+  "examples": [
+    "Bon: taux de conversion = commandes qualifiées / leads qualifiés sur même période.",
+    "Contre-exemple: additionner des euros et dollars sans règle de conversion."
+  ]
+}
