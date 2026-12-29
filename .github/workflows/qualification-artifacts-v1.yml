@@ -33,6 +33,24 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in d.items():f.write(f'{k}={v}\n')
           PY
+      - name: Require completed successful preflight in this repository on the named commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.preflight.outputs.run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > upstream.json
+          python3 - <<'PY'
+          import json,os
+          d=json.load(open("qualification/authorized-run.json"))
+          run=json.load(open("upstream.json"))
+          version=d["pattern"].split("-")[0]
+          if not (run["id"]==d["run_id"] and run["head_sha"]==d["commit"] and
+                  run["head_branch"]=="codex/distil-engine-01-15" and run["status"]=="completed" and
+                  run["conclusion"]=="success" and run["path"]==f".github/workflows/qwen-{version}.yml" and
+                  run["head_repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"]):
+              raise SystemExit("Unverified upstream benchmark")
+          PY
+          PYTHONPATH=. python3 scripts/check_business_references.py
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -81,7 +99,7 @@ jobs:
         run: docker rm -f distil-ollama || true
   verdict:
     needs: artifacts
-    if: always()
+    if: always() && github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -90,4 +108,4 @@ jobs:
           pattern: bounded-business-evidence-*
           path: business-evidence
       - name: Require 84 distinct bounded artifact reports
-        run: PYTHONPATH=. python3 scripts/verify_business_reports.py business-evidence qualification/authorized-run.json
+        run: PYTHONPATH=. python3 scripts/verify_business_reports.py business-evidence qualification/authorized-run.json --execution-commit "$GITHUB_SHA"

@@ -6,6 +6,8 @@ import hashlib
 import shutil
 import json
 import math
+import os
+from scripts.business_text import text_checks
 import sqlite3
 from pathlib import Path
 from distil_engine.benchmark import LocalModel
@@ -77,7 +79,10 @@ def deliver(fixture,output,path):
     (path/"model-deliverable.json").write_text(canonical(output)+"\n",encoding="utf-8")
     if "executor" in fixture:
         from scripts.business_artifacts import execute
-        return execute(fixture,output,path,same)
+        checks=execute(fixture,output,path,same)
+        if fixture["executor"] in ("copy","handover") and checks.get("reference_fields"):
+            checks.update(text_checks(fixture,output))
+        return checks
     checks={"reference_match":same(output,expected)}
     skill=fixture["skill_id"]
     if skill=="data-analytics-tracking":
@@ -114,6 +119,55 @@ def deliver(fixture,output,path):
 
     return checks
 
+def strict_json(text):
+    def unique(items):
+        data={}
+        for name,value in items:
+            if name in data:raise DistilError("Duplicate key in model response")
+            data[name]=value
+        return data
+    def reject(value):
+        raise DistilError("Nonfinite model number")
+    obj=json.loads(text,object_pairs_hook=unique,parse_constant=reject)
+    if type(obj) is not dict:raise DistilError("Expected object")
+    json.dumps(obj,allow_nan=False)
+    return obj
+
+def execute_trial(f,skill,model,p):
+    from scripts.business_schema import schema_for
+    sid,t=f["skill_id"],f["trial"]
+    result={"skill_id":sid,"trial":t,"fixture_hash":digest(f["input"]),
+            "reference_hash":digest(f["expected"]),"status":"artifact-check-fail","checks":{},
+            "task_hash":digest({"task":f["task"],"contract":f["contract"]}),"model_completed":False}
+    stage="prepare"
+    try:
+        prompt=prompt_for(skill,f)
+        schema=schema_for(f)
+        result["prompt_hash"]=digest(prompt)
+        result["schema_hash"]=digest(schema)
+        stage="inference"
+        raw=model(prompt,response_format=schema)
+        result["model_completed"]=True
+        stage="parse"
+        output=strict_json(check_text(raw,100_000))
+        result["output_hash"]=digest(output)
+        flexible={"copy":"draft","handover":"message"}.get(f.get("executor"))
+        if flexible:
+            result["fields_hash"]=digest({k:v for k,v in output.items() if k!=flexible})
+        # Only names declared by the trusted contract may be logged.
+        result["mismatched_fields"]=sorted(k for k,v in f["expected"].items()
+                                             if k not in output or not same(output[k],v))
+        result["unexpected_fields"]=len(set(output)-set(f["expected"])-{flexible})
+        stage="artifact"
+        result["checks"]=deliver(f,output,p)
+        if result["checks"] and all(x is True for x in result["checks"].values()):
+            result["status"]="bounded-artifact-check-pass"
+    except Exception as error:
+        # Never pass exception messages, paths, drafts or unknown model keys to public logs.
+        result["error"]=stage+"_error"
+        result["error_type"]=type(error).__name__
+    return result
+
 def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
     if not 1<=shards<=28 or not 0<=shard<shards:raise DistilError("Invalid artifact shard")
     queue=prepare_queue(reports,commit,model_name,protocol)
@@ -122,7 +176,10 @@ def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
     verified_identity=json.loads(next(Path(reports).glob("*.json")).read_text())["model"]
     identity=installed_model(model_name)
     if identity!=verified_identity:raise DistilError("Model fingerprint differs from passing preflight")
+    from scripts.check_business_references import check_references
     fixtures=json.loads(FIXTURES.read_text())
+    reference_check=check_references(fixtures,json.loads((ROOT/"docs/qualification-plan-all.json").read_text()))
+    if reference_check["distinct_task_contract_inputs"]!=84:raise DistilError("Non-distinct scenarios")
     plan_ids={(r["skill_id"],r["trial"]) for r in queue["trials"]}
     keys={(r["skill_id"],r["trial"]) for r in fixtures}
     if len(keys)!=len(fixtures) or keys!=plan_ids:raise DistilError("Invalid fixture coverage")
@@ -133,15 +190,7 @@ def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
         if idx%shards!=shard:continue
         sid,t=f["skill_id"],f["trial"]
         p=out/(sid+"-"+str(t));p.mkdir()
-        result={"skill_id":sid,"trial":t,"fixture_hash":digest(f["input"]),"reference_hash":digest(f["expected"]),"status":"artifact-check-fail","checks":{}}
-        try:
-            raw=check_text(model(prompt_for(skills[sid],f),response_format="json"),100_000)
-            output=json.loads(raw)
-            result["checks"]=deliver(f,output,p)
-            result["output_hash"]=digest(output)
-            if result["checks"] and all(result["checks"].values()):result["status"]="bounded-artifact-check-pass"
-        except Exception:
-            result["error"]="model_or_artifact_error"
+        result=execute_trial(f,skills[sid],model,p)
         result["qualification"]="bounded-local-artifact; independent review and remaining plan gates required"
         result["artifact_hashes"]={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file() and not f.is_symlink()}
         # Publish only known synthetic/reference-matching outputs. Failure artifacts remain private.
@@ -152,7 +201,7 @@ def run(reports,commit,model_name,protocol,out,shard=0,shards=1):
         results.append(result)
         with (out/"progress.jsonl").open("a",encoding="utf-8") as journal:journal.write(canonical(result)+"\n")
         print(canonical(result),flush=True)
-    (out/"report.json").write_text(canonical({"model":identity,"preflight_commit":commit,"protocol":protocol,"trials_executed":len(results),"total_implemented":len(fixtures),"remaining_unimplemented":84-len(fixtures),"shard":shard,"shards":shards,"fully_qualified":0,"results":results})+"\n")
+    (out/"report.json").write_text(canonical({"model":identity,"execution_commit":os.environ.get("GITHUB_SHA","local"),"preflight_commit":commit,"protocol":protocol,"trials_executed":len(results),"total_implemented":len(fixtures),"remaining_unimplemented":84-len(fixtures),"shard":shard,"shards":shards,"fully_qualified":0,"results":results})+"\n")
     return results
 
 if __name__=="__main__":

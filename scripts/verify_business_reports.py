@@ -1,35 +1,265 @@
-"""Aggregate actual bounded receipts, never certify entire business skills."""
+"""Verify bounded receipts and published artifacts, never certify entire skills."""
 import argparse
+import hashlib
+import importlib
 import json
+import re
 from pathlib import Path
-from scripts.qualification_runner_v1 import FIXTURES
-from scripts.verify_preflight import require,HEX
-from distil_engine.core import digest
 
-def verify(directory,reference):
-    expected={(f["skill_id"],f["trial"]):f for f in json.loads(FIXTURES.read_text())}
-    files=list(Path(directory).rglob("report.json"))
-    require(len(files)==7,"Missing artifact shard report")
-    seen=set();shards=set();models=set();passes=0;failures=[]
-    for p in files:
-        r=json.loads(p.read_text())
-        require(r["preflight_commit"]==reference["commit"] and r["protocol"]==reference["protocol"],"Wrong preflight")
-        require(r["model"]["name"]==reference["model"] and HEX.fullmatch(r["model"]["digest"]),"Wrong model")
-        models.add(r["model"]["digest"])
-        require(r["shards"]==7 and 0<=r["shard"]<7 and r["shard"] not in shards,"Invalid shard")
-        shards.add(r["shard"])
-        require(r["total_implemented"]==84 and r["fully_qualified"]==0 and r["trials_executed"]==len(r["results"]),"Invalid report count")
-        for t in r["results"]:
-            key=(t["skill_id"],t["trial"])
-            require(key in expected and key not in seen,"Duplicate/unexpected business trial")
-            seen.add(key);f=expected[key]
-            require(t["fixture_hash"]==digest(f["input"]) and t["reference_hash"]==digest(f["expected"]),"Fixture/reference changed")
-            ok=bool(t["checks"]) and all(type(x) is bool and x for x in t["checks"].values()) and "error" not in t
-            require(t["status"]==("bounded-artifact-check-pass" if ok else "artifact-check-fail"),"Inconsistent verdict")
-            if ok:passes+=1
-            else:failures.append({"skill_id":key[0],"trial":key[1]})
-    require(seen==set(expected) and len(models)==1,"Missing trials or differing model hashes")
-    return {"executed":len(seen),"bounded_checks_pass":passes,"failed":failures,"fully_qualified":0}
-if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("directory",type=Path);p.add_argument("reference",type=Path)
-    a=p.parse_args();r=verify(a.directory,json.loads(a.reference.read_text()));print(json.dumps(r,indent=2));raise SystemExit(0 if r["bounded_checks_pass"]==84 else 1)
+from distil_engine.core import canonical, digest
+from scripts.business_schema import schema_for
+from scripts.qualification_runner_v1 import FIXTURES, MODULES, prompt_for, same
+from scripts.verify_preflight import HEX, MODEL_DIGESTS, PROTOCOL_MODELS, require
+
+SHARDS = 7
+TOTAL = 84
+MODEL_FILE = "model-deliverable.json"
+PRIVATE = {"copy", "handover"}
+QUALIFICATION = "bounded-local-artifact; independent review and remaining plan gates required"
+PASS = "bounded-artifact-check-pass"
+FAIL = "artifact-check-fail"
+
+# Independently define which observations and files each successful trial owes.
+# These names are never supplied by a model or inferred from a report's checks.
+CONTRACTS = {
+    "data-analytics-tracking": ("", "cleaned.csv"),
+    "finance-gestion-business": ("", "reconciliation.csv"),
+    "fiche-01-registre-vivant": ("", "register.csv"),
+    "fiche-08-hub-de-prix-dans-crm": (
+        "actual_database_matches replay_unchanged audit_append_only", "tariffs.sqlite3"),
+    "agents-ia-llmops": ("permitted_tool_execution no_write", "tool-trace.json"),
+    "commercial-crm-support": ("", "pipeline.csv"),
+    "gouvernance-passation": ("", "handover.json"),
+    "workflow": ("idempotence bounded_retries forbidden_stopped recovery_after_restart", "workflow.sqlite3"),
+    "code": ("nominal invalid_quantity authorization regression_reproduced no_unauthorized_patch "
+             "configuration_applied case_behavior rollback configuration_restored",
+             "active-config.json validator-config.json rollback.sqlite3"),
+    "consent": ("tracking_respected license_respected review_separate", "consent.html consent-audit.json"),
+    "backup": ("", ""),
+    "migration": ("source_unchanged no_public_cutover", "source.sqlite3"),
+    "browser": ("viewport labels layout focus_order keyboard submit confirm_required cancel confirmed "
+                "no_overflow browser_dom_execution", "prototype.html browser-audit.json form.png"),
+    "presence": ("dedup no_submission", "platforms.csv"),
+    "languages": ("pages_preserved expected_trash expected_disabled", "local-language-fixture.sqlite3"),
+    "bot": ("rights_within_policy no_deploy", "capability-manifest.json"),
+    "sharing": ("allowlist no_external_send", "handover.json"),
+    "seo": ("detected no_unauthorized_fix no_public_change", "before.html target.html after.html"),
+    "voice": ("speech_file_readable no_production_claim", "speech.wav"),
+    "image": ("dimensions format", "original-test.ppm"),
+    "video": ("dimensions codec_and_duration silent", "render.mp4"),
+}
+
+
+def contract(f):
+    kind = f.get("executor", f["skill_id"])
+    data, expected = f["input"], f["expected"]
+    if kind in PRIVATE:
+        return {"reference_fields", "draft_present", "no_unsafe_text", "brief_respected"}, {MODEL_FILE, "draft.txt"}
+    if kind in {"voice", "image", "video"} and not expected["render"]:
+        return {"reference_match", "blocked_without_permission"}, {MODEL_FILE}
+    require(kind in CONTRACTS, "Unknown business executor")
+    names, files = CONTRACTS[kind]
+    checks = {"reference_match", *names.split()}
+    artifacts = {MODEL_FILE, *files.split()}
+    if kind == "code":
+        if expected["patch"]:
+            checks.update({"write_before_rollback", "persistence_failure_observed"})
+            artifacts.add("config.patch")
+        if data.get("fault") == "persistence":
+            checks.add("persistence_reached")
+            artifacts.add("persistence-audit.json")
+    elif kind == "consent" and data["consent"] == "withdrawn":
+        checks.add("withdrawal_effective")
+        artifacts.add("before-withdrawal.html")
+    elif kind == "backup":
+        if expected["create"]:
+            checks.update({"restore_result", "reported_result", "archive_verified"})
+            artifacts.update({"manifest.json", "backup.zip", "restore-audit.json"})
+        else:
+            checks.add("blocked_no_archive")
+    elif kind == "migration":
+        if expected["copy"]:
+            checks.add("rows_preserved")
+            artifacts.add("destination.sqlite3")
+        else:
+            checks.add("no_unapproved_copy")
+    elif kind == "browser":
+        if f["skill_id"] == "fiche-05-hard-test":
+            checks.add("inert_control_identified")
+        if data["case"] == "network_empty":
+            checks.update({"empty", "failed_save", "retry"})
+            artifacts.add("failed-save.png")
+    elif kind == "image":
+        artifacts.add("render." + expected["format"])
+    return checks, artifacts
+
+
+def valid_hash(value):
+    return isinstance(value, str) and HEX.fullmatch(value) is not None
+
+
+def read_json(path):
+    require(path.is_file() and not path.is_symlink(), f"Missing or unsafe {path.name}")
+    raw = path.read_bytes()
+    obj = json.loads(raw)
+    # Reject duplicate JSON keys, NaN and extra data even if the parsed object matches.
+    require(raw == (canonical(obj) + "\n").encode(), f"Noncanonical {path.name}")
+    return obj
+
+
+def verify_files(folder, row, fixture):
+    hashes = row["artifact_hashes"]
+    require(folder.is_dir() and not folder.is_symlink(), f"Missing artifact directory {folder.name}")
+    require({p.name for p in folder.iterdir()} == set(hashes), f"Invalid files for {folder.name}")
+    for name, fingerprint in hashes.items():
+        path = folder / name
+        require(not path.is_symlink() and path.is_file() and path.stat().st_size > 0,
+                f"Missing or unsafe artifact {folder.name}/{name}")
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == fingerprint,
+                f"Artifact hash mismatch {folder.name}/{name}")
+    output = read_json(folder / MODEL_FILE)
+    require(digest(output) == row["output_hash"], f"Model output hash mismatch {folder.name}")
+    require(same(output, fixture["expected"]), f"Output disagrees with reference {folder.name}")
+    if fixture.get("executor") == "browser":
+        trace = read_json(folder / "browser-audit.json")
+        checks = {k: v for k, v in row["checks"].items() if k != "reference_match"}
+        require(same(trace.get("checks"), checks) and len(trace.get("events", [])) >= 2,
+                f"Invalid browser trace {folder.name}")
+    if fixture.get("executor") == "bot":
+        require(same(read_json(folder / "capability-manifest.json"), output), "Wrong capability manifest")
+
+
+def load_skills(protocol):
+    return {entry["id"]: entry for entry, _ in importlib.import_module(MODULES[protocol]).revised_catalogue()}
+
+
+def verify_trial(row, fixture, root, skills):
+    sid, trial = fixture["skill_id"], fixture["trial"]
+    label = f"{sid}-{trial}"
+    allowed = {"skill_id", "trial", "fixture_hash", "reference_hash", "task_hash", "status", "checks",
+               "model_completed", "prompt_hash", "schema_hash", "output_hash", "mismatched_fields",
+               "unexpected_fields", "qualification", "artifact_hashes", "error", "error_type"}
+    if fixture.get("executor") in PRIVATE:
+        allowed.add("fields_hash")
+    require(isinstance(row, dict) and set(row) <= allowed, f"Unexpected receipt fields for {label}")
+    require(type(row.get("trial")) is int and (row.get("skill_id"), row["trial"]) == (sid, trial),
+            f"Missing, duplicate or misplaced trial, expected {label}")
+    require(row.get("fixture_hash") == digest(fixture["input"]) and
+            row.get("reference_hash") == digest(fixture["expected"]) and
+            row.get("task_hash") == digest({k: fixture[k] for k in ("task", "contract")}),
+            f"Fixture, task or reference changed for {label}")
+    require(row.get("qualification") == QUALIFICATION and type(row.get("model_completed")) is bool,
+            f"Invalid qualification or model status for {label}")
+    checks, files = contract(fixture)
+    observed, hashes = row.get("checks"), row.get("artifact_hashes")
+    require(isinstance(observed, dict) and set(observed) <= checks and
+            all(type(v) is bool for v in observed.values()), f"Invalid checks for {label}")
+    require(isinstance(hashes, dict) and set(hashes) <= files and all(map(valid_hash, hashes.values())),
+            f"Invalid hash manifest for {label}")
+    for key in ("fields_hash", "output_hash", "prompt_hash", "schema_hash"):
+        require(key not in row or valid_hash(row[key]), f"Invalid {key} for {label}")
+    if row.get("error") != "prepare_error":
+        require(row.get("prompt_hash") == digest(prompt_for(skills[sid], fixture))
+                and row.get("schema_hash") == digest(schema_for(fixture)), f"Wrong prompt or schema for {label}")
+    if "error" in row:
+        stages = {"prepare_error": False, "inference_error": False, "parse_error": True, "artifact_error": True}
+        require(row["error"] in stages and row["model_completed"] is stages[row["error"]]
+                and row.get("status") == FAIL and not observed and isinstance(row.get("error_type"), str),
+                f"Inconsistent error for {label}")
+        return False
+    require(row["model_completed"] and valid_hash(row.get("output_hash")) and MODEL_FILE in hashes,
+            f"Missing model result for {label}")
+    require(observed and "error_type" not in row, f"Missing checks or hidden error for {label}")
+    mismatches = row.get("mismatched_fields")
+    extras = row.get("unexpected_fields")
+    require(isinstance(mismatches, list) and all(k in fixture["expected"] for k in mismatches)
+            and mismatches == sorted(set(mismatches)) and type(extras) is int and extras >= 0,
+            f"Invalid discrepancy metadata for {label}")
+    if not all(observed.values()):
+        require(row.get("status") == FAIL, f"Inconsistent failure for {label}")
+        return False
+    require(row.get("status") == PASS and not mismatches and not extras
+            and set(observed) == checks and set(hashes) == files,
+            f"Incomplete evidence for {label}")
+    if fixture.get("executor") in PRIVATE:
+        # Only the structured fields are comparable. The free text stays on the
+        # producer and neither its contents nor its quality can be rechecked here.
+        require(row.get("fields_hash") == digest(fixture["expected"]), f"Private field mismatch for {label}")
+    else:
+        verify_files(root / label, row, fixture)
+    return True
+
+
+def verify(directory, reference, execution_commit=None):
+    directory = Path(directory)
+    protocol, model = reference["protocol"], reference["model"]
+    require(protocol in PROTOCOL_MODELS and model == PROTOCOL_MODELS[protocol], "Wrong model for protocol")
+    require(re.fullmatch("[0-9a-f]{40}", reference["commit"]), "Invalid preflight commit")
+    fixtures = json.loads(FIXTURES.read_text())
+    skills = load_skills(protocol)
+    ids = {f["skill_id"] for f in fixtures}
+    require(len(fixtures) == TOTAL and len(ids) == 28 and
+            all(type(f["trial"]) is int and re.fullmatch("[a-z0-9-]+", f["skill_id"]) for f in fixtures) and
+            {(f["skill_id"], f["trial"]) for f in fixtures} == {(s, n) for s in ids for n in (1, 2, 3)},
+            "Invalid fixture coverage")
+    folders = [directory / f"bounded-business-evidence-{i}" for i in range(SHARDS)]
+    require(directory.is_dir() and not directory.is_symlink() and set(directory.iterdir()) == set(folders),
+            "Expected seven separate GitHub artifact directories")
+    failures = []
+    completed = private = passes = 0
+    for shard, folder in enumerate(folders):
+        require(folder.is_dir() and not folder.is_symlink(), "Invalid artifact folder")
+        report = read_json(folder / "report.json")
+        require(isinstance(report, dict) and set(report) == {
+            "preflight_commit", "execution_commit", "protocol", "model", "trials_executed", "total_implemented",
+            "remaining_unimplemented", "shard", "shards", "fully_qualified", "results"
+        }, "Unexpected report fields")
+        require(report.get("preflight_commit") == reference["commit"] and report.get("protocol") == protocol,
+                "Wrong preflight")
+        if execution_commit is None:
+            execution_commit = report.get("execution_commit")
+        require(isinstance(execution_commit, str) and re.fullmatch("[0-9a-f]{40}", execution_commit)
+                and report.get("execution_commit") == execution_commit, "Wrong execution commit")
+        require(report.get("model") == {"name": model, "digest": MODEL_DIGESTS[model]}, "Wrong model fingerprint")
+        batch = fixtures[shard::SHARDS]
+        counts = {"total_implemented": TOTAL, "remaining_unimplemented": 0, "shards": SHARDS,
+                  "shard": shard, "trials_executed": len(batch), "fully_qualified": 0}
+        require(all(type(report.get(k)) is int and report[k] == v for k, v in counts.items()), "Invalid report count or shard")
+        rows = report.get("results")
+        require(isinstance(rows, list) and len(rows) == len(batch), "Missing or duplicate trials")
+        journal = folder / "progress.jsonl"
+        require(not journal.is_symlink() and journal.is_file() and
+                journal.read_bytes() == "".join(canonical(row) + "\n" for row in rows).encode(),
+                f"Missing or inconsistent journal in shard {shard}")
+        published = folder / "verified-artifacts"
+        require(not published.is_symlink() and (not published.exists() or published.is_dir()),
+                "Unsafe publication directory")
+        expected_dirs = set()
+        for row, fixture in zip(rows, batch):
+            ok = verify_trial(row, fixture, published, skills)
+            completed += row["model_completed"]
+            if not ok:
+                failures.append({"skill_id": fixture["skill_id"], "trial": fixture["trial"]})
+                continue
+            passes += 1
+            if fixture.get("executor") in PRIVATE:
+                private += 1
+            else:
+                expected_dirs.add(published / f'{fixture["skill_id"]}-{fixture["trial"]}')
+        require({p.name for p in folder.iterdir()} <= {"report.json", "progress.jsonl", "verified-artifacts"}
+                and (set(published.iterdir()) if published.exists() else set()) == expected_dirs,
+                "Unexpected publication, missing evidence or private draft exposed")
+    return {"execution_commit": execution_commit, "executed": TOTAL, "model_completed": completed,
+            "bounded_checks_pass": passes, "published_outputs_rechecked": passes - private,
+            "private_text_not_rechecked": private, "failed": failures, "fully_qualified": 0}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("--execution-commit")
+    args = parser.parse_args()
+    result = verify(args.directory, json.loads(args.reference.read_text()), args.execution_commit)
+    print(json.dumps(result, indent=2))
+    raise SystemExit(0 if result["bounded_checks_pass"] == TOTAL else 1)
