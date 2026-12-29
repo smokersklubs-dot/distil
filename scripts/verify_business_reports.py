@@ -183,7 +183,15 @@ def verify_trial(row, fixture, root, skills, revision=1):
             require(valid_receipt(row.get("inference")), "Missing inference metadata")
         else:
             require("inference" not in row,"Unexpected inference metadata")
-    if revision==3:
+    if revision==4:
+        from scripts.business_discrepancies import allowed_paths
+        allowed.add("mismatched_paths")
+        paths=row.get("mismatched_paths",[])
+        require(isinstance(paths,list) and all(type(p) is str for p in paths)
+                and paths==sorted(set(paths)) and set(paths)<=allowed_paths(fixture["expected"]),"Unknown mismatch path")
+        if "error" not in row:
+            require("mismatched_paths" in row and bool(row.get("mismatched_fields"))==bool(paths),"Wrong discrepancy paths")
+    if revision in (3,4):
         from scripts.business_review import REVIEW, review_key
         key=review_key(fixture)
         if key in REVIEW:
@@ -245,7 +253,7 @@ def verify_trial(row, fixture, root, skills, revision=1):
 def verify(directory, reference, execution_commit=None):
     directory = Path(directory)
     revision = reference.get("business_revision", 1)
-    require(type(revision) is int and revision in (1,2,3), "Unknown business revision")
+    require(type(revision) is int and revision in (1,2,3,4), "Unknown business revision")
     protocol, model = reference["protocol"], reference["model"]
     require(protocol in PROTOCOL_MODELS and model == PROTOCOL_MODELS[protocol], "Wrong model for protocol")
     require(re.fullmatch("[0-9a-f]{40}", reference["commit"]), "Invalid preflight commit")

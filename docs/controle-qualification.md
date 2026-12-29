@@ -44,3 +44,9 @@ Les [six contrôles d'infrastructure et les quatorze tests complémentaires](htt
 À partir des échecs déjà constatés sur les 13 premiers lots de la seconde campagne, certains domaines passent par une relecture systématique. Le premier appel reçoit la procédure et le cas. Le second appel relit le brouillon avec les données et le contrat, sans accéder au résultat attendu, aux contrôles ni au score du brouillon. Il a lieu pour toutes les variantes des domaines concernés, même si le premier résultat semble correct. Seul le résultat de la relecture fait foi. Les deux appels doivent se terminer normalement. Les rapports conservent leurs compteurs et les empreintes des brouillons.
 
 Les 84 cas restent indépendants et sont tous relancés. Un échec du premier ou du second appel bloque le cas concerné. Les contrôles de droits précèdent toute application d'un plan d'import de tarifs. L'installation des outils multimédias est limitée aux lots qui doivent effectivement produire un fichier audio, image ou vidéo.
+
+## Quatrième campagne métier
+
+Les brouillons des domaines en relecture passent par des contrôles de cohérence avant le second appel à Qwen. Ceux-ci signalent par exemple une égalité comptable non vérifiée, une procédure de restauration sans création préalable ou une correction locale oubliée. Ils reçoivent uniquement les données d'entrée et le brouillon. Ils ne remplissent aucune cellule et ne voient ni les réponses attendues ni le résultat de la notation. Chaque réponse finale est toujours rédigée par Qwen puis soumise aux contrôles de la première campagne et aux vérifications de provenance.
+
+Pour les nouveaux rapports, les champs imbriqués en écart sont identifiables après la notation. Les noms inconnus et les contenus libres ne sont jamais repris dans le diagnostic.
