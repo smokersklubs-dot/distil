@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "Version, source, décisions et état réel traçables.",
+    "Tâches et blocages ont responsable ou statut non attribué.",
+    "Runbook comporte arrêt, vérifications et rollback si pertinent.",
+    "Destinataire autorisé, secrets et données privées absents; reprise testée."
+  ],
+  "decisions": [
+    "Une décision datée et motivée facilite révision.",
+    "La source de vérité prévaut sur un ancien résumé.",
+    "La passation ne transporte jamais secrets ou autorisations implicites."
+  ],
+  "description": "Documentation des décisions, runbooks et transfert inter-agents; complète fiches 1 et 10.",
+  "examples": [
+    "Bon: passation avec commit, tests réussis, tests non exécutés et prochaine action.",
+    "Contre-exemple: dire tout est fini sans preuve ni détail sur les échecs."
+  ],
+  "id": "gouvernance-passation",
+  "inputs": [
+    "Projet, périmètre, dépôt ou espace autorisé, état réel et responsables",
+    "Décisions, contraintes, versions, preuves et risques",
+    "Destinataires autorisés et niveau de confidentialité"
+  ],
+  "pitfalls": [
+    "Deux états contradictoires: vérifier preuve la plus récente, signaler si non tranché.",
+    "Tâche sans responsable: demander attribution, ne pas inventer.",
+    "Runbook sans rollback: ajouter avant opération critique.",
+    "Accès privé: partager référence autorisée, pas jeton."
+  ],
+  "qualification": "external",
+  "scope": "private",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "steps": [
+    "Identifier source de vérité, version, date, responsable et périmètre; relire l'état réel avant synthèse.",
+    "Tenir registre des décisions (contexte, choix, alternatives, raison, conséquences, statut et date).",
+    "Séparer faits prouvés, affirmations externes non vérifiées, hypothèses, questions et tâches.",
+    "Rédiger runbooks avec prérequis, commandes ou actions exactes, sorties attendues, conditions d'arrêt et restauration. Avant toute intervention critique, vérifier que les étapes de retour à l'état initial sont définies et réalisables; sinon interrompre la préparation et compléter ce prérequis avant autorisation.",
+    "Consigner tâches avec responsable, priorité, dépendances, échéance si connue et prochaine étape.",
+    "Préparer passation minimale: contexte, état initial, branche/version, preuves, changements, blocages et accès à obtenir sans exposer de secrets.",
+    "Contrôler autorisations de partage et redaction; réparer contradictions ou marquer inconnues.",
+    "Faire relire à un agent ou opérateur autorisé, vérifier qu'il peut reprendre sans deviner; journaliser la version."
+  ],
+  "stop_conditions": [
+    "Destination ou destinataire non autorisé, secret ou donnée privée",
+    "Décision irréversible ou contradictoire sans responsable",
+    "Preuve manquante pour un statut critique"
+  ],
+  "title": "Documenter et transmettre un chantier sans perte de contexte"
+}

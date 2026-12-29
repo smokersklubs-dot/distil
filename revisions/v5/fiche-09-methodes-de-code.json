@@ -1,0 +1,22 @@
+{
+  "checks": [
+    "chiffres exacts de la recette cités dans le rapport, empreintes des fichiers clés relues sur `main` après fusion, état GitHub revérifié (PR fusionnées/fermées, compte des ouvertes)."
+  ],
+  "description": "la façon de coder qui a marché sur tous les projets (Ollobu, CRM, Pilotage SEO), à réutiliser telle quelle.",
+  "id": "fiche-09-methodes-de-code",
+  "qualification": "external",
+  "scope": "private",
+  "source": "Legacy fiche: fiche-09-methodes-de-code.md",
+  "steps": [
+    "**Auditer avant de toucher** : lecture seule d'abord, état réel écrit (fichiers, commits, ce qui tourne en production) — le code et la production font foi, pas les vieux documents.",
+    "**Travailler en isolation quand c'est risqué** : copie ou branche séparée, sans données privées, sans clés, sans serveur de production ; scripts d'installation lus avant exécution.",
+    "**Avancer par vagues thématiques** : une vague = un sujet, une branche, un dépôt à la fois — jamais deux chantiers en parallèle sur le même code.",
+    "**Recette complète avant toute fusion** : tests, typecheck, lint, build réel (y compris l'assemblage des services, pas seulement l'application), migrations rejouées depuis zéro, tests navigateur quand il y a une interface. Fusion seulement si tout est vert ; un vert partiel = pas de fusion.",
+    "**Corriger à la racine** : un échec « capricieux » est un symptôme — chercher la vraie cause (ex. les 3 hachages synchrones derrière l'échec de timing) plutôt que relancer jusqu'à ce que ça passe.",
+    "Isoler les connecteurs et fournisseurs dans un environnement de doubles reproduisant succès, erreurs, URL et en-têtes. Sans autorisation explicite de dépense et accès fournis par le responsable, ne faire aucun appel fournisseur réel; vérifier la requête sur le double.",
+    "**Additif plutôt que destructif** : migrations qui ajoutent sans casser, branches conservées même quand on ferme leurs PR, sauvegardes vérifiées avant chaque étape irréversible, retour arrière toujours prêt.",
+    "**Secrets hors code et hors chat** : clés et jetons posés par Bernard dans Coolify ou le coffre ; le code ne contient que des noms de variables.",
+    "Étiqueter chaque résultat avec son environnement, sa commande, sa date et sa preuve: code, test local, intégration ou production. Une validation locale ne change jamais l'état de production; noter la vérification distante encore manquante."
+  ],
+  "title": "Fiche 9 — Les méthodes de code utilisées partout"
+}

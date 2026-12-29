@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "Matrice exigences/tests complète avec statuts réels.",
+    "Aucun défaut bloquant ouvert pour une décision go.",
+    "Changelog, sauvegarde et procédure de rollback vérifiés.",
+    "Recette et approbation séparées de la mise en production."
+  ],
+  "decisions": [
+    "Un test rouge bloquant interdit le go.",
+    "Critères écrits avant exécution évitent d'abaisser l'exigence après coup.",
+    "Un vert en simulation ne vaut pas vérification production."
+  ],
+  "description": "Gestion de produit, mini-spécification, qualité et publication contrôlée; complète fiches 4 et 5.",
+  "examples": [
+    "Bon: recette d'un formulaire incluant accès non autorisé, données vides et erreur serveur.",
+    "Contre-exemple: annoncer 100 % parce que la page charge."
+  ],
+  "id": "produit-qa-livraison",
+  "inputs": [
+    "Besoin utilisateur, parcours, limites et priorité",
+    "Version de référence, environnement, tests et critères d'acceptation",
+    "Responsable validation, sauvegarde, procédure et fenêtre de déploiement"
+  ],
+  "pitfalls": [
+    "Cas nominal seul: ajouter refus, limites et erreurs.",
+    "Ticket sans reproduction: récupérer état, environnement et observations.",
+    "Test ignoré: déclarer non exécuté, pas vert.",
+    "Déploiement sans rollback: bloquer."
+  ],
+  "qualification": "external",
+  "scope": "private",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "steps": [
+    "Rédiger mini-spécification: problème, résultat, hors périmètre, scénarios, hypothèses et critères binaires.",
+    "Prioriser livraisons par valeur, dépendances et risque; définir ce qui est terminé et ce qui ne l'est pas.",
+    "Créer matrice exigences / cas de test / preuve / résultat; inclure accessibilité, permissions, erreurs et limites pertinentes.",
+    "Isoler le chantier. Pour chaque anomalie, documenter état initial, environnement, étapes reproductibles, attendu et observé. Si la reproduction manque, laisser l'anomalie ouverte et collecter les éléments manquants; ne pas assimiler absence de preuve à correction.",
+    "Exécuter les tests ciblés, la suite de non-régression et la recette manuelle. Étiqueter chaque preuve par environnement et type de test: double, intégration isolée, production. Ne déclarer un environnement vérifié qu'après observations dans cet environnement.",
+    "Préparer version, changelog, sauvegarde et retour arrière; valider restauration hors production si nécessaire.",
+    "Soumettre décision go/no-go basée sur preuves; pas de publication si critique ou autorisation absente.",
+    "Après déploiement autorisé, vérifier santé, parcours prioritaires et erreurs; rollback ou arrêt selon critères."
+  ],
+  "stop_conditions": [
+    "Suspendre la décision de livraison si un critère essentiel n'est pas testé, un test bloquant échoue ou une preuve manque. Conserver le ticket incomplet ouvert jusqu'à reproduction ou décision explicite et documentée.",
+    "Migration irréversible, fusion ou mise en production non autorisée",
+    "Sauvegarde ou plan de retour arrière non validé"
+  ],
+  "title": "Spécifier, recetter et livrer un produit"
+}
