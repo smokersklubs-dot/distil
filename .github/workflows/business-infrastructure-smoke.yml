@@ -6,6 +6,8 @@ on:
       - '.github/workflows/business-infrastructure-smoke.yml'
       - 'scripts/smoke_business_infrastructure.py'
       - 'scripts/business_artifacts.py'
+      - 'scripts/vps_*.py'
+      - 'tests/test_vps_*.py'
 permissions:
   contents: read
 jobs:
@@ -31,3 +33,9 @@ jobs:
           result=unittest.TextTestRunner(verbosity=2).run(tests)
           sys.exit(0 if result.testsRun and not result.skipped and result.wasSuccessful() else 1)
           PY
+
+      - name: Validate the VPS plan and all local executors without any model
+        run: |
+          python3 -m scripts.vps_campaign plan
+          python3 -m scripts.vps_precheck
+          python3 -m unittest discover -s tests -p 'test_vps_*.py' -v

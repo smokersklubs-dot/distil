@@ -1,0 +1,43 @@
+# Comparer trois modèles en préproduction
+
+Ce lanceur compare 28 compétences dans trois situations chacune, pour Qwen, Agent Venus et Muse Glimmer 1.5. Le plan prévoit 252 essais. Un lancement sur GitHub contrôle les outils et le code du lanceur. Seuls les résultats de la machine d’exécution permettent de comparer ses modèles.
+
+## Préparer le serveur
+
+Utiliser un compte Linux non privilégié et un répertoire de travail privé. Vérifier la révision du dépôt, l’absence de conflit avec les tâches du serveur et les trois modèles voulus. Le lanceur utilise un exécutable local de confiance `llama-server` et les poids GGUF déjà installés. Il ne modifie aucun service existant et ne télécharge aucun modèle. Il n’envoie aucune requête à un fournisseur externe.
+
+Les outils nécessaires sont Python 3.10 ou supérieur, SQLite, Git, Chromium ou Chrome utilisable avec son bac à sable, FFmpeg et ffprobe, ainsi qu’eSpeak ou eSpeak NG avec les voix française et anglaise. Vérifier les outils et le plan depuis la racine du dépôt.
+
+```sh
+python3 -m scripts.vps_precheck
+python3 -m scripts.vps_campaign plan
+```
+
+## Exécuter
+
+Définir localement les chemins des trois poids dans les variables du shell ci-dessous. Sélectionner le premier fragment pour un fichier fractionné. Un même fragment secondaire peut appartenir à deux modèles. Les noms de famille doivent être reconnaissables dans le fichier ou son dossier immédiat. Vérifier les versions sur place avant de les associer aux trois rôles. Le nom de famille et une empreinte calculée sur place ne suffisent pas à authentifier la provenance des poids.
+
+```sh
+umask 077
+python3 -m scripts.vps_campaign run --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF" --out private/vps-252
+```
+
+Le moteur doit être dans le PATH ou fourni avec `--binary`. Chaque modèle utilise son propre serveur temporaire sur la boucle locale, avec une clé éphémère, en mode hors ligne. Le lanceur limite le calcul à quatre fils CPU par moteur, un modèle à la fois, contexte de 4 096 jetons et sortie de 768 jetons au maximum. Il vérifie la mémoire avant le démarrage, avec une marge de 1 280 Mio au-dessus du poids des fichiers. Cette marge ne garantit pas que toute architecture tiendra en mémoire. Un modèle indisponible reste en attente. Un incident de transport interrompt son lot pour éviter d’empiler des requêtes.
+
+## Reprendre et contrôler
+
+En cas d’interruption, relancer la même commande sur les mêmes fichiers et la même révision. Les essais déjà enregistrés sont revérifiés et conservés, y compris les échecs. Un essai interrompu avant enregistrement peut nécessiter un nouvel appel. Après une correction, utiliser un nouveau dossier et comparer les trois modèles sur la même révision. Les tentatives précédentes restent consultables. Un résultat manquant, un échec ou une incohérence interdit le verdict global positif.
+
+```sh
+python3 -m scripts.vps_campaign verify --out private/vps-252
+```
+
+La commande de vérification ne charge aucun modèle. Elle relit les reçus de génération, les réponses et les fichiers, y compris les brouillons privés, et recalcule les totaux. `comparison.json` contient le dernier bilan écrit après chaque lot. La sortie de `verify` fait foi pendant une interruption. Le code de sortie vaut 0 si tous les contrôles métier automatisés passent, 1 si la comparaison comporte des échecs ou des absences, 2 si une condition technique empêche la vérification.
+
+## Lire les scores
+
+Le catalogue V10, les situations, les contrats et la règle de relecture V5 sont communs aux trois modèles. La relecture peut ajouter un appel. Seule la dernière réponse est évaluée. La durée médiane couvre l’essai et les vérifications de production du livrable, hors chargement du modèle. Consulter séparément les absences, les erreurs, les résultats sur 84 et le nombre de compétences réussies trois fois. Une durée incluant des échecs rapides ne suffit pas pour classer les modèles.
+
+Les 84 situations utilisent des données fictives. Les modèles produisent des instructions structurées et des textes. Les exécutants locaux créent et vérifient les livrables. Ces essais ne mesurent pas la compréhension d’images ou de vidéos par les modèles. Ils ne remplacent ni le protocole de pré-test spécifique au Qwen3 14B historique ni la décision humaine de qualification. Le champ `fully_qualified` reste à zéro.
+
+Garder `private/` hors du dépôt. Les dossiers contiennent les réponses brutes et les fichiers de travail. Ne partager que le résumé après contrôle. Les empreintes détectent les incohérences locales et ne constituent pas une attestation distante de la machine.
