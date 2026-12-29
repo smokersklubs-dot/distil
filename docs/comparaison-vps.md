@@ -53,3 +53,16 @@ La clé éphémère reste dans les processus de la campagne. Les réponses et le
 Si seul Chromium est indisponible, la variante Docker laisse les six situations d’interface par modèle à l’état manquant. Les 78 autres essais par modèle restent exécutables. Une défaillance d’un autre prérequis arrête le lancement. Le rapport exige toujours 84 réussites sur 84 pour chacun des trois modèles.
 
 La limite de mémoire Docker tient compte de tous les fragments nécessaires à un modèle, y compris les fragments partagés. Elle vaut au minimum 22 Gio et inclut 3 Gio au-dessus de la taille des poids arrondie au Gio supérieur. Un besoin supérieur à 29 Gio ou moins de 4 Gio disponibles en dehors de cette enveloppe reporte le lot. Cette réserve comprend le conteneur de vérification. La mémoire d’échange reste désactivée pour ces conteneurs. Une réponse de brouillon reçue puis rejetée reste un échec et laisse les autres cas avancer. Un appel interrompu arrête le lot concerné.
+
+## Compléter uniquement les essais Chromium différés
+
+Le complément de `integrations/chrome_vm` s’applique quand la campagne Docker a laissé les six essais navigateur par modèle en attente. Il exécute Chromium avec son bac à sable actif dans un système Debian éphémère. Le système est émulé par QEMU en mode logiciel, sans carte réseau, disque de l’hôte, accès KVM ni port publié. La construction de l’image nécessite les archives officielles Debian. Utiliser un export propre du code, sans fichiers privés. L’image de base locale désignée par `TOOLS` doit fournir Debian bookworm amd64 avec Python 3, Chromium, son bac à sable et des polices. L’image obtenue embarque sa propre copie des scripts. Les deux campagnes doivent avoir exactement le même code de notation, les mêmes cas et les mêmes modèles.
+
+```sh
+docker build --build-arg TOOLS="$TOOLS" -f integrations/chrome_vm/Dockerfile -t distil-chrome-vm .
+python3 -m integrations.chrome_vm.host --help
+```
+
+Utiliser le même moteur, les mêmes trois fichiers de poids et le même verrou que pour la campagne principale. Fournir l’image construite à `--tools`, le dossier de référence à `--primary` et un autre dossier privé appartenant à l’UID 10001 à `--out`. Le précontrôle démarre une machine éphémère, vérifie les interactions et la capture d’écran et ne donne aucun point. Pour chaque essai, le programme vérifie la demande émise par la machine invitée avant l’appel au modèle. Seule la réponse à cet appel traverse le port série privé avec ses compteurs. Le livrable revient avec la trace du navigateur et les captures pour chaque cas réussi. La durée totale inclut l’émulation. Consulter séparément les durées des appels pour évaluer la rapidité des modèles.
+
+Pour recalculer la comparaison hors ligne, utiliser la même image de vérification, avec les deux répertoires en lecture seule. La commande `python3 -m integrations.chrome_vm.report /primary /results` refuse les preuves d’un autre jeu de situations, les doublons et les dossiers mal attribués. La première campagne n’accepte que les 234 essais hors navigateur, le complément uniquement les 18 essais d’interface. Les absences et les échecs empêchent la réussite globale. Le code de sortie vaut 0 si les 252 contrôles automatisés réussissent, 1 si la comparaison comporte des échecs ou des absences, 2 si une incohérence empêche la comparaison.
