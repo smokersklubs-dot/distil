@@ -64,7 +64,10 @@ V6_CODE = "bb82b397cbfe22c7e807a494c095d20ebe45cde630755f5274e14675849aed07"
 V1_METHOD = "2aafffeaf2517273e27fb7b5ade1a82db127f029517afd0447eec811da10381f"
 
 
-def combine(primary, browser, retry, targets, wave=None):
+V2_METHOD = "738bc376088e7276d34df015f5e0b2e300c944c3f20bb4454ebd153f2d8b9e08"
+
+
+def combine(primary, browser, retry, targets, wave=None, video=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -85,6 +88,12 @@ def combine(primary, browser, retry, targets, wave=None):
                 all(p.name in policy.WAVE and p.is_dir() and not p.is_symlink() for p in wave.iterdir()),
                 "Unexpected second wave")
         scope += policy.WAVE
+    if video is not None:
+        video = Path(video)
+        require(wave is not None and not video.is_symlink() and video.is_dir() and
+                all(p.name == policy.VIDEO and p.is_dir() and not p.is_symlink() for p in video.iterdir()),
+                "Unexpected video replacement")
+        scope += (policy.VIDEO,)
     revised = frozenset(scope)
     require(len(revised) == len(scope) and revised <= {f["skill_id"] for f in original}
             and analytics.SKILL not in revised and len(ui) == 6 and len(fresh) == 3,
@@ -116,7 +125,7 @@ def combine(primary, browser, retry, targets, wave=None):
     current = include(retry, third, fresh, skills)
     runs, summaries = {}, {}
     for sid in scope:
-        root = (wave if sid in policy.WAVE else targets) / sid
+        root = (video if sid == policy.VIDEO else wave if sid in policy.WAVE else targets) / sid
         assigned = [f for f in original if f["skill_id"] == sid]
         run = None
         catalogue = skills
@@ -124,6 +133,8 @@ def combine(primary, browser, retry, targets, wave=None):
             batch, catalogue, expected = policy.prepare_target(first, sid)
             if wave is not None and sid in policy.SKILLS:
                 expected.update(code=V6_CODE, method_code=V1_METHOD)
+            if video is not None and sid in policy.WAVE:
+                expected["method_code"] = V2_METHOD
             revision = 7 if sid in policy.WAVE and assigned[0].get("executor") == "backup" else 5
             require(len(batch) == 3 and sorted(map(digest, batch)) == sorted(map(digest, assigned))
                     and set(catalogue) == set(skills) and expected["business_revision"] == revision,
@@ -143,7 +154,8 @@ def combine(primary, browser, retry, targets, wave=None):
         model["targeted"] = {sid: _counts(summary, role) for sid, summary in summaries.items()}
         models[role] = model
     return {
-        "kind": "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted", "primary_run": first["id"], "retry_run": third["id"],
+        "kind": ("composite-video" if video is not None else
+                 "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted"), "primary_run": first["id"], "retry_run": third["id"],
         "primary_policy": first["policy"], "retry_policy": third["policy"],
         "secondary_run": second["id"] if second else None,
         "secondary_policy": second["policy"] if second else None,
@@ -163,9 +175,10 @@ def main():
     for name in ("primary", "browser", "retry", "targets"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--wave", type=Path)
+    parser.add_argument("--video", type=Path)
     args = parser.parse_args()
     try:
-        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave)
+        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2

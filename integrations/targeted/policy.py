@@ -5,7 +5,7 @@ from pathlib import Path
 
 from distil_engine.core import digest
 from integrations.recheck.report import SKILL as ANALYTICS, recheck_policy
-from integrations.targeted.selection import SKILLS, WAVE
+from integrations.targeted.selection import SKILLS, WAVE, VIDEO
 from scripts.vps_campaign import prepare, require
 from scripts.vps_model import _unique
 
@@ -15,7 +15,7 @@ LISTS = {"inputs", "stop_conditions", "steps", "decisions", "pitfalls", "checks"
 
 
 def method(skill_id):
-    require(skill_id in SKILLS + WAVE and skill_id != ANALYTICS, "Unscheduled skill")
+    require(skill_id in SKILLS + WAVE + (VIDEO,) and skill_id != ANALYTICS, "Unscheduled skill")
     path = HERE / "methods" / (skill_id + ".json")
     require(path.is_file() and not path.is_symlink(), "Missing procedure")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
@@ -29,7 +29,7 @@ def method(skill_id):
 
 def prepare_target(primary_run, skill_id):
     fixtures, original, base = prepare()
-    require(skill_id in original and skill_id in SKILLS + WAVE, "Unknown skill")
+    require(skill_id in original and skill_id in SKILLS + WAVE + (VIDEO,), "Unknown skill")
     chosen = [f for f in fixtures if f["skill_id"] == skill_id]
     require(len(chosen) == 3 and {f["trial"] for f in chosen} == {1, 2, 3} and
             all(f.get("executor") != "browser" for f in chosen), "Invalid skill assignment")
@@ -39,10 +39,14 @@ def prepare_target(primary_run, skill_id):
     source = recheck_policy(primary_run)
     code = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
             for name in ("__init__.py", "policy.py", "host.py", "worker.py")}
+    if skill_id == VIDEO:
+        code["video.py"] = hashlib.sha256((HERE / "video.py").read_bytes()).hexdigest()
     policy = dict(base, kind="local-gguf-method-recheck-v1", target=9, skill=skill_id,
                   primary_run=digest(primary_run), skills=digest(skills), method=digest(replacement),
                   transport=source["recheck_code"], method_code=digest(code),
                   tools_image=source["tools_image"], engine_image=source["engine_image"])
+    if skill_id == VIDEO:
+        policy["wave"] = 3
     if skill_id in WAVE:
         policy["wave"] = 2
         if chosen[0].get("executor") == "backup":

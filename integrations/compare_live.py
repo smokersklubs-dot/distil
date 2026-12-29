@@ -18,9 +18,12 @@ def signature(roots):
     if len(roots) >= 4:
         from integrations.targeted.policy import SKILLS
         watched.extend(roots[3] / sid for sid in SKILLS)
-    if len(roots) == 5:
+    if len(roots) >= 5:
         from integrations.targeted.policy import WAVE
         watched.extend(roots[4] / sid for sid in WAVE)
+    if len(roots) == 6:
+        from integrations.targeted.policy import VIDEO
+        watched.append(roots[5] / VIDEO)
     for index, root in enumerate(watched):
         for role in ROLES:
             for receipt in (root / role).glob("*/receipt.json"):
@@ -59,7 +62,7 @@ def snapshot(roots, destination):
 
 
 def follow(roots, destination, hours):
-    require(len(roots) in (3, 4, 5) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
+    require(len(roots) in (3, 4, 5, 6) and all(p.is_dir() and not p.is_symlink() for p in (*roots, destination)),
             "Expected distinct input and output directories")
     paths = [p.resolve() for p in (*roots, destination)]
     require(len(set(paths)) == len(paths) and
@@ -102,6 +105,7 @@ def main():
     parser.add_argument("--targets", type=Path)
     parser.add_argument("--wave", type=Path)
     parser.add_argument("--hours", type=int, default=0, choices=range(0, 73), metavar="0..72")
+    parser.add_argument("--video", type=Path)
     args = parser.parse_args()
     os.umask(0o077)
     roots = [args.primary, args.browser, args.retry]
@@ -111,6 +115,10 @@ def main():
         if not args.targets:
             parser.error("--wave requires --targets")
         roots.append(args.wave)
+    if args.video is not None:
+        if not args.wave:
+            parser.error("--video requires --wave")
+        roots.append(args.video)
     return follow(roots, args.destination, args.hours)
 
 

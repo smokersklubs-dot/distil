@@ -129,3 +129,28 @@ python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY
 ```
 
 Le bilan à cinq entrées vérifie les empreintes des premiers lots et compte 180 cas initiaux, 18 cas Chromium, 9 reprises analytiques, 9 reprises agents et 36 nouvelles situations. Les quatre compétences entières sortent du décompte initial dès l’activation du deuxième lot. Le compteur peut donc baisser temporairement. Une situation disparue ou échouée ne reçoit aucun crédit de substitution. Une reprise ne démarre que si le moteur concerné est encore actif. Après son arrêt, les cas absents restent à réaliser dans une session dédiée sous verrou.
+
+### Reprise vidéo sous verrou après les lots déjà en file
+
+La procédure vidéo distingue l'ordre de rendu local de la publication et de l'attestation de fin.
+La décision appartient au modèle. Aucune valeur de sortie n’est injectée. Le contrat, les cas
+et le contrôle du fichier par FFmpeg et ffprobe restent identiques.
+
+Utiliser deux nouveaux dossiers privés distincts VIDEO et SUMMARY3, en mode 0700,
+appartenant à l’UID 10001. La commande vidéo attend le même verrou que le lot initial et Chromium.
+Elle compare les empreintes des trois modèles et du binaire au manifeste initial, lance un unique
+moteur à la fois et ignore les emplacements déjà enregistrés, y compris les échecs.
+Le contrôleur et les tâches utilisent les images locales d’origine. Aucune connexion externe.
+
+```sh
+python3 -B -m integrations.targeted.video --primary "$PRIMARY" --out "$VIDEO" --lock "$LOCK" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE" --video "$VIDEO"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY3" --targets "$TARGETS" --wave "$WAVE" --video "$VIDEO" --hours 72
+```
+
+Dès l’activation du lot vidéo, utiliser le rapport à six entrées. Le suivi peut démarrer
+pendant l’attente du verrou. Les neuf situations vidéo sont réservées au nouveau lot, même
+si aucun reçu n’existe encore. Le bilan vérifie les versions des lots précédents et conserve
+171 essais initiaux, 18 Chromium, 9 analytiques, 9 agents, 36 du deuxième lot et 9 vidéo.
+Les rapports historiques restent associés à leurs sources d’origine.
