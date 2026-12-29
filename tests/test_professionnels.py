@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from distil_engine.core import Registry, DistilError, scan, validate_skill, import_markdown
 from distil_engine.benchmark import run_benchmark, evaluate
+from scripts.qwen_campaign import historical_cohort_paths
 
 DRAFTS=Path("candidates/professionnels")
 CASES=Path("evaluations/professionnels")
@@ -66,7 +67,7 @@ class ProfessionalTests(unittest.TestCase):
             self.assertGreaterEqual(len(plan["artifacts"]),3)
             self.assertGreaterEqual(len(plan["acceptance_gates"]),4)
     def test_catalogue_28_private_candidates(self):
-        for p in Path("fiches").glob("fiche-*.md"):
+        for p in historical_cohort_paths():
             self.reg.add(import_markdown(p))
         for p in Path("candidates/gemini").glob("*.json"):
             self.reg.add(load(p))

@@ -10,9 +10,19 @@ from distil_engine.core import Registry, import_markdown, check_text, digest
 from distil_engine.benchmark import LocalModel, run_benchmark
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
+def historical_cohort_paths():
+    """The 13 evaluated historical skills; new notes remain candidates, not qualified."""
+    cases=sorted((ROOT/"evaluations/historiques").glob("fiche-*.json"))
+    if len(cases)!=13:
+        raise ValueError("Historical preflight cohort must contain exactly 13 case files")
+    paths=[ROOT/"fiches"/(p.stem+".md") for p in cases]
+    if not all(p.is_file() for p in paths):
+        raise ValueError("Missing historical preflight source")
+    return paths
+
 def catalogue():
     entries=[]
-    for p in sorted((ROOT/"fiches").glob("fiche-*.md")):
+    for p in historical_cohort_paths():
         entries.append((import_markdown(p), ROOT/"evaluations/historiques"/(p.stem+".json")))
     for group in ("gemini","professionnels"):
         for p in sorted((ROOT/"candidates"/group).glob("*.json")):

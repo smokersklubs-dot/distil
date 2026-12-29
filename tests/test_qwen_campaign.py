@@ -1,6 +1,10 @@
 import json
 import unittest
-from scripts.qwen_campaign import catalogue,repair_format
+import shutil
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+from scripts.qwen_campaign import ROOT,catalogue,repair_format
 from distil_engine.core import validate_skill,scan
 from distil_engine.benchmark import evaluate
 
@@ -19,6 +23,19 @@ class CampaignTests(unittest.TestCase):
                 self.assertTrue(all(evaluate(c["reference"],c["checks"])))
                 count+=1
         self.assertEqual(count,95)
+    def test_new_note_does_not_change_frozen_preflight_cohort(self):
+        expected=[d["id"] for d,_ in catalogue()]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name in ("fiches","candidates","evaluations"):
+                shutil.copytree(ROOT/name,root/name)
+            extra=root/"fiches"/"fiche-999-unqualified.md"
+            extra.write_text("# Unqualified note",encoding="utf-8")
+            with patch("scripts.qwen_campaign.ROOT",root):
+                self.assertEqual([d["id"] for d,_ in catalogue()],expected)
+                next((root/"fiches").glob("fiche-01-*.md")).unlink()
+                with self.assertRaisesRegex(ValueError,"Missing historical"):
+                    catalogue()
     def test_repair_does_not_change_substantive_rules(self):
         for item,_ in catalogue():
             changed=repair_format(item)

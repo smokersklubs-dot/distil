@@ -13,6 +13,7 @@ from distil_engine.core import Registry, DistilError, scan, validate_skill, impo
 from distil_engine.benchmark import run_benchmark, evaluate, LocalModel, propose, improve
 from distil_engine.interfaces import view, mcp_message
 from integrations.ollobu_client import approved_skills
+from scripts.qwen_campaign import historical_cohort_paths
 
 def skill(scope="public"):
     return {"id":"test-skill","title":"Write a report","description":"Prepare a report","steps":["Write a clear report"],"checks":["Check output"],"source":"synthetic fixture","scope":scope}
@@ -33,8 +34,13 @@ class EngineTests(unittest.TestCase):
         bid=self.reg.record_benchmark(item["id"],item["version"],report)
         return self.reg.review(item["id"],item["version"],"approve","test-reviewer","synthetic fixture",bid)
     def test_import_originals(self):
-        items=[self.reg.add(import_markdown(p)) for p in Path("fiches").glob("fiche-*.md")]
-        self.assertEqual(len(items),13)
+        cohort=historical_cohort_paths()
+        self.assertEqual(len(cohort),13)
+        paths=sorted(Path("fiches").resolve().glob("fiche-*.md"))
+        self.assertTrue(set(cohort)<=set(paths))
+        items=[self.reg.add(import_markdown(p)) for p in paths]
+        self.assertEqual(len(items),len(paths))
+        self.assertEqual(len({i["id"] for i in items}),len(paths))
         self.assertTrue(all(i["status"]=="candidate" and i["scope"]=="private" for i in items))
         self.assertEqual(view(self.reg,"list",{}),[])
     def test_idempotent(self):

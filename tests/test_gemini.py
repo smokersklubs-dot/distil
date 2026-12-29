@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from distil_engine.core import Registry, DistilError, scan, validate_skill, import_markdown
 from distil_engine.benchmark import run_benchmark, evaluate, improve
+from scripts.qwen_campaign import historical_cohort_paths
 
 DRAFTS=Path("candidates/gemini")
 CASES=Path("evaluations/gemini")
@@ -33,7 +34,7 @@ class GeminiTests(unittest.TestCase):
                 count+=1
         self.assertEqual(count,12)
     def test_register_seventeen_no_approval(self):
-        for f in Path("fiches").glob("fiche-*.md"):
+        for f in historical_cohort_paths():
             self.reg.add(import_markdown(f))
         for draft in drafts():
             self.reg.add(draft)

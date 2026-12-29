@@ -9,6 +9,7 @@ permissions:
   actions: read
 jobs:
   artifacts:
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -28,7 +29,7 @@ jobs:
           if type(d['run_id']) is not int or d['run_id']<=0:raise SystemExit('Invalid run')
           if not re.fullmatch('[a-f0-9]{40}',d['commit']):raise SystemExit('Invalid commit')
           if d['model'] not in ('qwen3:8b','qwen3:14b'):raise SystemExit('Unsupported model')
-          if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*'),('independent-option-qwen14-v8','v8-qwen14-*'),('blind-decision-qwen14-v9','v9-qwen14-*')}:raise SystemExit('Unsupported benchmark')
+          if (d['protocol'],d['pattern']) not in {('full-procedure-editorial-v5','v5-qwen8-*'),('justified-literal-choice-v6','v6-qwen8-*'),('full-procedure-qwen14-v7','v7-qwen14-*'),('independent-option-qwen14-v8','v8-qwen14-*'),('blind-decision-qwen14-v9','v9-qwen14-*'),('guided-choice-qwen14-v10','v10-qwen14-*')}:raise SystemExit('Unsupported benchmark')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               for k,v in d.items():f.write(f'{k}={v}\n')
           PY
