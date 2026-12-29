@@ -1,0 +1,25 @@
+# Contrôler une campagne DISTIL
+
+## Pré-test des 28 compétences
+
+Le plan fixe 13 fiches historiques, quatre fiches Gemini et onze fiches professionnelles. Le registre peut accueillir d’autres fiches. Le pré-test exige toujours les mêmes 95 situations, répétées trois fois avec et sans fiche. Une campagne donne donc 570 décisions à contrôler. Les réponses sans fiche servent de comparaison. Une erreur de modèle ou de format bloque le passage, y compris sur cette comparaison.
+
+Les V9 et V10 utilisent Qwen3 14B. La V9 demande une décision provisoire puis le choix du libellé. La V10 reprend le protocole de décision directe de la V7 et précise deux procédures. L'agent doit distinguer droits demandés et droits accordés. L'interface attend un acte de confirmation distinct de l'ouverture de la boîte de dialogue.
+
+Pour chaque version, conserver hors dépôt les 14 ZIP de GitHub Actions et le manifeste de l'API GitHub listant les artefacts du run. Utiliser un dossier distinct par campagne. Exemple de relecture V10 depuis la racine du dépôt avec les archives déjà téléchargées.
+
+```bash
+PYTHONPATH=. python3 scripts/verify_campaign_archives.py /tmp/distil-v10-zips /tmp/v10-manifest.json \
+  --run-id 52507603857 --version 10 --commit 48d4ae81d4d28e3531fe2022b97f22b13987b350 \
+  --out /tmp/controle-v10.json
+```
+
+Le programme contrôle la provenance déclarée, les empreintes des ZIP, les deux noms attendus par lot, les paramètres d'inférence, les empreintes des procédures et des cas, puis recalcule les décisions à partir des empreintes des choix. Il écrit le constat complet même si le seuil est manqué. Pour une campagne incomplète ou incohérente, il s'arrête sans produire de résultat agrégé. Une empreinte confirme l'intégrité de la donnée comparée. L'origine de l'inférence se contrôle également dans les journaux du run GitHub.
+
+## Recette des livrables
+
+Avant tout démarrage, le workflow vérifie le succès du run source sur la branche et le commit prévus. Il recalcule les 84 références structurées et vérifie les 28 rapports. Un même modèle sert pour le pré-test et la recette. Le moteur génère une réponse par situation, à partir de la fiche, des données fictives et d'un schéma de structure. Le corrigé reste séparé. Les réponses sont traitées comme des données. Les exécutants locaux utilisent des opérations prédéfinies.
+
+Les sept lots doivent fournir chacun 12 reçus dans l'ordre attendu, avec leur journal. Pour chaque succès, le vérificateur exige les contrôles nommés du métier et les fichiers attendus. Il recalcule leurs empreintes, relit les sorties publiables, contrôle les CSV et rejoue l'audit HTTP local. Les six réponses rédactionnelles libres restent sur le runner temporaire. Leurs champs structurés sont contrôlables par empreinte. Une relecture humaine du texte suppose un nouvel essai confidentiel qui permette de le conserver.
+
+La recette couvre entre autres des transactions SQLite, des restaurations après erreur, des corrections de configuration réversibles, des interactions Chromium et des médias d'essai produits localement. Les environnements Coolify et WordPress réels, la reconnaissance vocale, les appareils physiques, la qualité éditoriale et artistique et les avis humains restent des contrôles distincts. Aucune validation humaine n'est déduite des essais automatiques. Les essais ne provoquent aucun envoi commercial, aucune bascule, ni aucune modification en production.
