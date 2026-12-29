@@ -27,6 +27,19 @@ def method(skill_id):
     return data
 
 
+def prepare_rates(primary_run):
+    """Separate queue for the entire analytics block. Preserve the original cases."""
+    from integrations.recheck.worker import cases
+    fixtures, skills, _ = prepare()
+    batch = cases(fixtures)
+    require(len(batch) == 3 and all(f["skill_id"] == ANALYTICS for f in batch), "Bad rate scope")
+    code = {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+            for name in ("__init__.py", "policy.py", "host.py", "worker.py", "video.py")}
+    settings = dict(recheck_policy(primary_run), kind="local-gguf-rate-review-v8",
+                    business_revision=8, method_code=digest(code))
+    return batch, skills, settings
+
+
 def prepare_target(primary_run, skill_id):
     fixtures, original, base = prepare()
     require(skill_id in original and skill_id in SKILLS + WAVE + (VIDEO,), "Unknown skill")

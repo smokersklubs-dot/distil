@@ -154,3 +154,28 @@ pendant l’attente du verrou. Les neuf situations vidéo sont réservées au no
 si aucun reçu n’existe encore. Le bilan vérifie les versions des lots précédents et conserve
 171 essais initiaux, 18 Chromium, 9 analytiques, 9 agents, 36 du deuxième lot et 9 vidéo.
 Les rapports historiques restent associés à leurs sources d’origine.
+
+### Reprise du taux de conversion
+
+Le taux absent avec un dénominateur positif entraînait un diagnostic de type trop général.
+La révision 8 rappelle la méthode de calcul dès le brief et pendant la relecture. Le modèle
+reste responsable de la valeur. Les contrôles, le schéma nullable, le budget de deux appels,
+les cas et la vérification des livrables restent identiques. Une réponse révisée est définitive.
+
+Utiliser deux répertoires privés neufs RATES et SUMMARY4, en mode 0700, appartenant à
+l’UID 10001. Le même lanceur isolé attend le verrou commun. L’option `--rates` sélectionne
+uniquement les trois cas d’analyse pour chacun des trois modèles. Aucun rendu vidéo
+supplémentaire. Le suivi peut démarrer pendant l’attente du verrou.
+
+```sh
+python3 -B -m integrations.targeted.video --rates --primary "$PRIMARY" --out "$RATES" --lock "$LOCK" \
+  --binary "$LLAMA_SERVER" --qwen "$QWEN_GGUF" --venus "$VENUS_GGUF" --muse "$MUSE_GGUF"
+python3 -B -m integrations.targeted.report "$PRIMARY" "$BROWSER" "$RETRY" "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES"
+python3 -B -m integrations.compare_live "$PRIMARY" "$BROWSER" "$RETRY" "$SUMMARY4" --targets "$TARGETS" --wave "$WAVE" --video "$VIDEO" --rates "$RATES" --hours 72
+```
+
+Dès l’activation, le septième dossier remplace le bloc analytique V6 entier.
+Le rapport vérifie encore les preuves V6 et ne leur attribue aucun point.
+Le champ `recheck` indique les résultats V8. Le total reste de 252 situations.
+Les six autres entrées demeurent en lecture seule. Les rapports historiques
+s’utilisent avec leurs révisions d’origine.

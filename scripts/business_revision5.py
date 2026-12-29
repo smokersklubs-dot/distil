@@ -125,7 +125,18 @@ def backup_advice(inputs, draft):
     return ""
 
 
+RATE_METHOD = (
+    "Traite conversion_rate séparément des devises et des lignes nettoyées. "
+    "Lis les compteurs orders et visits fournis. Contrôle le dénominateur visits. "
+    "Quand il est positif, calcule orders divisé par visits en décimal, même si aucune commande "
+    "n'a été passée. Vérifie que le produit du taux par visits redonne orders à l'arrondi près. "
+    "Réserve null au cas où visits est nul. N'utilise ni pourcentage ni division entière."
+)
+
+
 def needs_rewrite_for(revision, key, inputs, draft):
+    if type(revision) is int and revision == 8 and key == "data-analytics-tracking":
+        return analytics_needs_rewrite(inputs, draft)
     if type(revision) is int and revision == 7 and key == "backup":
         return bool(backup_advice(inputs, draft))
     if _analytics_policy(revision, key):
@@ -134,6 +145,13 @@ def needs_rewrite_for(revision, key, inputs, draft):
 
 
 def clarification_for(revision, key, inputs, draft):
+    if type(revision) is int and revision == 8 and key == "data-analytics-tracking":
+        advice = analytics_clarification(inputs, draft)
+        if not advice:
+            return ""
+        # A nullable draft can trigger a generic type error in V6. Always restore
+        # the arithmetic instruction on review, without echoing any source values.
+        return advice + "\n" + RATE_METHOD
     if type(revision) is int and revision == 7 and key == "backup":
         note = backup_advice(inputs, draft)
         return "\n" + note if note else ""

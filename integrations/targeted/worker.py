@@ -5,7 +5,7 @@ import sys
 
 from integrations.recheck.report import load_primary
 from integrations.recheck.worker import LocalPipe
-from integrations.targeted.policy import prepare_target
+from integrations.targeted.policy import ANALYTICS, prepare_rates, prepare_target
 from scripts.vps_campaign import ROLES, compare, manifest, record, require, slot
 from scripts.vps_isolated import transport_failed
 
@@ -14,7 +14,10 @@ def main(role, skill_id):
     os.umask(0o077)
     require(role in ROLES, "Unknown role")
     primary = load_primary(Path("/primary"))
-    selected, skills, policy = prepare_target(primary, skill_id)
+    if skill_id == ANALYTICS:
+        selected, skills, policy = prepare_rates(primary)
+    else:
+        selected, skills, policy = prepare_target(primary, skill_id)
     out = Path("/targets") / skill_id
     out.mkdir(mode=0o700, exist_ok=True)
     require(not out.is_symlink(), "Unsafe output")

@@ -1,4 +1,4 @@
-"""Dedicated offline video queue. Wait for the existing scheduler lock."""
+"""Dedicated offline queue for video or analytics. Wait for the existing scheduler lock."""
 import argparse
 import fcntl
 import json
@@ -12,14 +12,16 @@ import time
 from integrations.recheck.host import CID, request
 from integrations.recheck.report import load_primary
 from integrations.targeted.host import sandbox
-from integrations.targeted.policy import VIDEO, prepare_target
+from integrations.targeted.policy import ANALYTICS, VIDEO, prepare_rates, prepare_target
 from scripts.vps_campaign import ROLES, manifest, require, slot
 from scripts.vps_isolated import docker, engine_args, memory_limit, open_directory
 from scripts.vps_server import _inspect, _resources, _unchanged, identify
 
 
 def pending(out, role, batch):
-    root = out / VIDEO / role
+    skills = {case["skill_id"] for case in batch}
+    require(len(skills) == 1 and skills <= {VIDEO, ANALYTICS}, "Unknown skill")
+    root = out / next(iter(skills)) / role
     require(not root.is_symlink() and not any(root.glob(".work-*")), "Unfinished work")
     absent = []
     for case in batch:
@@ -45,7 +47,7 @@ def wait_ready(cid, role):
     raise TimeoutError("Model not ready")
 
 
-def execute(primary, out, run, role, files, stamps):
+def execute(primary, out, run, role, files, stamps, skill):
     _unchanged(files, stamps)
     available, _ = _resources()
     limit = memory_limit(run["models"][role]["bytes"], available)
@@ -55,10 +57,10 @@ def execute(primary, out, run, role, files, stamps):
                  env=dict(os.environ, LLAMA_API_KEY=secrets.token_urlsafe(32))).stdout.strip()
     require(CID.fullmatch(cid), "Unexpected container ID")
     try:
-        print("START_VIDEO", role, flush=True)
+        print("START", role, skill, flush=True)
         wait_ready(cid, role)
-        result = sandbox(primary, out, run["policy"], role, cid, VIDEO)
-        require(result in (0, 10), "Video worker stopped")
+        result = sandbox(primary, out, run["policy"], role, cid, skill)
+        require(result in (0, 10), "Isolated worker stopped")
     finally:
         if docker(["ps", "-q", "--no-trunc", "--filter", "id=" + cid],
                   text=True, capture_output=True).stdout.strip() == cid:
@@ -81,8 +83,9 @@ def main(args):
         fcntl.flock(shared, fcntl.LOCK_EX)
         require(os.path.samestat(os.fstat(shared.fileno()), args.lock.stat()), "Lock changed")
         run = load_primary(primary)
-        batch, _, expected = prepare_target(run, VIDEO)
-        folder = out / VIDEO
+        skill = ANALYTICS if args.rates else VIDEO
+        batch, _, expected = prepare_rates(run) if args.rates else prepare_target(run, VIDEO)
+        folder = out / skill
         require(not folder.is_symlink() and all(p == folder for p in out.iterdir()), "Invalid output")
         if folder.exists():
             manifest(folder, expected, run["models"])
@@ -92,17 +95,18 @@ def main(args):
         require(identify(paths, binary) == run["models"], "Changed model or binary")
         for role in ROLES:
             if pending(out, role, batch):
-                execute(primary, out, run, role, *inspected[role])
-                require(not pending(out, role, batch), "Incomplete video batch")
-        print("VIDEO_RECEIPTS_COMPLETE", flush=True)
+                execute(primary, out, run, role, *inspected[role], skill)
+                require(not pending(out, role, batch), "Incomplete isolated batch")
+        print("RECEIPTS_COMPLETE", skill, flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rates", action="store_true")
     for name in (*ROLES, "binary", "primary", "out", "lock"):
         parser.add_argument("--" + name, type=Path, required=True)
     try:
         main(parser.parse_args())
     except Exception as exc:
-        print("VIDEO_STOP", type(exc).__name__, getattr(exc, "returncode", "-"), file=sys.stderr)
+        print("QUEUE_STOP", type(exc).__name__, getattr(exc, "returncode", "-"), file=sys.stderr)
         raise SystemExit(2)

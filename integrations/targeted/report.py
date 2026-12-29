@@ -67,7 +67,11 @@ V1_METHOD = "2aafffeaf2517273e27fb7b5ade1a82db127f029517afd0447eec811da10381f"
 V2_METHOD = "738bc376088e7276d34df015f5e0b2e300c944c3f20bb4454ebd153f2d8b9e08"
 
 
-def combine(primary, browser, retry, targets, wave=None, video=None):
+V23_CODE = "8d9e876ee9ee25f1f52c6aeaa9f0221f7ed8ac2eeecda1d9efb6206f25ad8286"
+V3_METHOD = "a2622f4071a3d0da9e6b337a607051f525d5e44e76a65e62258548b5496b4120"
+
+
+def combine(primary, browser, retry, targets, wave=None, video=None, rates=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -122,7 +126,24 @@ def combine(primary, browser, retry, targets, wave=None, video=None):
     if wave is not None:
         baseline["code"] = V6_CODE
     third = _replacement(retry, baseline, first, seen)
-    current = include(retry, third, fresh, skills)
+    rate_run = None
+    if rates is None:
+        current = include(retry, third, fresh, skills)
+    else:
+        rates = Path(rates)
+        require(video is not None and rates.is_dir() and not rates.is_symlink() and
+                all(p.name == analytics.SKILL and p.is_dir() and not p.is_symlink()
+                    for p in rates.iterdir()), "Invalid rate queue")
+        # Validate all V6 evidence, but do not append it to the counted groups.
+        campaign.compare(retry, third, fresh, skills)
+        directory = rates / analytics.SKILL
+        batch, catalogue, expected = policy.prepare_rates(first)
+        require(sorted(map(digest, batch)) == sorted(map(digest, fresh))
+                and digest(catalogue) == digest(skills) and expected["business_revision"] == 8,
+                "Analytics cases or catalogue changed")
+        if not _pending(directory):
+            rate_run = _replacement(directory, expected, first, seen)
+        current = include(directory, rate_run, fresh, skills)
     runs, summaries = {}, {}
     for sid in scope:
         root = (video if sid == policy.VIDEO else wave if sid in policy.WAVE else targets) / sid
@@ -135,6 +156,9 @@ def combine(primary, browser, retry, targets, wave=None, video=None):
                 expected.update(code=V6_CODE, method_code=V1_METHOD)
             if video is not None and sid in policy.WAVE:
                 expected["method_code"] = V2_METHOD
+            if rates is not None and sid in policy.WAVE + (policy.VIDEO,):
+                expected.update(code=V23_CODE,
+                                method_code=V3_METHOD if sid == policy.VIDEO else V2_METHOD)
             revision = 7 if sid in policy.WAVE and assigned[0].get("executor") == "backup" else 5
             require(len(batch) == 3 and sorted(map(digest, batch)) == sorted(map(digest, assigned))
                     and set(catalogue) == set(skills) and expected["business_revision"] == revision,
@@ -154,7 +178,9 @@ def combine(primary, browser, retry, targets, wave=None, video=None):
         model["targeted"] = {sid: _counts(summary, role) for sid, summary in summaries.items()}
         models[role] = model
     return {
-        "kind": ("composite-video" if video is not None else
+        "rates_run": rate_run["id"] if rate_run else None,
+        "rates_policy": rate_run["policy"] if rate_run else None,
+        "kind": ("composite-rates-v8" if rates is not None else "composite-video" if video is not None else
                  "composite-v5-v6-v7" if wave is not None else "composite-v5-v6-targeted"), "primary_run": first["id"], "retry_run": third["id"],
         "primary_policy": first["policy"], "retry_policy": third["policy"],
         "secondary_run": second["id"] if second else None,
@@ -176,9 +202,10 @@ def main():
         parser.add_argument(name, type=Path)
     parser.add_argument("--wave", type=Path)
     parser.add_argument("--video", type=Path)
+    parser.add_argument("--rates", type=Path)
     args = parser.parse_args()
     try:
-        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video)
+        summary = combine(args.primary, args.browser, args.retry, args.targets, args.wave, args.video, args.rates)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2
