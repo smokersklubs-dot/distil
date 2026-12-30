@@ -1,7 +1,7 @@
 # DISTIL Engine 0.1 — démarrage local
 
 Python 3.10+ (bibliothèque standard, aucune installation de dépendance).
-Depuis la racine du dépôt :
+Aucun modèle ni serveur Ollama n’est requis pour l’import, le registre, l’API, MCP ou les tests du moteur. Depuis la racine du dépôt :
 
     python -m distil_engine --db distil.sqlite3 import-fiches fiches
     python -m distil_engine stats
@@ -20,13 +20,15 @@ Le registre conserve chaque version et son empreinte SHA-256 ; une contribution
 identique est idempotente. La recherche et les suggestions de similitude sont
 lexicales, pas des embeddings ni une détection certaine de contradictions.
 
-## Extraire et qualifier avec Ollama local
+## Inférence facultative avec Ollama local
 Préparer une session autorisée, anonymisée et placée hors du dépôt (private/).
-Ne jamais y placer une conversation sans consentement. Les modèles doivent déjà
-être installés et le serveur actif, aucun téléchargement automatique.
+Ne jamais y placer une conversation sans consentement. Pour ces seules commandes,
+choisir un modèle déjà installé sur un serveur Ollama local actif et définir
+`DISTIL_MODEL` dans le shell avec son identifiant. Qwen n’est pas requis et aucun
+modèle n’est téléchargé automatiquement.
 
-    python -m distil_engine extract private/session.txt --model qwen3:8b --authorized
-    python -m distil_engine benchmark structured-report examples/cases.json --model qwen3:8b
+    python -m distil_engine extract private/session.txt --model "$DISTIL_MODEL" --authorized
+    python -m distil_engine benchmark structured-report examples/cases.json --model "$DISTIL_MODEL"
 
 Adapter les cas et les critères au travail réel : l'exemple est synthétique et
 ne prouve aucune capacité métier. Chaque cas est comparé à sa référence, puis
@@ -34,7 +36,7 @@ soumis au même modèle avec et sans la compétence, trois essais par défaut.
 Les résultats et empreintes sont enregistrés, pas les réponses brutes.
 Pour comparer plusieurs modèles, lancer le benchmark séparément avec chacun.
 
-    python -m distil_engine improve structured-report BENCHMARK_ID --version 1 --model qwen3:8b
+    python -m distil_engine improve structured-report BENCHMARK_ID --version 1 --model "$DISTIL_MODEL"
 
 Cette opération propose une nouvelle version candidate sur la base des échecs,
 sans garantie d'amélioration. Refaire les essais et la revue.
@@ -84,7 +86,7 @@ seule. Aucune mesure réelle de Qwen n'est revendiquée sans rapport enregistré
 ## Contributions Gemini (brouillons)
 
     python -m distil_engine import-candidates candidates/gemini
-    python -m distil_engine benchmark codage-execution-sure evaluations/gemini/codage-execution-sure.json --model qwen3:8b
+    python -m distil_engine benchmark codage-execution-sure evaluations/gemini/codage-execution-sure.json --model "$DISTIL_MODEL"
 
 Les quatre fiches Gemini et les fiches historiques importées exigent une
 qualification externe réelle : leur benchmark textuel est un pré-test,
@@ -107,7 +109,11 @@ approuvé par l'import. Les 44 cas supplémentaires et les 11 plans métier de
 qualification sont décrits dans [evaluations/professionnels](../evaluations/professionnels/README.md).
 Les pré-tests textuels restent distincts des vérifications d'artefacts réels.
 
-## Campagne réelle Qwen (préqualification)
+## Campagnes historiques Qwen (préqualification)
+
+Ces campagnes ciblent Qwen par construction. Elles ne sont ni un prérequis du
+moteur ni une preuve de qualification métier. Leurs workflows sont distincts
+de la CI du moteur et certains se déclenchent sur des chemins de campagne précis.
 
 Le workflow GitHub `Qwen real preflight 28 skills` démarre une instance
 Ollama CPU sur le loopback de chaque runner standard du dépôt public,
