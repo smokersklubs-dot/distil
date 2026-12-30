@@ -1,9 +1,9 @@
 # Méthodologie complète de distillation
 
-C'est la méthode entière, adaptée de `skill-distill` à notre façon de travailler. Elle sert à transformer n'importe quelle bonne session en fiche qu'un élève (le Qwen d'Ollobu, ou une future session) peut suivre pour refaire le travail au même niveau.
+C'est la méthode entière, adaptée de `skill-distill` à notre façon de travailler. Elle sert à transformer n'importe quelle bonne session en fiche qu'un modèle élève (quel qu'il soit, ou une future session) peut suivre pour refaire le travail au même niveau.
 
 ### Étape 0 — Fixer les entrées
-- **L'élève** : le harnais + le modèle (ex. Qwen3 8B dans Ollobu). Il doit être nommé avant de commencer.
+- **L'élève** : le harnais + le modèle choisi (n'importe quel modèle). Il doit être nommé avant de commencer.
 - **La session de référence** : la session qui a bien marché, relue en entier — le résumé n'est qu'une carte, jamais le résultat.
 - **La demande d'origine** : le premier message de Bernard, mot pour mot. On ne l'améliore pas : l'élève reçoit exactement la même.
 - **L'état de départ** : l'état propre d'où la session est partie (commit, fichiers, comptes) — un essai qui part d'un état sale ne peut pas être jugé.
@@ -72,4 +72,4 @@ Un seul passage de correctifs par itération, chacun relié à une panne vue ; s
 
 ### Application chez nous, dès maintenant
 - Les fiches 1 à 13 ci-dessous sont écrites selon les étapes 0–3 (références = nos sessions réelles, critères et vérifications inclus).
-- Les étapes 4 à 9 (les essais de l'élève) se feront quand Qwen tournera sur le serveur de Bernard : première candidate, la fiche 2 (sauvegarde) ou la fiche 1 (registre), petites et bien contrôlables.
+- Les étapes 4 à 9 (les essais de l'élève) se feront sur le modèle et le harnais choisis par Bernard : première candidate, la fiche 2 (sauvegarde) ou la fiche 1 (registre), petites et bien contrôlables.

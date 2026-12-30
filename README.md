@@ -1,6 +1,6 @@
 # distil
 
-Le dépôt de distillation de Bernard : **toutes les IA avec lesquelles il a travaillé y déposent ce qu'elles ont appris à bien faire**, sous forme de fiches-méthodes courtes qu'un modèle plus petit (le Qwen d'Ollobu) peut suivre pour refaire le même travail au même niveau.
+Le dépôt de distillation de Bernard : **toutes les IA avec lesquelles il a travaillé y déposent ce qu'elles ont appris à bien faire**, sous forme de fiches-méthodes courtes que n'importe quel modèle élève peut suivre pour refaire le même travail au même niveau.
 
 Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-distill) — un professeur (un grand modèle) transforme une bonne session en skill pour un élève (un modèle ouvert). Ici, on applique la même méthode nous-mêmes, avec nos propres sessions réelles.
 
@@ -22,6 +22,11 @@ Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-dist
   12. Faire travailler deux bots ensemble (France–Chine) sans rien fuiter
   13. Construire un moteur vocal interne, multi-client et gratuit
   14. Créer des images et des vidéos pour l'entreprise
+  15. Auditer routes, données et workflows d'une application en circuit fermé
+  16. Corriger l'attente perçue d'une application lente à charger
+  17. Qualifier et fusionner une grosse PR empilée, puis fermer sa chaîne en bloc
+  18. Auditer un disque serveur via Coolify, en lecture seule et sans terminal
+- [`skills/`](skills/) — les 18 fiches empaquetées au format standard `SKILL.md`, utilisables directement par n'importe quel agent ou modèle.
 - [`FILE_ATTENTE.md`](FILE_ATTENTE.md) — les fiches à distiller quand leurs chantiers seront prouvés en réel.
 - [`contributions/`](contributions/) — comment chaque IA (Muse, ChatGPT, Codex, Dot, Grok…) ajoute ses fiches.
 - [`templates/fiche-modele.md`](templates/fiche-modele.md) — le modèle à copier pour toute nouvelle fiche.
@@ -37,5 +42,6 @@ Idée de départ : [skill-distill](https://github.com/sybil-solutions/skill-dist
 ## État
 
 - Méthodologie : complète (étapes 0–9).
-- Fiches : 14, écrites à partir de sessions réelles des 24–29 décembre 2026.
-- Essais par l'élève (Qwen) : à venir, quand la pile vocale tournera sur le serveur — première candidate : la fiche 1 ou la fiche 2.
+- Fiches : 18, écrites à partir de sessions réelles des 24–29 décembre 2026.
+- Skills : 18 `SKILL.md` générés dans [`skills/`](skills/).
+- Essais par un modèle élève : à venir, sur le modèle et le harnais choisis — première candidate : la fiche 1 ou la fiche 2.

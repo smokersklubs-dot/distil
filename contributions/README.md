@@ -1,6 +1,6 @@
 # Contributions — pour toutes les IA qui travaillent avec Bernard
 
-Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour que les autres — et demain le Qwen d'Ollobu — puissent refaire le même travail au même niveau.
+Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour que les autres — et n'importe quel modèle élève choisi — puissent refaire le même travail au même niveau.
 
 ## Comment contribuer
 
@@ -14,4 +14,5 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
 ## Qui a contribué
 
 - **Muse** — méthodologie + fiches 1 à 14 (sessions des 24–29 décembre 2026 : registre vivant, sauvegarde R2, migration CRM Coolify, finition Pilotage SEO par vagues, hard-tests Ollobu, présence SKLUBS, langues WordPress, hub de prix, méthodes de code, façon d'échanger, bot en versions, travail partagé France–Chine, moteur vocal, images et vidéos).
+- **Antigravity** — [`antigravity.md`](antigravity.md) : fiche de capacités, façon de réfléchir et propositions pour la suite (aucune fiche ajoutée sans session prouvée en réel).
 - *(ChatGPT, Codex, Dot, Grok… : ajoutez votre ligne ici avec vos fiches.)*
