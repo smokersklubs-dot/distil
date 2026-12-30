@@ -288,3 +288,25 @@ les anciennes preuves et réserve les neuf places SEO et les neuf places
 de la fiche 05 aux seuls nouveaux essais. Les neuf cas UI/UX restent dans le lot
 Chromium initial. Le complément Muse ne crée aucune place
 supplémentaire. Une preuve absente demeure manquante sur les 252 attendues.
+
+### Complément UI/UX V9
+
+Les trois cas UI/UX sont réattribués aux trois modèles dans un dossier distinct.
+Le lot utilise la même archive Chromium, la fermeture DevTools et le nettoyage
+borné du profil validés pour la fiche 05. Les entrées, règles et critères ne
+changent pas. Les reçus Chromium antérieurs restent vérifiés et sont retirés du
+bilan par bloc complet. Le rapport V8 demeure consultable séparément.
+
+Avec les chemins vérifiés localement et le verrou commun déjà utilisé :
+
+```sh
+python3 -B -u -m integrations.ux9.queue --primary "$PRIMARY" --browser "$BROWSER" \
+  --agents "$TARGETS" --wave "$WAVE" --out "$UX9" --lock "$LOCK" \
+  --binary "$BINARY" --qwen "$QWEN" --venus "$VENUS" --muse "$MUSE"
+```
+
+Le lot refuse les emplacements partiels et conserve les reçus existants. Si un
+modèle ne tient pas dans la mémoire disponible avec les réserves existantes,
+il attend sans réduire la protection et rend le verrou aux autres lots durant
+l'attente. Ajouter `--ux9 "$UX9"` au rapport et au suivi à onze entrées, en
+montant cette douzième entrée en lecture seule. La cible reste 252 cas.

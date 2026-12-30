@@ -406,3 +406,47 @@ class Fields(unittest.TestCase):
         (root/"ui-ux-design-system").mkdir()
         with self.assertRaises(ValueError):
             report.combine(*self.paths)
+
+    def test_ux9_replaces_all_nine_and_preserves_old_receipts(self):
+        from integrations.ux9 import policy as ux
+        old, second = self.recovery_scope()
+        dest = old.parent / 'ux9'
+        dest.mkdir()
+        self.paths.append(dest)
+        batch, catalogue, expected = ux.plan(self.run, second, ux.UX)
+        self.assertEqual(expected['target'], 9)
+        self.assertEqual(expected['roles'], list(c.ROLES))
+        for role in c.ROLES:
+            for f in batch:
+                c.record(self.paths[1], second, role, f, self.skills,
+                         Synthetic(dict(f['expected'], label=False)))
+        summary = report.combine(*self.paths)
+        for part in summary['models'].values():
+            self.assertEqual(part['verified_records'], 0)
+            self.assertEqual(part['missing'], 84)
+        root = dest / ux.UX
+        root.mkdir()
+        run = c.manifest(root, expected, self.run['models'])
+        c.record(root, run, 'venus', batch[0], catalogue,
+                 Synthetic(dict(batch[0]['expected'], label=False)))
+        result = report.combine(*self.paths)
+        self.assertEqual(result['models']['venus']['verified_records'], 1)
+        self.assertEqual(result['models']['venus']['missing'], 83)
+        self.assertEqual(result['models']['venus']['targeted'][ux.UX]['missing'], 2)
+        self.assertEqual(len(compare_live.signature(self.paths)), 10)
+        (self.paths[1]/'qwen'/c.slot(batch[0])/'answers.json').write_text('[]')
+        with self.assertRaises(ValueError):
+            report.combine(*self.paths)
+
+    def test_ux9_queue_is_offline_and_exact(self):
+        from integrations.ux9 import policy as ux, queue
+        old, second = self.recovery_scope()
+        batch, catalogue, settings = ux.plan(self.run, second, ux.UX)
+        self.assertEqual({f['skill_id'] for f in batch}, {ux.UX})
+        self.assertEqual({f['trial'] for f in batch}, {1, 2, 3})
+        self.assertEqual(catalogue, self.skills)
+        cmd = queue.worker_cmd(self.paths[:4], old, 'image', True)
+        self.assertIn('--network=none', cmd)
+        self.assertIn('--read-only', cmd)
+        self.assertEqual([x for x in cmd if x.endswith(':rw')], [str(old)+':/recovery:rw'])
+        self.assertEqual(queue.pending(old, ux.UX, 'qwen', (batch, catalogue, settings), self.run['models']), batch)

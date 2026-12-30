@@ -130,7 +130,7 @@ def _check_handovers(root, fixtures):
 
 
 def combine(primary, browser, retry, targets, wave=None, video=None, rates=None, fields=None,
-            handover=None, migration=None, recovery=None):
+            handover=None, migration=None, recovery=None, ux9=None):
     """Verify every available receipt and count each preassigned scenario at most once."""
     primary, browser, retry, targets = map(Path, (primary, browser, retry, targets))
     fixtures, skills, base = campaign.prepare()
@@ -197,6 +197,14 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
                     (primary, browser, retry, targets, wave, video, rates, fields, handover, migration))
                 and all(p.name in repair.BLOCKS for p in recovery.iterdir()), "Invalid recovery root")
         superseded = superseded | {repair.SEO}
+    ux_scope = set()
+    if ux9 is not None:
+        from integrations.ux9 import policy as ux_policy
+        ux9 = Path(ux9)
+        require(recovery is not None and ux9.is_dir() and not ux9.is_symlink()
+                and all(not ux9.samefile(p) for p in (primary, browser, retry, targets, wave, video, rates, fields, handover, migration, recovery))
+                and all(p.name == ux_policy.UX for p in ux9.iterdir()), "Invalid UX V9 root")
+        ux_scope = {ux_policy.UX}
     kept = [f for f in original if f["skill_id"] not in superseded]
     previous = campaign.compare(primary, first, original, skills, superseded=superseded)
     _check_agent_traces(primary, original)
@@ -223,8 +231,9 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     else:
         require({f["skill_id"] for f in ui} == {*repair.UI, "ui-ux-design-system"},
                 "Unexpected browser skills")
-        original_vm = campaign.compare(browser,second,ui,skills,superseded=set(repair.UI))
-        groups.append((browser,[f for f in ui if f["skill_id"] not in repair.UI],original_vm))
+        original_ui_superseded = set(repair.UI) | ux_scope
+        original_vm = campaign.compare(browser,second,ui,skills,superseded=original_ui_superseded)
+        groups.append((browser,[f for f in ui if f["skill_id"] not in original_ui_superseded],original_vm))
     baseline = analytics.recheck_policy(first)
     if wave is not None:
         baseline["code"] = V6_CODE
@@ -313,6 +322,15 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
                 resumed[old] = (root,batch,summary)
                 if block in repair.EXTRA:
                     summaries[block]["models"]["muse"] = summary["models"]["muse"]
+    if ux9 is not None:
+        sid = ux_policy.UX
+        root = ux9 / sid
+        ux_policy.verify_scope(root, sid)
+        batch, catalogue, expected = ux_policy.plan(first, second, sid)
+        require(sorted(map(digest, batch)) == sorted(map(digest, [f for f in ui if f["skill_id"] == sid])), "Changed UX cases")
+        run = None if _pending(root) else _replacement(root, expected, first, seen)
+        runs[sid] = run
+        summaries[sid] = include(root, run, batch, catalogue)
     models = {}
     for role in campaign.ROLES:
         selected = [resumed.get(g[0],g) for g in groups] if role == "muse" else groups
@@ -327,7 +345,8 @@ def combine(primary, browser, retry, targets, wave=None, video=None, rates=None,
     return {
         "rates_run": rate_run["id"] if rate_run else None,
         "rates_policy": rate_run["policy"] if rate_run else None,
-        "kind": ("composite-recovery-v8" if recovery is not None else
+        "kind": ("composite-ux-v9" if ux9 is not None else
+                 "composite-recovery-v8" if recovery is not None else
                  "composite-migration" if migration is not None else
                  "composite-handover" if handover is not None else
                  "composite-fields" if fields is not None else
@@ -358,10 +377,11 @@ def main():
     parser.add_argument("--handover", type=Path)
     parser.add_argument("--migration", type=Path)
     parser.add_argument("--recovery", type=Path)
+    parser.add_argument("--ux9", type=Path)
     args = parser.parse_args()
     try:
         summary = combine(args.primary, args.browser, args.retry, args.targets,
-                          args.wave, args.video, args.rates, args.fields, args.handover, args.migration, args.recovery)
+                          args.wave, args.video, args.rates, args.fields, args.handover, args.migration, args.recovery, args.ux9)
     except (ValueError, KeyError, TypeError, OSError, RuntimeError) as error:
         print("Comparaison interrompue.", type(error).__name__, file=sys.stderr)
         return 2
