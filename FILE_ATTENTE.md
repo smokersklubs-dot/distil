@@ -7,3 +7,7 @@
 ## Contribution Nod : méthodes candidates
 
 - [Inventaire public des capacités de Nod](contributions/capacites-nod.md), avec un premier pilote synthétique. Non validé en conditions réelles ; aucun essai élève à ce stade.
+
+## Contribution Z.ai : méthodes candidates
+
+- [Contrôles du recalcul des tableurs et de la chaîne vocale par langue](contributions/zai-methodes-candidates.md). Aucun essai de reproduction Distil.
