@@ -310,3 +310,29 @@ modèle ne tient pas dans la mémoire disponible avec les réserves existantes,
 il attend sans réduire la protection et rend le verrou aux autres lots durant
 l'attente. Ajouter `--ux9 "$UX9"` au rapport et au suivi à onze entrées, en
 montant cette douzième entrée en lecture seule. La cible reste 252 cas.
+
+### Continuation isolée des cas navigateur jamais démarrés
+
+Si une file est interrompue sans reçu, distinguer les cas dont un démarrage a
+été journalisé des cas jamais démarrés. Les premiers restent manquants et sont
+exclus de la reprise tant que la phase d’interruption n’a pas été établie.
+Le module `integrations.browser_resume.queue` utilise les politiques V8 et V9
+non modifiées, les mêmes empreintes et le même verrou. Il refuse toute preuve
+ou situation partielle apparue dans les deux anciens dossiers. Les nouvelles
+preuves sont enregistrées dans deux dossiers privés distincts et initialement
+vides. Les événements CASE_START, INFERENCE_BEGIN, INFERENCE_DONE, CASE_STOP et
+CHECK permettent de distinguer un défaut avant la génération d’une interruption
+après celle-ci, sans imprimer les réponses. Les causes de transport sont
+classifiées par une liste fermée de phases.
+
+La reprise est strictement limitée aux deux méthodes Chromium. Vérifier
+auparavant l’état des anciennes unités et le journal complet, et fournir un
+`--exclude ROLE:CAS` pour chaque emplacement déjà démarré sans reçu. Si une
+ancienne image d’exécution n’est plus disponible, ne pas la remplacer par une
+autre image sous le même identifiant de campagne. La reprise navigateur utilise
+uniquement l’image Chromium déjà identifiée et le moteur local d’origine.
+
+Le module `integrations.browser_resume.report` vérifie les deux anciens dossiers
+inutilisés avant de composer le bilan avec les deux nouveaux dossiers. Aucune
+preuve n’est copiée et aucune place n’est ajoutée aux 252. Le moniteur ne fait
+aucune inférence. Les cas exclus restent manquants.
