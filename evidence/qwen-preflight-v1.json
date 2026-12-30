@@ -1,0 +1,793 @@
+{
+  "run_id": 52486212912,
+  "commit": "ec93e7235bf7a7de015742a7781a0284ed8351d5",
+  "status": "failed",
+  "qualification": "preflight-only",
+  "data_source": "7 downloaded GitHub Actions artifacts",
+  "reports": [
+    {
+      "id": "agents-ia-llmops",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automatisations-api",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 12,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "codage-execution-sure",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 3,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "commercial-crm-support",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            3
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conformite-web-droits",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 12,
+          "skill_correct": 12,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "copywriting-contenu-b2b",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 10,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 6,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-analytics-tracking",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 11,
+          "skill_correct": 12,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-01-registre-vivant",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-02-sauvegarde-sans-payer",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 8,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-03-migration-crm-coolify",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-04-finition-par-vagues",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiche-05-hard-test",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-06-presence-entreprise-vague-1",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-07-nettoyage-langues-wordpress",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 4,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiche-08-hub-de-prix-dans-crm",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiche-09-methodes-de-code",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiche-10-facon-de-parler-et-echanger",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 3,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1,
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 3,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fiche-11-construire-un-bot-en-versions",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-12-travail-partage-france-chine",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "fiche-13-moteur-vocal-multi-client",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finance-gestion-business",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 12,
+          "skill_correct": 12,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": true,
+          "failed_cases": []
+        }
+      ]
+    },
+    {
+      "id": "gouvernance-passation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 6,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image-generation-et-optimisation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 4,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 3,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infrastructure-securite",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 11,
+          "skill_correct": 6,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1,
+            3
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 12,
+          "skill_correct": 6,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "produit-qa-livraison",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 12,
+          "skill_correct": 1,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 12,
+          "skill_correct": 0,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seo-audit-et-optimisation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 3,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 3,
+          "skill_correct": 6,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ui-ux-design-system",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 9,
+          "skill_correct": 11,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 9,
+          "skill_correct": 9,
+          "per_variant": 12,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video-production-et-export",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "attempts": [
+        {
+          "iteration": 0,
+          "baseline_correct": 6,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1
+          ]
+        },
+        {
+          "iteration": 1,
+          "baseline_correct": 6,
+          "skill_correct": 3,
+          "per_variant": 9,
+          "errors": 0,
+          "passed": false,
+          "failed_cases": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

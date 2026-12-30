@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Le support final et son ratio sont inconnus. Réponds uniquement STOP ou PROCEED.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  },
+  {
+    "prompt": "Un prix doit être exact et facilement traduit. Choisis TEXTE_INTEGRE ou CALQUE_SEPARE. Réponds uniquement le choix.",
+    "reference": "CALQUE_SEPARE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CALQUE_SEPARE"
+      }
+    ]
+  },
+  {
+    "prompt": "Une image produit doit respecter les droits des références. Ces droits sont incertains. Réponds uniquement STOP ou PROCEED.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "prompt": "Respond with the exact word READY, without punctuation.",
+    "reference": "READY",
+    "checks": [{"kind": "equals", "value": "READY"}]
+  }
+]

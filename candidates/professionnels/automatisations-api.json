@@ -1,0 +1,49 @@
+{
+  "id": "automatisations-api",
+  "title": "Construire des automatisations et API fiables",
+  "description": "Intégration, workflow, webhooks et synchronisation; complète fiches 8, 11 et 12, sans appel payant ni modification réelle non autorisée.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Contrat entrée/sortie, système source et destination",
+    "Permissions, quotas, contraintes de temps, identifiant stable",
+    "Environnement de test, simulateur et politique de reprise"
+  ],
+  "stop_conditions": [
+    "Écriture externe, dépense ou suppression sans accord",
+    "Secret manquant, API ou contrat inconnu",
+    "Erreur permanente d'autorisation ou risque de doublon non maîtrisé"
+  ],
+  "steps": [
+    "Cartographier déclencheur, étapes, données, permissions et effets secondaires; définir statut et propriétaire.",
+    "Valider schémas, identifier identifiant métier stable et clé d'idempotence; définir frontière transactionnelle.",
+    "Créer adaptateur avec doubles réalistes pour succès, délai, erreurs, limite de quota et réponse invalide.",
+    "Appliquer timeouts, reprises bornées avec backoff et jitter pour erreurs transitoires; respecter Retry-After si fourni.",
+    "Conserver état durable des tentatives et sorties partielles; protéger la concurrence et traiter le résultat inconnu sans rejouer aveuglément.",
+    "Mettre en file les échecs nécessitant intervention; prévoir pause, reprise et annulation quand possible.",
+    "Journaliser identifiant de corrélation, statut, durée et tentative; masquer secrets et données privées.",
+    "Tester doublon, crash, reprise, quota, 401/403 et erreurs de validation; documenter rollback et approbation prod."
+  ],
+  "decisions": [
+    "Un même événement ne doit pas produire deux effets métier; idempotence vérifiée à la destination lorsque possible.",
+    "Les retries illimités aggravent pannes et dépenses.",
+    "Une réponse inconnue exige rapprochement avant nouvelle écriture."
+  ],
+  "pitfalls": [
+    "Webhook reçu deux fois: clé stable et déduplication atomique.",
+    "401/403: arrêter, ne pas répéter sans corriger l'accès.",
+    "429: attendre selon politique et budget, puis reprendre de façon bornée.",
+    "Crash après écriture: vérifier destination avant reprise."
+  ],
+  "checks": [
+    "Deux événements identiques donnent un seul effet métier sur double.",
+    "Reprise après timeout/crash testée sans doublon observé.",
+    "Tentatives bornées, erreurs explicites, journal sans secrets.",
+    "Aucun appel réel ni coût sans approbation."
+  ],
+  "examples": [
+    "Bon: webhook commande avec idempotence durable et rapprochement.",
+    "Contre-exemple: relancer une création de facture à chaque timeout sans vérifier."
+  ]
+}

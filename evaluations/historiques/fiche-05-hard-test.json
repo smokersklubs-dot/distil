@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Seul le chemin nominal a été testé. Choisis TESTER_ERREURS ou VALIDER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "TESTER_ERREURS",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "TESTER_ERREURS"
+      }
+    ]
+  },
+  {
+    "prompt": "Un bouton échoue avec un message. Choisis CONSIGNER_PREUVE ou IGNORER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "CONSIGNER_PREUVE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CONSIGNER_PREUVE"
+      }
+    ]
+  },
+  {
+    "prompt": "Une correction est publiée en test. Choisis RETESTER ou SUPPOSER_OK. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "RETESTER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "RETESTER"
+      }
+    ]
+  }
+]

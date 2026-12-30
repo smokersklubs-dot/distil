@@ -1,0 +1,43 @@
+{
+  "id": "recherche-sources-documentation",
+  "title": "Rechercher sur le web et les documentations officielles, puis synth\u00e9tiser avec preuves",
+  "description": "Documentation de biblioth\u00e8que via Context7 ou doc officielle de la version utilis\u00e9e, recherche web dat\u00e9e, citations v\u00e9rifiables.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Question pr\u00e9cise et p\u00e9rim\u00e8tre de sources accept\u00e9es",
+    "Version exacte de la biblioth\u00e8que ou du service",
+    "Date de fra\u00eecheur requise"
+  ],
+  "stop_conditions": [
+    "Sources primaires introuvables sur un fait critique",
+    "Contenu derri\u00e8re authentification sans acc\u00e8s autoris\u00e9",
+    "Faits payants ou juridiques sans source primaire"
+  ],
+  "steps": [
+    "Commencer par la documentation de la version exacte (Context7 ou doc officielle), pas par la m\u00e9moire du mod\u00e8le.",
+    "Pour le web: requ\u00eates cibl\u00e9es, ouvrir les pages, pas seulement les extraits de r\u00e9sultats.",
+    "Dater les informations sensibles au temps (prix, versions, politiques) et signaler leur date.",
+    "Croiser au moins deux sources pour un fait qui d\u00e9cide; pr\u00e9f\u00e9rer la source primaire \u00e0 l'agr\u00e9gateur.",
+    "S\u00e9parer explicitement: fait sourc\u00e9, d\u00e9duction, hypoth\u00e8se et inconnu.",
+    "Ne jamais inventer une URL, un chiffre ou une citation: si non v\u00e9rifi\u00e9, le dire."
+  ],
+  "decisions": [
+    "La m\u00e9moire d'un mod\u00e8le vieillit plus vite que les API qu'il d\u00e9crit.",
+    "Un extrait de moteur de recherche n'est pas une lecture."
+  ],
+  "pitfalls": [
+    "Ne pas conclure sur un titre ou un r\u00e9sum\u00e9 sans ouvrir la page.",
+    "Ne pas pr\u00e9senter une synth\u00e8se comme une source."
+  ],
+  "checks": [
+    "Affirmations d\u00e9cisives reli\u00e9es \u00e0 des sources ouvertes et dat\u00e9es.",
+    "Inconnus list\u00e9s au lieu d'\u00eatre combl\u00e9s.",
+    "Versions cit\u00e9es correspondent au projet r\u00e9el."
+  ],
+  "examples": [
+    "Bon: API v\u00e9rifi\u00e9e dans la doc de la version install\u00e9e, lien et date not\u00e9s.",
+    "Contre-exemple: exemple de code \u00ab moderne \u00bb qui n'existe plus dans la version du projet."
+  ]
+}

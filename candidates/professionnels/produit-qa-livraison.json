@@ -1,0 +1,49 @@
+{
+  "id": "produit-qa-livraison",
+  "title": "Spécifier, recetter et livrer un produit",
+  "description": "Gestion de produit, mini-spécification, qualité et publication contrôlée; complète fiches 4 et 5.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Besoin utilisateur, parcours, limites et priorité",
+    "Version de référence, environnement, tests et critères d'acceptation",
+    "Responsable validation, sauvegarde, procédure et fenêtre de déploiement"
+  ],
+  "stop_conditions": [
+    "Critère essentiel non testé, test bloquant en échec ou preuve manquante",
+    "Migration irréversible, fusion ou mise en production non autorisée",
+    "Sauvegarde ou plan de retour arrière non validé"
+  ],
+  "steps": [
+    "Rédiger mini-spécification: problème, résultat, hors périmètre, scénarios, hypothèses et critères binaires.",
+    "Prioriser livraisons par valeur, dépendances et risque; définir ce qui est terminé et ce qui ne l'est pas.",
+    "Créer matrice exigences / cas de test / preuve / résultat; inclure accessibilité, permissions, erreurs et limites pertinentes.",
+    "Isoler chantier, reproduire défauts avec état initial, étapes, résultat attendu et réel; ne pas cacher régression.",
+    "Exécuter tests ciblés puis suite pertinente et vérifications manuelles; distinguer simulation, intégration et production.",
+    "Préparer version, changelog, sauvegarde et retour arrière; valider restauration hors production si nécessaire.",
+    "Soumettre décision go/no-go basée sur preuves; pas de publication si critique ou autorisation absente.",
+    "Après déploiement autorisé, vérifier santé, parcours prioritaires et erreurs; rollback ou arrêt selon critères."
+  ],
+  "decisions": [
+    "Un test rouge bloquant interdit le go.",
+    "Critères écrits avant exécution évitent d'abaisser l'exigence après coup.",
+    "Un vert en simulation ne vaut pas vérification production."
+  ],
+  "pitfalls": [
+    "Cas nominal seul: ajouter refus, limites et erreurs.",
+    "Ticket sans reproduction: récupérer état, environnement et observations.",
+    "Test ignoré: déclarer non exécuté, pas vert.",
+    "Déploiement sans rollback: bloquer."
+  ],
+  "checks": [
+    "Matrice exigences/tests complète avec statuts réels.",
+    "Aucun défaut bloquant ouvert pour une décision go.",
+    "Changelog, sauvegarde et procédure de rollback vérifiés.",
+    "Recette et approbation séparées de la mise en production."
+  ],
+  "examples": [
+    "Bon: recette d'un formulaire incluant accès non autorisé, données vides et erreur serveur.",
+    "Contre-exemple: annoncer 100 % parce que la page charge."
+  ]
+}

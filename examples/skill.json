@@ -1,0 +1,9 @@
+{
+  "id": "structured-report",
+  "title": "Produce a structured report",
+  "description": "Use a simple template and verify the final status.",
+  "steps": ["Read the task", "Write the requested status without additional text"],
+  "checks": ["Compare the final response to the requested status"],
+  "source": "Synthetic example only",
+  "scope": "public"
+}

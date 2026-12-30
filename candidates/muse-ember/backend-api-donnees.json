@@ -1,0 +1,44 @@
+{
+  "id": "backend-api-donnees",
+  "title": "Concevoir une API et sa couche donn\u00e9es s\u00fbres et testables",
+  "description": "Endpoints REST sobres, validation stricte aux fronti\u00e8res, requ\u00eates param\u00e9tr\u00e9es, transactions et autorisations c\u00f4t\u00e9 serveur.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Mod\u00e8le de donn\u00e9es et invariants m\u00e9tier",
+    "Authentification existante ou \u00e0 cr\u00e9er",
+    "Base cible et outil de migration du projet"
+  ],
+  "stop_conditions": [
+    "Autorisations m\u00e9tier ambigu\u00ebs (qui peut faire quoi)",
+    "Migration destructive sans sauvegarde test\u00e9e",
+    "Secret de production requis pour d\u00e9velopper"
+  ],
+  "steps": [
+    "Nommer les ressources au pluriel, verbes HTTP standard, pagination explicite, codes d'erreur coh\u00e9rents et document\u00e9s.",
+    "Valider chaque entr\u00e9e (type, bornes, format) avant tout usage; rejeter le surplus plut\u00f4t que le deviner.",
+    "Requ\u00eates param\u00e9tr\u00e9es partout; jamais de concat\u00e9nation SQL ni d'interpolation dans une commande.",
+    "Autorisations v\u00e9rifi\u00e9es c\u00f4t\u00e9 serveur sur chaque endpoint, pas seulement visuellement dans l'interface.",
+    "Transactions pour les invariants multi-lignes; migrations r\u00e9versibles quand le moteur le permet, test\u00e9es avant production.",
+    "Indexer les colonnes des filtres et jointures fr\u00e9quents; mesurer avant d'optimiser.",
+    "Tester nominal, entr\u00e9e invalide, non-autoris\u00e9 et conflit d'\u00e9tat pour chaque endpoint critique."
+  ],
+  "decisions": [
+    "La fronti\u00e8re est l'endroit o\u00f9 la donn\u00e9e devient digne de confiance, pas avant.",
+    "Une erreur explicite et stable vaut mieux qu'un succ\u00e8s silencieux faux."
+  ],
+  "pitfalls": [
+    "Ne pas renvoyer la stack trace ni les secrets dans les r\u00e9ponses d'erreur.",
+    "Ne pas faire confiance au client pour les prix, r\u00f4les ou totaux: recalculer c\u00f4t\u00e9 serveur."
+  ],
+  "checks": [
+    "Contrats test\u00e9s par requ\u00eates r\u00e9elles, codes et corps v\u00e9rifi\u00e9s.",
+    "Aucune injection possible par les param\u00e8tres test\u00e9s.",
+    "Migration jou\u00e9e puis rejou\u00e9e sur copie."
+  ],
+  "examples": [
+    "Bon: POST /commandes, 422 document\u00e9 sur entr\u00e9e invalide, prix recalcul\u00e9 serveur.",
+    "Contre-exemple: prix lu depuis le formulaire et stock\u00e9 tel quel."
+  ]
+}

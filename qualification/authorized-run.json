@@ -1,0 +1,8 @@
+{
+  "run_id": 52507603857,
+  "commit": "48d4ae81d4d28e3531fe2022b97f22b13987b350",
+  "model": "qwen3:14b",
+  "protocol": "guided-choice-qwen14-v10",
+  "pattern": "v10-qwen14-*",
+  "business_revision": 5
+}

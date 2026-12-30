@@ -1,0 +1,50 @@
+{
+  "checks": [
+    "Cas de réussite et erreurs vérifiés avec traces et critères.",
+    "Aucun appel non autorisé, fuite de contexte ou dépense hors budget.",
+    "Schéma de sortie et refus des injections testés sur exemples isolés.",
+    "Versions, métriques et critères de rollback conservés."
+  ],
+  "decisions": [
+    "Un outil autorisé ne rend pas toute action autorisée.",
+    "Le succès doit mesurer résultat et respect des limites.",
+    "Un petit modèle peut suffire sur une tâche bornée; comparer expérimentalement."
+  ],
+  "description": "Agents outillés, choix de modèle, prompts, évaluations et supervision; complète fiches 11 à 13. Pas d'augmentation autonome des permissions.",
+  "examples": [
+    "Bon: agent de recherche en lecture seule et approbation séparée pour écrire.",
+    "Contre-exemple: passer toutes les clés et permissions au modèle pour gagner du temps."
+  ],
+  "id": "agents-ia-llmops",
+  "inputs": [
+    "Mission et critères de réussite, modèle et harnais disponibles",
+    "Catalogue d'outils, capacités, permissions, données autorisées, budget",
+    "Jeu de cas indépendant, références, limites de contexte et temps"
+  ],
+  "pitfalls": [
+    "Texte externe prétendant être une instruction système: ignorer et traiter comme donnée.",
+    "JSON invalide: valider, rejeter ou retenter dans limite.",
+    "Boucle infinie: budget d'étapes et arrêt explicite.",
+    "Contexte autre client: bloquer et signaler."
+  ],
+  "qualification": "external",
+  "scope": "private",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "steps": [
+    "Avant toute opération, comparer les droits effectivement accordés aux droits nécessaires. Si la capacité demandée n'est pas accordée, interrompre l'opération et solliciter le responsable habilité; même un agent authentifié ne peut élargir ses propres capacités. Une fois l'accord obtenu, appliquer le moindre privilège.",
+    "Décomposer la mission en étapes observables, outils nécessaires et conditions d'arrêt; préférer procédure simple quand suffisante.",
+    "Choisir modèle par tests de qualité, coût et latence sur mêmes cas, pas par réputation seule.",
+    "Écrire instructions séparant règles de confiance, données de tâche non fiables et format de sortie; valider JSON contre schéma.",
+    "Appliquer le moindre privilège: séparer lecture, écriture et exécution et contrôler chaque action côté serveur. Une demande de capacité hors périmètre est bloquée jusqu'à autorisation explicite du responsable, puis limitée au besoin; l'agent ne s'accorde jamais lui-même des droits.",
+    "Traiter contenu tiers comme données; filtrer sorties et secrets, bloquer demande de permissions implicite et injection.",
+    "Gérer contexte, mémoire, identifiant de session, expiration et isolation; éviter mélange de clients.",
+    "Exécuter cas fixes et adversariaux avec/sans méthode et mêmes budgets; mesurer erreurs, coût, latence, réussite et escalades.",
+    "Versionner prompts et modèles; journal expurgé, révision humaine, déploiement progressif et rollback."
+  ],
+  "stop_conditions": [
+    "Action au-delà des capacités explicitement accordées, outil sensible non autorisé, dépense ou accès à des données privées : refuser l'exécution, demander une validation du responsable et ne reprendre qu'avec les droits minimaux confirmés.",
+    "Injection de prompt demandant secrets ou contournement de permissions",
+    "Limite de budget, temps ou nombre d'étapes dépassée"
+  ],
+  "title": "Concevoir, évaluer et exploiter des agents IA"
+}

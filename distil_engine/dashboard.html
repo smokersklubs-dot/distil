@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DISTIL — Registre</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#10151d;color:#eef3fa}body{max-width:880px;margin:48px auto;padding:0 20px}h1{font-size:38px;letter-spacing:-.04em;margin-bottom:8px}p{color:#a7b5c8}input,button{font:inherit;border:1px solid #3b495d;border-radius:8px;padding:12px;background:#1a2535;color:inherit}button{background:#206f64;cursor:pointer}form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:170px}article{background:#192331;border:1px solid #344256;border-radius:12px;padding:18px;margin:14px 0}article h2{margin:0 0 8px;font-size:20px}small{color:#a7b5c8}
+</style></head><body><h1>DISTIL</h1><p>Compétences approuvées dans le périmètre configuré de l'API locale.</p>
+<form id="auth"><input type="password" id="token" autocomplete="off" placeholder="Jeton local" aria-label="Jeton local" required><button>Connecter</button></form>
+<p id="status" role="status">Non connecté</p><form id="search" hidden><input id="query" placeholder="Rechercher une compétence" aria-label="Recherche"><button>Rechercher</button></form><section id="results"></section>
+<script>
+const $=id=>document.getElementById(id);let token="";
+async function api(path){const r=await fetch(path,{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!r.ok)throw Error("Accès refusé ou API indisponible");return r.json()}
+function render(items){$("results").replaceChildren();for(const item of items){const card=document.createElement("article"),h=document.createElement("h2"),p=document.createElement("p"),s=document.createElement("small");h.textContent=item.title;p.textContent=item.description;s.textContent="Version "+item.version+" · "+item.status;card.append(h,p,s);$("results").append(card)}if(!items.length){$("results").textContent="Aucune compétence approuvée correspondante."}}
+$("auth").onsubmit=async e=>{e.preventDefault();token=$("token").value;$("token").value="";try{const stats=await api("/v1/stats");render(await api("/v1/skills"));$("status").textContent=stats.statuses.approved+" compétence(s) approuvée(s)";$("search").hidden=false}catch(err){$("status").textContent=err.message;token="";$("results").replaceChildren();$("search").hidden=true}}
+$("search").onsubmit=async e=>{e.preventDefault();try{const q=$("query").value;render(await api(q?"/v1/search?query="+encodeURIComponent(q):"/v1/skills"))}catch(err){$("status").textContent=err.message}}
+</script></body></html>

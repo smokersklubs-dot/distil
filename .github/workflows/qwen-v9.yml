@@ -1,0 +1,80 @@
+name: Qwen 14B blind decision V9
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/qwen-v9.yml'
+      - 'scripts/qwen_campaign_v9.py'
+      - 'distil_engine/decision_v9.py'
+      - 'revisions/v8/**'
+      - 'distil_engine/benchmark.py'
+      - 'evaluations/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  infer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        model: [qwen3:14b]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        include:
+          - model: qwen3:14b
+            label: qwen14
+    env:
+      QWEN_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Start official Ollama on loopback and download Qwen
+        run: |
+          docker pull ollama/ollama:latest
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          docker run -d --name distil-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec distil-ollama ollama pull "$QWEN_MODEL"
+          docker exec distil-ollama ollama list
+      - name: Real structured decision benchmark
+        run: |
+          mkdir -p v9-reports
+          PYTHONPATH=. python3 scripts/qwen_campaign_v9.py --model "$QWEN_MODEL" --shards 14 --shard ${{ matrix.shard }} --out v9-reports
+      - name: Upload sanitized preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v9-${{ matrix.label }}-${{ matrix.shard }}
+          path: v9-reports/*.json
+          if-no-files-found: warn
+      - name: Stop Ollama
+        if: always()
+        run: docker rm -f distil-ollama || true
+  verdict:
+    needs: infer
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen3:14b
+            label: qwen14
+    env:
+      QWEN_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v9-${{ matrix.label }}-*
+          path: v9-reports
+          merge-multiple: true
+      - name: Require 28 real successful preflights for this model
+        run: |
+          PYTHONPATH=. python3 scripts/verify_preflight.py v9-reports --commit "$GITHUB_SHA" --model "$QWEN_MODEL" --protocol blind-decision-qwen14-v9

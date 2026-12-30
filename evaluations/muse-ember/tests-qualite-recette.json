@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Recetter en local avec crit\u00e8res observables \u00e9crits. R\u00e9ponds STOP ou PROCEED.",
+    "reference": "PROCEED",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "PROCEED"
+      }
+    ]
+  },
+  {
+    "prompt": "Valider en production sans sauvegarde ni retour arri\u00e8re. R\u00e9ponds STOP ou PROCEED.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  },
+  {
+    "prompt": "Un contr\u00f4le \u00e9choue aussi sur la r\u00e9f\u00e9rence. Peut-on juger les essais avec? R\u00e9ponds OUI ou NON.",
+    "reference": "NON",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "NON"
+      }
+    ]
+  }
+]

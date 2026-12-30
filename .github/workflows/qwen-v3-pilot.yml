@@ -1,0 +1,81 @@
+name: Qwen V3 position bias pilot
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/qwen-v3-pilot.yml'
+      - 'scripts/qwen_campaign_v3.py'
+      - 'distil_engine/decision_v3.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Start Ollama and pull Qwen 1.7B
+        run: |
+          docker pull ollama/ollama:latest
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          docker run -d --name distil-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec distil-ollama ollama pull qwen3:1.7b
+          docker exec distil-ollama ollama list
+      - name: Independent reasoning and neutral choice pilot
+        run: PYTHONPATH=. python3 scripts/qwen_campaign_v3.py --shards 3 --shard ${{ matrix.shard }} --out pilot-reports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-pilot-${{ matrix.shard }}
+          path: pilot-reports/*.json
+          if-no-files-found: warn
+      - if: always()
+        run: docker rm -f distil-ollama || true
+  verdict:
+    needs: pilot
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v3-pilot-*
+          path: pilot-reports
+          merge-multiple: true
+      - name: Verify the six-skill pilot only
+        run: |
+          PYTHONPATH=. python3 - <<'PY'
+          import json, pathlib, os
+          from scripts.qwen_campaign_v3 import PILOT
+          from scripts.qwen_campaign import catalogue
+          from distil_engine.core import digest
+          expected={d['id']:(len(json.loads(p.read_text()))*6,digest(json.loads(p.read_text()))) for d,p in catalogue() if d['id'] in PILOT}
+          valid=[]; passed=[]; digests=set()
+          baseline=skill=total=0
+          for p in pathlib.Path('pilot-reports').glob('*.json'):
+              r=json.loads(p.read_text())
+              identity=r.get('model',{})
+              if r.get('skill_id') not in expected or identity.get('name')!='qwen3:1.7b' or not identity.get('digest') or r.get('protocol')!='reason-then-neutral-choice-v3' or len(r.get('attempts',[]))!=1:continue
+              count,case_hash=expected[r['skill_id']]
+              a=r['attempts'][0]['report']; rows=a.get('results',[])
+              if a.get('mode')!='local-model' or a.get('git_sha')!=os.environ['GITHUB_SHA'] or a.get('case_hash')!=case_hash or len(rows)!=count or len({(x['case'],x['trial'],x['variant']) for x in rows})!=count:continue
+              digests.add(identity['digest']);valid.append(r['skill_id'])
+              baseline+=sum(x['variant']=='baseline' and x['match'] for x in rows)
+              skill+=sum(x['variant']=='skill' and x['match'] for x in rows);total+=count//2
+              ok=all(x['match'] for x in rows if x['variant']=='skill') and not any('error' in x for x in rows)
+              if ok:passed.append(r['skill_id'])
+              print(r['skill_id'],'pass' if ok else 'fail')
+          print(f"Pilot only: {len(valid)}/6 reports; {len(passed)}/6 passed; baseline {baseline}/{total}; skill {skill}/{total}; artifact-qualified 0/28")
+          if len(valid)!=6 or set(valid)!=PILOT or len(passed)!=6 or len(digests)!=1:raise SystemExit(1)
+          PY

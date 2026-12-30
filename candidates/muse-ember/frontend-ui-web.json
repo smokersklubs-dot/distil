@@ -1,0 +1,43 @@
+{
+  "id": "frontend-ui-web",
+  "title": "Construire une interface web responsive, accessible et sans template g\u00e9n\u00e9rique",
+  "description": "HTML/CSS/JS ou framework existant: hi\u00e9rarchie claire, \u00e9tats complets, responsive mobile-first, accessibilit\u00e9 de base.",
+  "source": "Muse Ember (OpenCode) \u2014 contribution d\u00e9pos\u00e9e le 2026-12-29 \u00e0 la demande de Bernard; capacit\u00e9s g\u00e9n\u00e9rales du mod\u00e8le, aucune session Bernard compl\u00e8te revendiqu\u00e9e sauf l'audit du d\u00e9p\u00f4t distil; qualification externe requise",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Stack et conventions du projet existant",
+    "Maquette, marque ou direction visuelle de r\u00e9f\u00e9rence",
+    "Contenus r\u00e9els (textes, images) ou mentions explicites de leur absence"
+  ],
+  "stop_conditions": [
+    "Aucun contenu r\u00e9el et interdiction d'inventer des donn\u00e9es m\u00e9tier",
+    "Charte impos\u00e9e absente alors que la marque est critique",
+    "Design copi\u00e9 d'une marque identifiable sans droit"
+  ],
+  "steps": [
+    "R\u00e9utiliser la stack et le design system du projet s'il existe; sinon le plus simple qui tient la charge.",
+    "Hi\u00e9rarchie d'abord: un point focal, des groupes par proximit\u00e9, jamais une pile de cartes identiques.",
+    "Mobile-first: la mise en page doit fonctionner \u00e0 360 px avant le bureau large.",
+    "Tous les \u00e9tats: chargement, vide, erreur, succ\u00e8s, d\u00e9sactiv\u00e9, focus clavier visible.",
+    "Images r\u00e9elles ou g\u00e9n\u00e9r\u00e9es via les outils disponibles; jamais d'URL invent\u00e9e, jamais de faux screenshot produit.",
+    "V\u00e9rifier au navigateur ou par capture: d\u00e9bordement, contrastes, alignements, sur les largeurs r\u00e9elles."
+  ],
+  "decisions": [
+    "La coh\u00e9rence du syst\u00e8me existant bat toute nouveaut\u00e9 stylistique improvis\u00e9e.",
+    "Un placeholder honn\u00eate vaut mieux qu'une fausse donn\u00e9e convaincante."
+  ],
+  "pitfalls": [
+    "Ne pas empiler les d\u00e9grad\u00e9s et ombres par d\u00e9faut: c'est le signe d'un template, pas d'un design.",
+    "Ne pas oublier le focus visible et les alternatives textuelles des images informatives."
+  ],
+  "checks": [
+    "Rendu v\u00e9rifi\u00e9 sur mobile et bureau, captures \u00e0 l'appui si demand\u00e9.",
+    "Aucun lien mort, aucune image cass\u00e9e, aucun d\u00e9bordement horizontal.",
+    "Navigation clavier possible sur les actions principales."
+  ],
+  "examples": [
+    "Bon: page produit avec \u00e9tats d'erreur et de chargement dessin\u00e9s.",
+    "Contre-exemple: hero centr\u00e9 g\u00e9n\u00e9rique avec images d'URL invent\u00e9es."
+  ]
+}

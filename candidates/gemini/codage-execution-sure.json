@@ -1,0 +1,48 @@
+{
+  "id": "codage-execution-sure",
+  "title": "Modifier ou livrer du code sans régression ni fuite",
+  "description": "Complément de la fiche 9; bug, fonctionnalité bornée, intégration ou refactor local, pas de réarchitecture non autorisée.",
+  "source": "Gemini — contribution fournie par le propriétaire le 2026-12-29; session originale non vérifiée",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Résultat attendu testable et reproduction si bug",
+    "Périmètre autorisé, invariants, stack et versions",
+    "Commandes pertinentes de lint, types, tests et build"
+  ],
+  "stop_conditions": [
+    "Ambiguïté touchant données, autorisations ou facturation",
+    "Suppression, migration irréversible ou production sans approbation",
+    "Secret réel absent de l'environnement de test"
+  ],
+  "steps": [
+    "Lire git status, conventions, fichiers, versions et tests; vérifier les signatures.",
+    "Définir le changement minimal, fichiers et risque principal.",
+    "Isoler sur branche dédiée et ne pas écraser le travail existant.",
+    "Réutiliser utilitaires, valider entrées, gérer erreurs; documenter variables dans un exemple sans valeur secrète.",
+    "Appliquer requêtes paramétrées, échappement, contrôle des droits côté serveur, CORS restrictif et logs sans secrets.",
+    "Reproduire bug puis lancer lint, types, tests et build pertinents; couvrir nominal, limite et erreur.",
+    "Relire git diff, supprimer parasites et logs de debug sans toucher au hors périmètre.",
+    "Documenter ajustement, raison, preuves et rollback."
+  ],
+  "decisions": [
+    "Diff petit et isolé facilite revue et retour arrière.",
+    "Masquer un bouton ne protège pas une API.",
+    "État vert seulement après exécution réelle."
+  ],
+  "pitfalls": [
+    "API inventée: consulter versions et signatures réelles.",
+    "Test échoué: corriger cause, relancer et rapporter résultat.",
+    "Secret suivi par git: ne pas publier, signaler rotation et nettoyage approprié.",
+    "Correction symptomatique: reproduire défaut initial."
+  ],
+  "checks": [
+    "Résultats réels des vérifications et cas nominal/limite/erreur conservés.",
+    "Diff limité au périmètre, pas de secret ni de gestion d'erreur silencieuse.",
+    "Contrôles des autorisations côté serveur si applicables; rollback décrit."
+  ],
+  "examples": [
+    "Bon: changement ciblé et test de non-régression sur le cas nul.",
+    "Contre-exemple: réécriture non demandée, exception ignorée et succès déclaré sans test."
+  ]
+}

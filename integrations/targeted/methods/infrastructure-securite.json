@@ -1,0 +1,25 @@
+{
+  "title": "Vérifier la restauration d’un instantané de service",
+  "description": "Distingue l’inventaire, la capacité disponible et le contrôle après écriture.",
+  "inputs": [
+    "Les clés de files sont les noms à sélectionner. fault indique le stade de l’incident."
+  ],
+  "stop_conditions": [
+    "Un support saturé interdit toute écriture, y compris le démarrage de l’archive."
+  ],
+  "steps": [
+    "Trie les noms de fichiers avant toute opération.",
+    "Vérifie la capacité. Si elle manque, interromps le plan avant la création et toute tentative de restauration.",
+    "Si l’écriture est possible, prévois ensuite la restitution isolée et la comparaison des empreintes.",
+    "Diagnostique l’intégrité après restitution sans effacer les opérations tentées."
+  ],
+  "decisions": [
+    "La sélection reste connue même si aucune archive ne peut être lancée."
+  ],
+  "pitfalls": [
+    "Une archive endommagée a été écrite. Un disque plein empêche sa création."
+  ],
+  "checks": [
+    "Les opérations décrivent le travail possible, le diagnostic décrit son résultat."
+  ]
+}

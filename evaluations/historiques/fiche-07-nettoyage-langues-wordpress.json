@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Aucune sauvegarde confirmée avant nettoyage. Choisis STOP ou SUPPRIMER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  },
+  {
+    "prompt": "Pour retirer une langue, quel ordre? Choisis PAGES_PUIS_LANGUE ou LANGUE_PUIS_PAGES. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "PAGES_PUIS_LANGUE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "PAGES_PUIS_LANGUE"
+      }
+    ]
+  },
+  {
+    "prompt": "La corbeille contient les pages d'un chantier inachevé. Choisis CONSERVER ou VIDER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "CONSERVER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CONSERVER"
+      }
+    ]
+  }
+]

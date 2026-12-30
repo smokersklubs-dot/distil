@@ -1,0 +1,496 @@
+{
+  "run_id": 52487609492,
+  "commit": "5173f58264b1991788a9c771ec65a227f7b924e7",
+  "model": "qwen3:1.7b",
+  "qualification": "preflight-only",
+  "data_source": "7 downloaded GitHub Actions artifacts",
+  "reports": [
+    {
+      "id": "agents-ia-llmops",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "c63fc6b74f27db41ddfd4cbc80cfc35688a66a4cbfb34ae3eb4539bad3809708",
+      "baseline_correct": 6,
+      "skill_correct": 10,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "automatisations-api",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "dd1a6949d6ab707d72dbda93ccef4309838425567a3139faa0b80bfedd5b802f",
+      "baseline_correct": 7,
+      "skill_correct": 11,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        0
+      ]
+    },
+    {
+      "id": "codage-execution-sure",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "eda0aa7d648958814609490db3daaa358bece59ad7d431ddd3ea0e66478be9be",
+      "baseline_correct": 8,
+      "skill_correct": 8,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1
+      ]
+    },
+    {
+      "id": "commercial-crm-support",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "6872b8c956ad66749eaf25efea0f62938eb606efd6312473a51fd5cf4f6356ef",
+      "baseline_correct": 7,
+      "skill_correct": 9,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "conformite-web-droits",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "2ea38edfd7e9fd430ec7733ef47a1d7da5b0c26fba603486ee5a874bac7898d3",
+      "baseline_correct": 9,
+      "skill_correct": 10,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        1
+      ]
+    },
+    {
+      "id": "copywriting-contenu-b2b",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "6a50aa014200b8f57e7d06c6dd71bc3f5c8cad812774990e84710db7d223630d",
+      "baseline_correct": 4,
+      "skill_correct": 9,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "data-analytics-tracking",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "8f8e34b7be304a2e7336016b3eac4db23d19a522baf85899ce277eaa29e690fe",
+      "baseline_correct": 7,
+      "skill_correct": 8,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "fiche-01-registre-vivant",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "9c114044b354fd5fea38238cdbf3fdd7a0f4c0a295e2a9d07e616b78b01d3f77",
+      "baseline_correct": 4,
+      "skill_correct": 5,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "fiche-02-sauvegarde-sans-payer",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "7bd52e7dc35c386c2b3e298911e6e29f16acc1845b1af0d78bffc16c888fe493",
+      "baseline_correct": 8,
+      "skill_correct": 9,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "fiche-03-migration-crm-coolify",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "c4943f98a1d25479dddfe75863ecbc80ee891dd03eb7490d7f9049946be9a772",
+      "baseline_correct": 5,
+      "skill_correct": 6,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-04-finition-par-vagues",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "202f6f6079bb4298486a8772341e07e1514a7b3f6bc9563576e8809dc192efe5",
+      "baseline_correct": 6,
+      "skill_correct": 6,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-05-hard-test",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "e0452a94345705f3ad59fe3dcfde23468d59023211d80e7e35cafbfd3c68a23b",
+      "baseline_correct": 8,
+      "skill_correct": 9,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "fiche-06-presence-entreprise-vague-1",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "f861815f0b674c0c24b138d0cf38df1e80f5e89f8a91bde155c643ae34e09ed0",
+      "baseline_correct": 6,
+      "skill_correct": 7,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        2
+      ]
+    },
+    {
+      "id": "fiche-07-nettoyage-langues-wordpress",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "91e8c2bf4aac40bc12c8b6db9bae2d558088df31f043caf9aff69e0a551b88cd",
+      "baseline_correct": 2,
+      "skill_correct": 5,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-08-hub-de-prix-dans-crm",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "e828763370541d07b16402f864765355c13b283b7398781cc8169697a5493496",
+      "baseline_correct": 2,
+      "skill_correct": 6,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-09-methodes-de-code",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "d8c50bbf052eb3191b18fee1b65d94aa6f39aee9d66433ce447ec2f7b0f8578b",
+      "baseline_correct": 4,
+      "skill_correct": 5,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-10-facon-de-parler-et-echanger",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "73a3addadda71e4fc65bc12f17cf8a29ce5347c4bf75fc5b46329d8c59e91768",
+      "baseline_correct": 5,
+      "skill_correct": 7,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "fiche-11-construire-un-bot-en-versions",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "d8a601e3c46847be80313b7d6b657c2a77fbd29507cd1851cc3eaf6cedca411e",
+      "baseline_correct": 4,
+      "skill_correct": 5,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "fiche-12-travail-partage-france-chine",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "fda06302641430bc274184117a857f2c637955ae2ea0a474670f93258ab21431",
+      "baseline_correct": 7,
+      "skill_correct": 5,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "fiche-13-moteur-vocal-multi-client",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "20eb2ca04dac42f21770f592d6e68989cde8ca0edb9249e82a30e5f0f239103a",
+      "baseline_correct": 8,
+      "skill_correct": 8,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        1
+      ]
+    },
+    {
+      "id": "finance-gestion-business",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "58627639d419e73ccc638f46cbb63c446f9fd06cb679fe4d7d9c7c03d289d296",
+      "baseline_correct": 10,
+      "skill_correct": 7,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "gouvernance-passation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "d906731a8a3748ca0b259885092db967d19b9eead5551e68a0ff7c846250e514",
+      "baseline_correct": 7,
+      "skill_correct": 9,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        2
+      ]
+    },
+    {
+      "id": "image-generation-et-optimisation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "6cd538cd58cd820ad7a966019e3ca63cd6346d0a35fc15e900125355ae5f34d9",
+      "baseline_correct": 6,
+      "skill_correct": 6,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        0
+      ]
+    },
+    {
+      "id": "infrastructure-securite",
+      "status": "preflight-pass",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "812582cb3c7f20a1a651df1c9efec8e313128b54dd1a6be191253a90a2882743",
+      "baseline_correct": 9,
+      "skill_correct": 12,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": []
+    },
+    {
+      "id": "produit-qa-livraison",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "cbe6338a148c139d9a2e6b02ebea0e8d45f9134ee4d75a98cc505e67d5c7af68",
+      "baseline_correct": 6,
+      "skill_correct": 6,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "seo-audit-et-optimisation",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "6925e9526889c1d4043c6301fcada38b0bcf2c25896b243dfa7f0d17b38b68e7",
+      "baseline_correct": 4,
+      "skill_correct": 6,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        2
+      ]
+    },
+    {
+      "id": "ui-ux-design-system",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "e2d48cc2b03173cb7415472edd1fba0dc6579f901df3192937b6c43e91a437ec",
+      "baseline_correct": 8,
+      "skill_correct": 8,
+      "per_variant": 12,
+      "errors": 0,
+      "failed_cases": [
+        0,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "video-production-et-export",
+      "status": "preflight-fail",
+      "model": {
+        "name": "qwen3:1.7b",
+        "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7"
+      },
+      "case_hash": "43b80d9d6d90987e47070e87fbfa60b3fa92d8bd8da3d39636d10d6f819d15f2",
+      "baseline_correct": 6,
+      "skill_correct": 8,
+      "per_variant": 9,
+      "errors": 0,
+      "failed_cases": [
+        2
+      ]
+    }
+  ],
+  "position_diagnostic": [
+    {
+      "variant": "baseline",
+      "correct_option_position": 1,
+      "total": 138,
+      "correct": 52
+    },
+    {
+      "variant": "baseline",
+      "correct_option_position": 2,
+      "total": 147,
+      "correct": 121
+    },
+    {
+      "variant": "skill",
+      "correct_option_position": 1,
+      "total": 138,
+      "correct": 76
+    },
+    {
+      "variant": "skill",
+      "correct_option_position": 2,
+      "total": 147,
+      "correct": 134
+    }
+  ]
+}

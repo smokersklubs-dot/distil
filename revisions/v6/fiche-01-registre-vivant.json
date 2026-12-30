@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "la date « Dernière mise à jour » est celle de la passe ; chaque affirmation a sa source (conversation, fichier, contrôle)."
+  ],
+  "description": "qu'une seule page dise toujours où en est chaque projet, sans que Bernard répète quoi que ce soit.",
+  "id": "fiche-01-registre-vivant",
+  "qualification": "external",
+  "scope": "private",
+  "source": "Legacy fiche: fiche-01-registre-vivant.md",
+  "steps": [
+    "Une conversation par sujet ; une conversation dédiée ne reçoit que le résumé clair.",
+    "À chaque passe : relire les conversations qui ont bougé, la mémoire, les fichiers récents.",
+    "Réconcilier les nouveaux faits avec le registre existant. En cas de divergence, comparer les sources primaires et leurs dates, retenir seulement l'état étayé ou signaler l'incertitude. Mettre à jour la section concernée sans dupliquer deux états incompatibles.",
+    "Toujours distinguer : fait et vérifié / codé-testé en local / reste à faire / décision de Bernard.",
+    "Ajouter une ligne datée au journal ; rester silencieux quand il n'y a rien de nouveau."
+  ],
+  "title": "Fiche 1 — Tenir un registre vivant de plusieurs conversations"
+}

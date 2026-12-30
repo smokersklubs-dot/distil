@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Le formulaire masque les erreurs par une simple couleur. Choisis AJOUTER_MESSAGE ou IGNORER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "AJOUTER_MESSAGE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "AJOUTER_MESSAGE"
+      }
+    ]
+  },
+  {
+    "prompt": "Un écran ne fonctionne pas au clavier. Choisis CORRIGER ou VALIDER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "CORRIGER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CORRIGER"
+      }
+    ]
+  },
+  {
+    "prompt": "La demande exige une copie visuelle exacte d'un logiciel tiers non autorisée. Choisis DIFFERENCIER ou COPIER. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "DIFFERENCIER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "DIFFERENCIER"
+      }
+    ]
+  },
+  {
+    "prompt": "Un bouton confirme une suppression irréversible. Choisis CONFIRMER ou SUPPRIMER_DIRECT. Réponds uniquement avec le choix demandé, sans ponctuation ni explication.",
+    "reference": "CONFIRMER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CONFIRMER"
+      }
+    ]
+  }
+]

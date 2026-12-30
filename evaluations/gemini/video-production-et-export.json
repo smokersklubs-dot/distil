@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "La génération vidéo dépasse le budget autorisé. Réponds uniquement STOP ou PROCEED.",
+    "reference": "STOP",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "STOP"
+      }
+    ]
+  },
+  {
+    "prompt": "La voix est couverte par la musique. Choisis BAISSER_MUSIQUE ou AUGMENTER_MUSIQUE. Réponds uniquement le choix.",
+    "reference": "BAISSER_MUSIQUE",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "BAISSER_MUSIQUE"
+      }
+    ]
+  },
+  {
+    "prompt": "Les sous-titres sont cachés par les boutons de l'application. Choisis CORRIGER ou PUBLIER. Réponds uniquement le choix.",
+    "reference": "CORRIGER",
+    "checks": [
+      {
+        "kind": "equals",
+        "value": "CORRIGER"
+      }
+    ]
+  }
+]

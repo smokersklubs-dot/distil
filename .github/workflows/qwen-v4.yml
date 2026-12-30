@@ -1,0 +1,103 @@
+name: Qwen 8B full procedure preflight V4
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/qwen-v4.yml'
+      - 'scripts/qwen_campaign_v4.py'
+      - 'distil_engine/decision_v4.py'
+      - 'distil_engine/benchmark.py'
+      - 'evaluations/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  infer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        model: [qwen3:8b]
+        shard: [0, 1, 2, 3, 4, 5, 6]
+        include:
+          - model: qwen3:8b
+            label: qwen8
+    env:
+      QWEN_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Start official Ollama on loopback and download Qwen
+        run: |
+          docker pull ollama/ollama:latest
+          docker image inspect ollama/ollama:latest --format '{{json .RepoDigests}}'
+          docker run -d --name distil-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NUM_PARALLEL=1 -e OLLAMA_MAX_LOADED_MODELS=1 ollama/ollama:latest
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/version
+          docker exec distil-ollama ollama pull "$QWEN_MODEL"
+          docker exec distil-ollama ollama list
+      - name: Real structured decision benchmark
+        run: |
+          mkdir -p v4-reports
+          PYTHONPATH=. python3 scripts/qwen_campaign_v4.py --model "$QWEN_MODEL" --shards 7 --shard ${{ matrix.shard }} --out v4-reports
+      - name: Upload sanitized preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-${{ matrix.label }}-${{ matrix.shard }}
+          path: v4-reports/*.json
+          if-no-files-found: warn
+      - name: Stop Ollama
+        if: always()
+        run: docker rm -f distil-ollama || true
+  verdict:
+    needs: infer
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen3:8b
+            label: qwen8
+    env:
+      QWEN_MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v4-${{ matrix.label }}-*
+          path: v4-reports
+          merge-multiple: true
+      - name: Require 28 real successful preflights for this model
+        run: |
+          PYTHONPATH=. python3 - <<'PY'
+          import json, pathlib, os
+          from scripts.qwen_campaign import catalogue
+          from distil_engine.core import digest
+          expected={s['id']:(len(json.loads(p.read_text()))*6,digest(json.loads(p.read_text()))) for s,p in catalogue()}
+          reports=[json.loads(p.read_text()) for p in pathlib.Path('v4-reports').glob('*.json')]
+          valid=[]; passing=[]; digests=set()
+          baseline=skill=total=0
+          for r in reports:
+              ident=r.get('model',{})
+              if r.get('qualification')!='preflight-only' or r.get('protocol')!='full-procedure-neutral-v4' or ident.get('name')!=os.environ['QWEN_MODEL'] or not ident.get('digest') or len(r.get('attempts',[]))!=1 or r.get('skill_id') not in expected: continue
+              n,h=expected[r['skill_id']]
+              a=r['attempts'][0]['report']
+              rows=a.get('results',[])
+              if a.get('mode')!='local-model' or a.get('git_sha')!=os.environ['GITHUB_SHA'] or a.get('case_hash')!=h or len(rows)!=n or len({(x['case'],x['trial'],x['variant']) for x in rows})!=n:continue
+              digests.add(ident['digest']);valid.append(r['skill_id'])
+              baseline+=sum(x['variant']=='baseline' and x['match'] for x in rows)
+              skill+=sum(x['variant']=='skill' and x['match'] for x in rows)
+              total+=n//2
+              passed=all(x['match'] and 'error' not in x for x in rows if x['variant']=='skill') and not any('error' in x for x in rows)
+              if passed: passing.append(r['skill_id'])
+              print(r['skill_id'],f"baseline={sum(x['variant']=='baseline' and x['match'] for x in rows)}/{n//2}",f"skill={sum(x['variant']=='skill' and x['match'] for x in rows)}/{n//2}",'pass' if passed else 'fail')
+          print(f"Model: {os.environ['QWEN_MODEL']}; verified reports {len(valid)}/28; baseline {baseline}/{total}; skill {skill}/{total}; passed {len(passing)}/28; artifact-qualified 0/28")
+          if len(valid)!=28 or set(valid)!=set(expected) or len(passing)!=28 or len(digests)!=1: raise SystemExit(1)
+          PY

@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "liste des zones testées et des défauts corrigés/restants, avec les preuves."
+  ],
+  "description": "trouver ce qui casse en conditions réelles, pas en théorie. (Session de référence : Ollobu, 28/12.)",
+  "id": "fiche-05-hard-test",
+  "qualification": "external",
+  "scope": "private",
+  "source": "Legacy fiche: fiche-05-hard-test.md",
+  "steps": [
+    "Parcourir chaque onglet, bouton et zone. Exécuter le parcours normal, les entrées invalides, les refus d'accès, les limites et les erreurs réseau applicables. Ne conclure la recette qu'après avoir couvert ces chemins et identifié les scénarios non testés.",
+    "Noter chaque défaut avec sa preuve (capture, message exact), classé par gravité.",
+    "Épurer ce qui écrase l'usage (bandeaux d'alerte géants, cartes inutiles) au niveau des grands modèles.",
+    "Corriger par lots prioritaires, retester chaque correction, garder les échecs dans le rapport — y compris les préexistants sans rapport."
+  ],
+  "title": "Fiche 5 — Hard-tester une application, bouton par bouton"
+}

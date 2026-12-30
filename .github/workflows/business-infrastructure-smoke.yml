@@ -1,0 +1,41 @@
+name: DISTIL business infrastructure smoke
+on:
+  push:
+    branches: [codex/distil-engine-01-15]
+    paths:
+      - '.github/workflows/business-infrastructure-smoke.yml'
+      - 'scripts/smoke_business_infrastructure.py'
+      - 'scripts/business_artifacts.py'
+      - 'scripts/vps_*.py'
+      - 'tests/test_vps_*.py'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check free offline executables
+        run: |
+          if ! command -v ffmpeg || ! command -v espeak-ng; then sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng; fi
+          ffmpeg -version | head -1
+          espeak-ng --version
+          (google-chrome --version || chromium --version || chromium-browser --version)
+      - name: Run infrastructure checks only (not model qualification)
+        run: PYTHONPATH=. python3 scripts/smoke_business_infrastructure.py
+      - name: Require the browser, storage and consent regression suite without skips
+        run: |
+          python3 - <<'PY'
+          import sys,unittest
+          tests=unittest.defaultTestLoader.discover("tests",pattern="test_business_infra_hardening.py")
+          result=unittest.TextTestRunner(verbosity=2).run(tests)
+          sys.exit(0 if result.testsRun and not result.skipped and result.wasSuccessful() else 1)
+          PY
+
+      - name: Validate the VPS plan and all local executors without any model
+        run: |
+          python3 -m scripts.vps_campaign plan
+          python3 -m scripts.vps_precheck
+          python3 -m unittest discover -s tests -p 'test_vps_*.py' -v

@@ -1,0 +1,49 @@
+{
+  "id": "infrastructure-securite",
+  "title": "Maintenir une infrastructure sauvegardable et sûre",
+  "description": "Maintenance serveur, sauvegarde, restauration, supervision et durcissement défensif; complète fiches 2 et 3.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Inventaire autorisé, topologie, environnement, dépendances et responsable",
+    "Objectifs de reprise RPO/RTO, fréquence des sauvegardes, budget",
+    "Accès de test, procédure de secours et fenêtre de maintenance"
+  ],
+  "stop_conditions": [
+    "Production ou règles réseau à modifier sans accord",
+    "Risque de verrouillage d'accès, sauvegarde non restaurable ou secret exposé",
+    "Dépense, suppression de sauvegarde ou mise à niveau irréversible non autorisée"
+  ],
+  "steps": [
+    "Dresser inventaire et dépendances, identifier services exposés, versions, capacité disque et certificats; ne pas collecter secrets.",
+    "Préparer plan de maintenance et rollback. Vérifier accès de secours et état initial avant toute modification.",
+    "Appliquer principe du moindre privilège, comptes séparés, secrets en coffre, mises à jour testées et pare-feu restrictif selon architecture.",
+    "Créer sauvegardes chiffrées si approprié, journaliser dates, empreintes et destination autorisée; isoler copie de secours.",
+    "Restaurer dans environnement distinct, vérifier intégrité, données et service; mesurer RPO/RTO observés.",
+    "Configurer supervision santé, disque, certificats, erreurs et sauvegarde; tester alertes simulées.",
+    "Tester interruption, reprise, rotation de secret de test et retour arrière; éviter accès direct public non requis.",
+    "Écrire runbook d'incident, plan de patch et responsabilités; faire approuver toute mise en production."
+  ],
+  "decisions": [
+    "Une sauvegarde non restaurée n'est pas une preuve de reprise.",
+    "Défense en profondeur et accès minimal réduisent exposition.",
+    "Tester un changement réseau avant de retirer l'accès de secours."
+  ],
+  "pitfalls": [
+    "Sauvegarde corrigée mais non restaurée: ne pas valider.",
+    "Disque plein: mesurer et archiver selon politique, ne pas effacer au hasard.",
+    "Règle réseau risquée: tester dans environnement isolé.",
+    "Secret exposé: alerter, révoquer ou faire tourner avec autorisation."
+  ],
+  "checks": [
+    "Inventaire et état initial documentés, aucun secret visible.",
+    "Restauration isolée réussie, empreinte et contrôle service enregistrés.",
+    "Alertes de simulation reçues et plan de retour arrière testé.",
+    "Aucune modification de production sans autorisation."
+  ],
+  "examples": [
+    "Bon: restauration d'une copie de base fictive dans un service séparé et mesure chrono.",
+    "Contre-exemple: supprimer l'ancien backup pour gagner de la place avant validation du nouveau."
+  ]
+}

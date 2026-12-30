@@ -1,0 +1,48 @@
+{
+  "id": "image-generation-et-optimisation",
+  "title": "Créer, vérifier et optimiser une image cohérente",
+  "description": "Visuel web/social, miniature, produit ou série; préparer impression seulement selon spécifications imprimeur.",
+  "source": "Gemini — contribution fournie par le propriétaire le 2026-12-29; session originale non vérifiée",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Canal, dimensions et ratio exacts",
+    "Message, réserve de texte, palette, style et exclusions",
+    "Références et droits autorisés"
+  ],
+  "stop_conditions": [
+    "Usage et ratio manquants",
+    "Droits ou consentements non confirmés",
+    "Artefact non corrigé après trois essais ciblés: réévaluer"
+  ],
+  "steps": [
+    "Fixer support, taille, cadrage et espace négatif.",
+    "Définir un style lock: médium, lumière, palette, grain, angle.",
+    "Composer prompt sujet, pose, environnement, lumière, cadrage, style et exclusions.",
+    "Générer un petit lot puis modifier une variable par itération.",
+    "Inspecter à 100 % anatomie, ombres, reflets, symétrie, textures, bords et texte.",
+    "Poser texte et logos autorisés sur calques séparés lorsque précision requise.",
+    "Web: dimensions affichées, WebP/AVIF et repli adapté, compression, nom descriptif et alt factuel. Print: résolution à taille finale et profil/fonds perdus demandés par imprimeur.",
+    "Archiver master, prompt, réglages disponibles et droits."
+  ],
+  "decisions": [
+    "Une variable par essai rend les ajustements comparables.",
+    "Texte séparé facilite traductions, prix et réédition.",
+    "300 ppp est un repère print à vérifier avec imprimeur, pas une règle universelle."
+  ],
+  "pitfalls": [
+    "Lettres tordues: retirer la demande de texte et composer en postproduction.",
+    "Cadrage coupé: régénérer au ratio cible.",
+    "Série incohérente: réutiliser le style lock.",
+    "Images lourdes: redimensionner et compresser."
+  ],
+  "checks": [
+    "Dimensions et format vérifiés; aucun étirement.",
+    "Inspection réelle à 100 % et contrôle visuel des séries; texte exact.",
+    "Poids adapté au canal, alt fourni si informatif, droits et master archivés."
+  ],
+  "examples": [
+    "Bon: bouteille ambrée, fond neutre, lumière latérale douce, espace vide prévu.",
+    "Contre-exemple: demander plusieurs styles incompatibles et du texte promo intégré sans contrôle."
+  ]
+}

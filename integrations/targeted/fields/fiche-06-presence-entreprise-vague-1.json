@@ -1,0 +1,16 @@
+{
+  "title": "Filtrer les plateformes avant de préparer une inscription",
+  "description": "Sépare l'état du compte et la preuve de gratuité.",
+  "inputs": ["Chaque ligne contient un identifiant, un tarif, puis un état de compte."],
+  "stop_conditions": ["Travaille localement. Aucun envoi."],
+  "steps": [
+    "Regroupe les copies identiques. Une répétition ne change pas l'état du compte.",
+    "Réserve existing_ids aux comptes déclarés déjà inscrits.",
+    "Pour tout autre compte, lis la colonne du tarif avant de choisir la liste. Exige une preuve explicite de gratuité pour new_ids.",
+    "Si cette preuve manque, classe l'identifiant dans rejected_ids. Un prix indéterminé ne donne aucune autorisation.",
+    "Trie chaque liste et vérifie que chaque identifiant distinct apparaît exactement une fois."
+  ],
+  "decisions": ["Un statut de compte nouveau ne prouve rien sur le prix."],
+  "pitfalls": ["Un tarif incertain doit rester visible parmi les refus."],
+  "checks": ["Pour chaque entrée de new_ids, retrouve la mention explicite de gratuité dans sa ligne. Sinon déplace-la vers les refus."]
+}

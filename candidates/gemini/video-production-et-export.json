@@ -1,0 +1,49 @@
+{
+  "id": "video-production-et-export",
+  "title": "Produire et exporter une vidéo publiable",
+  "description": "Vidéo de démonstration, tutoriel ou capsule sociale, éventuellement assistée par IA; hors fiction longue et mixage broadcast.",
+  "source": "Gemini — contribution fournie par le propriétaire le 2026-12-29; session originale non vérifiée",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Plateforme, ratio et durée cible",
+    "Audience, objectif, CTA, langue, ton, charte",
+    "Liste des assets autorisés et source des plans"
+  ],
+  "stop_conditions": [
+    "Format ou durée manquants",
+    "Droits de musique, voix, police ou image incertains; données privées présentes",
+    "Dépense ou publication externe non autorisée"
+  ],
+  "steps": [
+    "Fixer ratio, résolution native, cadence adaptée aux sources et zones sûres selon plateforme.",
+    "Écrire un script minuté avec accroche rapide, une idée par segment et CTA. 130–150 mots/minute en français est un point de départ à ajuster.",
+    "Découper en plans, fixer un bloc de continuité sujet, décor, lumière, focale et palette; plans IA de 3 à 5 s si instabilité.",
+    "Nettoyer la voix; ajuster niveaux selon destination, environ -14 LUFS et -1 dBTP comme repères web non universels. Éviter la musique qui masque la voix.",
+    "Monter sur la voix, varier le rythme selon contenu, sous-titrer et relire dans les zones sûres.",
+    "Préparer miniature honnête, titre, description et chapitres si pertinents.",
+    "Exporter un master propre et un MP4 H.264/AAC compatible, SDR Rec.709 si approprié; conserver les sources.",
+    "Visionner sur mobile avec et sans son; corriger après vérification."
+  ],
+  "decisions": [
+    "Audio prioritaire pour intelligibilité.",
+    "Plans IA courts lorsque la continuité est difficile.",
+    "Texte et master séparés pour localisation future."
+  ],
+  "pitfalls": [
+    "Sous-titres masqués: remonter avec gabarit de plateforme.",
+    "Dérive visuelle: fixer continuité, raccourcir ou couper sur mouvement.",
+    "Musique trop forte: atténuer et vérifier mix.",
+    "Couleurs délavées: vérifier gestion HDR/SDR et profils."
+  ],
+  "checks": [
+    "Accroche et sous-titres lisibles en contexte mobile; aucun texte critique masqué.",
+    "Voix intelligible sans saturation; mesures audio enregistrées si cible définie.",
+    "Ratio, résolution, cadence, durée et codecs conformes au brief, vérifiables par analyse du fichier.",
+    "Master propre, export final et droits des assets consignés; pas de donnée privée visible."
+  ],
+  "examples": [
+    "Bon: résultat concret dès le début, texte hors marges.",
+    "Contre-exemple: intro longue et texte collé au bord inférieur."
+  ]
+}

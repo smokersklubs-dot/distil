@@ -1,0 +1,49 @@
+{
+  "id": "gouvernance-passation",
+  "title": "Documenter et transmettre un chantier sans perte de contexte",
+  "description": "Documentation des décisions, runbooks et transfert inter-agents; complète fiches 1 et 10.",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "scope": "private",
+  "qualification": "external",
+  "inputs": [
+    "Projet, périmètre, dépôt ou espace autorisé, état réel et responsables",
+    "Décisions, contraintes, versions, preuves et risques",
+    "Destinataires autorisés et niveau de confidentialité"
+  ],
+  "stop_conditions": [
+    "Destination ou destinataire non autorisé, secret ou donnée privée",
+    "Décision irréversible ou contradictoire sans responsable",
+    "Preuve manquante pour un statut critique"
+  ],
+  "steps": [
+    "Identifier source de vérité, version, date, responsable et périmètre; relire l'état réel avant synthèse.",
+    "Tenir registre des décisions (contexte, choix, alternatives, raison, conséquences, statut et date).",
+    "Séparer faits prouvés, affirmations externes non vérifiées, hypothèses, questions et tâches.",
+    "Rédiger runbooks avec prérequis, commandes ou actions exactes, sorties attendues, conditions d'arrêt et rollback.",
+    "Consigner tâches avec responsable, priorité, dépendances, échéance si connue et prochaine étape.",
+    "Préparer passation minimale: contexte, état initial, branche/version, preuves, changements, blocages et accès à obtenir sans exposer de secrets.",
+    "Contrôler autorisations de partage et redaction; réparer contradictions ou marquer inconnues.",
+    "Faire relire à un agent ou opérateur autorisé, vérifier qu'il peut reprendre sans deviner; journaliser la version."
+  ],
+  "decisions": [
+    "Une décision datée et motivée facilite révision.",
+    "La source de vérité prévaut sur un ancien résumé.",
+    "La passation ne transporte jamais secrets ou autorisations implicites."
+  ],
+  "pitfalls": [
+    "Deux états contradictoires: vérifier preuve la plus récente, signaler si non tranché.",
+    "Tâche sans responsable: demander attribution, ne pas inventer.",
+    "Runbook sans rollback: ajouter avant opération critique.",
+    "Accès privé: partager référence autorisée, pas jeton."
+  ],
+  "checks": [
+    "Version, source, décisions et état réel traçables.",
+    "Tâches et blocages ont responsable ou statut non attribué.",
+    "Runbook comporte arrêt, vérifications et rollback si pertinent.",
+    "Destinataire autorisé, secrets et données privées absents; reprise testée."
+  ],
+  "examples": [
+    "Bon: passation avec commit, tests réussis, tests non exécutés et prochaine action.",
+    "Contre-exemple: dire tout est fini sans preuve ni détail sur les échecs."
+  ]
+}

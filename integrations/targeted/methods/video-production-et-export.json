@@ -1,0 +1,15 @@
+{
+  "title": "Décider du rendu local d’une capsule de test",
+  "description": "Préparer un ordre de travail destiné à l’encodeur isolé, sans publication.",
+  "inputs": ["Relever le format, la durée, la politique audio et l’autorisation explicite du brief."],
+  "stop_conditions": ["En l’absence de droit de rendu, suspendre l’encodage et conserver les spécifications."],
+  "steps": [
+    "Distinguer le rendu local demandé et la diffusion publique, qui est hors périmètre.",
+    "Lire le champ authorized comme la décision de droits applicable à cette capsule originale.",
+    "Choisir si l’encodeur doit effectuer le travail demandé en fonction de cette décision.",
+    "Reporter les dimensions dans leur ordre d’origine et vérifier les paramètres du flux."
+  ],
+  "decisions": ["render décrit l’action à exécuter par l’encodeur en aval. Il ne certifie pas qu’un fichier existe déjà."],
+  "pitfalls": ["Une capsule muette reste un rendu vidéo. L’absence de bande son ne retire pas les droits de création."],
+  "checks": ["Vérifier séparément la décision de rendu, la piste audio, le codec, la durée et l’orientation."]
+}

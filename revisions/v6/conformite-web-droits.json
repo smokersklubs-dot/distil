@@ -1,0 +1,49 @@
+{
+  "checks": [
+    "Inventaire des actifs et flux avec preuve ou statut inconnu.",
+    "Comportement de consentement vérifié sur environnement test selon règle confirmée.",
+    "Écarts et responsabilités documentés, aucun asset non autorisé publié.",
+    "Revue juridique humaine identifiée lorsque nécessaire."
+  ],
+  "decisions": [
+    "La checklist atteste seulement des contrôles effectivement réalisés; tant qu'un avis requis manque, le dossier reste préparatoire et ne constitue pas un certificat.",
+    "Droits d'usage doivent être liés à l'actif et au contexte commercial.",
+    "Un consentement n'autorise que le périmètre déclaré."
+  ],
+  "description": "Inventaire documentaire web, actifs, données et licences; préparation à la revue juridique, jamais certification juridique automatique.",
+  "examples": [
+    "Bon: tableau d'actifs avec origine, licence et statut à confirmer.",
+    "Contre-exemple: affirmer conformité mondiale parce qu'une page confidentialité existe."
+  ],
+  "id": "conformite-web-droits",
+  "inputs": [
+    "Pays, public et type de service, responsabilités et données traitées",
+    "Liste des pages légales, scripts, cookies, prestataires, actifs et licences",
+    "Autorités compétentes et critères validés par le responsable ou conseil qualifié"
+  ],
+  "pitfalls": [
+    "Licence inconnue: ne pas publier avant clarification.",
+    "Bannière sans effet sur scripts: tester comportement réel, pas seulement aspect.",
+    "Modèle de CGV générique: valider faits et juridiction.",
+    "Données privées dans captures: anonymiser avant archivage."
+  ],
+  "qualification": "external",
+  "scope": "private",
+  "source": "ChatGPT — développement du plan professionnel proposé par Gemini, 2026-12-29; aucune session métier de référence fournie",
+  "steps": [
+    "Définir périmètre, juridictions, public, traitements et responsables; noter incertitudes au lieu de supposer une règle.",
+    "Inventorier pages contractuelles, confidentialité, conditions, formulaires, scripts, cookies et destinataires de données.",
+    "Inventorier code, polices, images, musique, voix et assets IA; associer origine, licence, droits d'usage et restrictions.",
+    "Vérifier sur la base de règles confirmées les autorisations de collecte, de transfert et de dépôt; documenter finalité et durée.",
+    "Tester les choix de consentement et refus quand requis, scripts avant/après, accès aux préférences et demandes utilisateur.",
+    "Remettre au responsable un dossier préparatoire avec inventaire, brouillons, écarts, questions et avis requis encore manquants. Distinguer vérifications techniques réalisées de validation juridique; seule la personne qualifiée peut trancher les obligations qui lui sont soumises.",
+    "Bloquer publication d'un asset sans droits prouvés et corriger les écarts techniques isolément.",
+    "Archiver décisions, versions, sources autorisées, propriétaire et date de revue; prévoir revue après modification."
+  ],
+  "stop_conditions": [
+    "Juridiction ou responsable non déterminés pour une obligation",
+    "Licence, consentement, droit de marque ou autorisation incertains",
+    "Collecte ou publication sensible sans accord ou validation nécessaire"
+  ],
+  "title": "Effectuer une pré-revue de conformité et de droits"
+}
