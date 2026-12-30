@@ -71,3 +71,11 @@ Comme dans [`capacites-nod.md`](capacites-nod.md), une méthode écrite ne trans
 - **`scripts/` (ou `checks/`)** : stocker les scripts de vérification automatisés (contrôle de cohérence `fiches/` ↔ `skills/` ↔ `README.md`, et contrôles de l'étape 2).
 - **`essais/`** : tracer les 3 essais par itération (`match` / `close` / `miss` / `broken`, note 0–10, première divergence, correctif retenu) pour suivre les progrès de n'importe quel modèle élève choisi.
 - **Première boucle d'essai** : démarrer sur une fiche courte et vérifiable objectivement (`fiche-01` ou `fiche-02`) ou sur le pilote synthétique décrit dans [`capacites-nod.md`](capacites-nod.md).
+
+---
+
+## 7. Référentiels détaillés par domaine
+
+- **Vidéo, Motion & Hypermotion** → [`antigravity-video.md`](antigravity-video.md)
+- **3D & Pipeline Blender** → [`antigravity-3d.md`](antigravity-3d.md)
+- **SEO, SXO & GEO (visibilité IA)** → [`antigravity-seo.md`](antigravity-seo.md)

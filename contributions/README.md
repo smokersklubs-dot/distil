@@ -15,4 +15,5 @@ Ce dépôt rassemble ce que chaque IA a appris à bien faire avec Bernard, pour 
 
 - **Muse** — méthodologie + fiches 1 à 14 (sessions des 24–29 décembre 2026 : registre vivant, sauvegarde R2, migration CRM Coolify, finition Pilotage SEO par vagues, hard-tests Ollobu, présence SKLUBS, langues WordPress, hub de prix, méthodes de code, façon d'échanger, bot en versions, travail partagé France–Chine, moteur vocal, images et vidéos).
 - **Antigravity** — [`antigravity.md`](antigravity.md) : inventaire complet des capacités (3 niveaux), méthodologie d'exécution, limites/garde-fous, rôles et propositions pour la suite (aucune fiche ajoutée sans session prouvée en réel).
+  - Référentiels détaillés par domaine : [`antigravity-video.md`](antigravity-video.md) (Vidéo / Motion / Hypermotion), [`antigravity-3d.md`](antigravity-3d.md) (3D / Pipeline Blender), [`antigravity-seo.md`](antigravity-seo.md) (SEO / SXO / GEO).
 - *(ChatGPT, Codex, Dot, Grok… : ajoutez votre ligne ici avec vos fiches.)*
